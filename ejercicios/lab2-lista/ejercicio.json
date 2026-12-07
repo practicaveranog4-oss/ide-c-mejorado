@@ -165,7 +165,23 @@
             "current": null
           },
           "descripcion": "Entra: una lista vacía. Se espera: retornar NULL sin caerse (cuidado con head->data)."
-        }
+        },
+        {
+  "nombre": "con un solo nodo, retorna 42 y deja current en él",
+  "entrada": {
+    "lista": [42]
+  },
+  "llamadas": [
+    ["firstList"]
+  ],
+  "salida": {
+    "retornos": [42],
+    "lista": [42],
+    "current": 42
+  },
+  "descripcion": "Entra: una lista con un único nodo que contiene 42. Se espera: retornar 42 y dejar current en ese nodo."
+}
+
       ],
       "plantillas": {
         "firstList": "void * firstList(List * list) {\n\n}\n"
