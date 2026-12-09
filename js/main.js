@@ -1046,6 +1046,14 @@ async function revisarVersion() {
   location.replace(u.toString());
 }
 revisarVersion();
+// Pie de página con la versión que se está viendo, para identificarla al mostrarla (p. ej. en GitHub Pages).
+// El número es la fecha y hora UTC en que se corrió version.mjs; se muestra en la hora local.
+if (VERSION && /^\d{12}$/.test(VERSION)) {
+  const [a, m, d, h, mi] = VERSION.match(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/).slice(1).map(Number);
+  const fecha = new Date(Date.UTC(a, m - 1, d, h, mi)).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  $('pie').innerHTML = `IDE C · versión del ${esc(fecha)} <span title="Número en version.txt">(${esc(VERSION)})</span>`;
+  $('pie').hidden = false;
+}
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revisarVersion(); });
 
 // La descripción del test: si no cabe, al tocarla se ve completa (y otra vez, en una línea)
