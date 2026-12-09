@@ -242,6 +242,47 @@
           "descripcion": "Entra: la tabla de la figura y «mano» (hash 7). Se espera: como la 7 y la 8 están ocupadas, guardarla en la 9, con current en 9."
         },
         {
+          "nombre": "colisión larga: «pato» (hash 6) avanza tres casillas hasta la 9",
+          "entrada": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "casa",
+              null
+            ]
+          },
+          "llamadas": [
+            [
+              "insertMap",
+              "pato",
+              7
+            ]
+          ],
+          "salida": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "casa",
+              "pato"
+            ],
+            "size": 7,
+            "current": 9
+          },
+          "descripcion": "Entra: la tabla de la figura y «pato», cuyo hash es 6. Se espera: avanzar de a una casilla (6, 7, 8 están ocupadas) y guardarla en la 9."
+        },
+        {
           "nombre": "clave repetida: «case» no se inserta",
           "entrada": {
             "tabla": [
@@ -597,6 +638,48 @@
           "descripcion": "Entra: la tabla de la figura, con un par inválido en la 8, y «mano». Se espera: no detenerse en la 8 (no es vacía), encontrarla en la 9 y dejar current ahí."
         },
         {
+          "nombre": "se detiene en la casilla vacía: «gato» (hash 3) no se busca más allá",
+          "entrada": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "gato",
+              null,
+              "saco",
+              "carro",
+              "casa",
+              null
+            ]
+          },
+          "llamadas": [
+            [
+              "searchMap",
+              "gato"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              null
+            ],
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "gato",
+              null,
+              "saco",
+              "carro",
+              "casa",
+              null
+            ],
+            "size": 6
+          },
+          "descripcion": "Entra: la tabla de la figura, con «gato» en la 4 aunque su hash es 3 (vacía). Se espera: detenerse en la casilla 3 porque es NULL y retornar NULL, sin seguir avanzando."
+        },
+        {
           "nombre": "circular: «sol» (hash 6) está en la casilla 1",
           "entrada": {
             "tabla": [
@@ -728,6 +811,45 @@
             "size": 6
           },
           "descripcion": "Entra: la tabla de la figura y «mano» (hash 7, guardada en la 9). Se espera: encontrarla, invalidar su par y bajar size."
+        },
+        {
+          "nombre": "invalida «mano» pasando sobre un par inválido",
+          "entrada": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "~casa",
+              "mano"
+            ]
+          },
+          "llamadas": [
+            [
+              "eraseMap",
+              "mano"
+            ]
+          ],
+          "salida": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "~",
+              "~"
+            ],
+            "size": 5
+          },
+          "descripcion": "Entra: la tabla de la figura, con un par inválido en la 8, y «mano». Se espera: buscarla pasando sobre la 8, marcar su par como inválido en la 9 y bajar size a 5."
         },
         {
           "nombre": "«holo» no está: la tabla no cambia",

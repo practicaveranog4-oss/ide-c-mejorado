@@ -48,6 +48,7 @@ const pasos = [
     tests: [
       T('sin colisión: «gato» (hash 3) va a la casilla 3', B(), ['insertMap', 'gato', 7]),
       T('colisión: «mano» (hash 7) avanza hasta la 9', B(), ['insertMap', 'mano', 7]),
+      T('colisión larga: «pato» (hash 6) avanza tres casillas hasta la 9', B(), ['insertMap', 'pato', 7]),
       T('clave repetida: «case» no se inserta', B(), ['insertMap', 'case', 9], { revisarCurrent: false }),
       T('usa la casilla de un par inválido: «uva» (hash 4)', con({ 4: '~cesa' }), ['insertMap', 'uva', 7]),
       T('circular: «sol» (hash 6) pasa por la 9 y sigue en la 0', ['olla', null, null, null, null, null, 'saco', 'carro', 'casa', 'lago'], ['insertMap', 'sol', 7]),
@@ -61,6 +62,7 @@ const pasos = [
       T('encuentra «mano» después de una colisión (casilla 9)', con({ 9: 'mano' }), ['searchMap', 'mano']),
       T('«holo» (hash 2) no está: retorna NULL', B(), ['searchMap', 'holo'], { revisarCurrent: false }),
       T('pasa sobre un par inválido y encuentra «mano»', con({ 8: '~casa', 9: 'mano' }), ['searchMap', 'mano']),
+      T('se detiene en la casilla vacía: «gato» (hash 3) no se busca más allá', con({ 4: 'gato' }), ['searchMap', 'gato'], { revisarCurrent: false }),
       T('circular: «sol» (hash 6) está en la casilla 1', ['olla', 'sol', null, null, null, null, 'saco', 'carro', 'casa', 'lago'], ['searchMap', 'sol']),
     ],
     plantillas: { searchMap: 'Pair * searchMap(HashMap * map, char * key) {\n\n}\n' } },
@@ -69,6 +71,7 @@ const pasos = [
     tests: [
       T('invalida «olla» (casilla 0)', B(), ['eraseMap', 'olla'], { revisarCurrent: false }),
       T('invalida «mano», que está después de una colisión', con({ 9: 'mano' }), ['eraseMap', 'mano'], { revisarCurrent: false }),
+      T('invalida «mano» pasando sobre un par inválido', con({ 8: '~casa', 9: 'mano' }), ['eraseMap', 'mano'], { revisarCurrent: false }),
       T('«holo» no está: la tabla no cambia', B(), ['eraseMap', 'holo'], { revisarCurrent: false }),
     ],
     plantillas: { eraseMap: 'void eraseMap(HashMap * map, char * key) {\n\n}\n' } },
