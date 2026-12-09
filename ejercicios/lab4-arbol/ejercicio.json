@@ -640,6 +640,60 @@
             "arbol": []
           },
           "descripcion": "Entra: el árbol de la figura, con un solo nodo; se elimina ese nodo. Se espera: que root quede en NULL."
+        },
+        {
+          "nombre": "dos hijos (8213), el sucesor 9000 es su hijo derecho",
+          "entrada": {
+            "arbol": [
+              5239,
+              1273,
+              8213,
+              6980,
+              9000
+            ]
+          },
+          "llamadas": [
+            [
+              "eraseTreeMap",
+              8213
+            ]
+          ],
+          "salida": {
+            "arbol": [
+              5239,
+              1273,
+              9000,
+              6980
+            ]
+          },
+          "descripcion": "Entra: el árbol de la figura y la clave 8213, que tiene dos hijos. Su sucesor (9000) es directamente su hijo derecho, sin hijos a la izquierda. Se espera: 9000 queda en lugar de 8213, con 6980 a su izquierda."
+        },
+        {
+          "nombre": "dos hijos (5239), el sucesor 6980 tiene hijo derecho (7000)",
+          "entrada": {
+            "arbol": [
+              5239,
+              1273,
+              8213,
+              6980,
+              7000
+            ]
+          },
+          "llamadas": [
+            [
+              "eraseTreeMap",
+              5239
+            ]
+          ],
+          "salida": {
+            "arbol": [
+              6980,
+              1273,
+              8213,
+              7000
+            ]
+          },
+          "descripcion": "Entra: el árbol de la figura y la raíz 5239. Su sucesor (6980) tiene un hijo derecho (7000). Se espera: 6980 sube a la raíz y 7000 toma el lugar que dejó 6980, a la izquierda de 8213 (con su parent bien)."
         }
       ],
       "plantillas": {
