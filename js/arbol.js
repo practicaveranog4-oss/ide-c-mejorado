@@ -165,7 +165,9 @@ export function esperadoArbol(estado, salida) {
   // ¿cambia la forma del árbol? → «→ 5239(1273, …)» abajo
   const raizActual = (() => {
     const conv = (i, prof) => !Number.isInteger(i) || prof > 40 ? null : { k: ns[i].clave, l: conv(ns[i].left, prof + 1), r: conv(ns[i].right, prof + 1) };
-    return A && typeof A === 'object' ? conv(A.root, 0) : null;
+    if (A && typeof A === 'object') return conv(A.root, 0);
+    const raiz = ns.findIndex(n => !Number.isInteger(n.parent));   // sin TreeMap (minimum): el nodo sin padre
+    return raiz >= 0 ? conv(raiz, 0) : null;
   })();
   const final = arbolDesde(salida.arbol);
   const texto = textoArbol(raizActual) !== textoArbol(final) ? `→ queda ${final ? textoArbol(final) : '(vacío)'}` : '';
