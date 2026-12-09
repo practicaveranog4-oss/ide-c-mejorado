@@ -566,7 +566,7 @@ async function dibujarVisual(soloSiCambio = false, posicion = 'auto') {
       visDibujado = { test: visElegido, codigo: codigoAlumno };
       if (vis.sinEscribir) resultadoVivo(`<span class="nota">✎ Escribe tu ${esc(E.ej.pasos[k].funciones.join(', '))}: arriba, la entrada y cómo debe quedar</span>`);
       else resultadoVivo(seCayo ? '<span class="res-mal">💥 El test se cae (ver la línea marcada)</span>'
-        : pasa ? '<span class="res-bien">✅ Este test pasa</span>' : (test.salida ? '<span class="res-mal">❌ Todavía no: mira lo marcado en rojo al final</span>' : '<span class="res-mal">❌ Todavía no: compara Esperado y Obtenido</span>'));
+        : pasa ? '<span class="res-bien">✅ Este test pasa</span>' : (test.salida ? '<span class="res-mal">❌ Todavía no: toca ⏭ para ver al final lo que no coincide (en rojo)</span>' : '<span class="res-mal">❌ Todavía no: compara Esperado y Obtenido</span>'));
     }
   } catch (e) {
     estado('No se pudo ejecutar: ' + e.message, true);
