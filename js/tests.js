@@ -2,7 +2,7 @@
 // se compara su salida con la esperada. Si un test se cuelga (ciclo infinito),
 // se detiene y se siguen corriendo los que faltan.
 import { modeloDe } from './modelos.js?v=202612091710';
-import { armarTests, mismaSalida, mensajes, describirTest } from './proyecto.js?v=202612091710';
+import { armarTests, mismaSalida, normalizar, mensajes, describirTest } from './proyecto.js?v=202612091710';
 
 // tests: [{nombre, codigo, esperado, paso}]; alActualizar(resultados) se llama a medida que avanzan.
 // Devuelve {compilacion, resultados} con resultados[i] = {estado, obtenido, error}.
@@ -61,7 +61,15 @@ export function htmlTest(t) {
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// Cada línea de «texto» en su propio bloque; las que no coinciden con la misma línea de «otro»
+// (comparadas como en mismaSalida) se marcan, para ver de un vistazo qué cambió.
+function lineasMarcadas(texto, otro) {
+  const a = normalizar(texto).split('\n'), b = normalizar(otro).split('\n');
+  return a.map((l, k) => `<span class="${l === b[k] ? 'linea' : 'linea distinta'}">${esc(l) || ' '}</span>`).join('');
+}
+
 // Lista de resultados: nombre, estado y, si falla, salida esperada y obtenida lado a lado.
+// Si falla, se marcan las líneas que difieren entre Esperado y Obtenido.
 export function htmlResultados(tests, resultados) {
   const icono = { ok: '✅', falla: '❌', error: '💥', pendiente: '⏳', 'sin-compilar': '⚪', 'sin-correr': '○' };
   return tests.map((t, i) => {
@@ -72,8 +80,8 @@ export function htmlResultados(tests, resultados) {
       ${htmlTest(t)}
       ${r.estado === 'pendiente' || r.estado === 'sin-compilar' || r.estado === 'sin-correr' ? '' : `
       <div class="salidas">
-        <div><h4>Esperado</h4><pre>${esc(t.esperado)}</pre></div>
-        <div><h4>Obtenido</h4><pre>${esc(r.obtenido) || '<span class="vacio">(nada)</span>'}</pre></div>
+        <div><h4>Esperado</h4><pre>${r.estado === 'falla' ? lineasMarcadas(t.esperado, r.obtenido) : esc(t.esperado)}</pre></div>
+        <div><h4>Obtenido</h4><pre>${!r.obtenido ? '<span class="vacio">(nada)</span>' : r.estado === 'falla' ? lineasMarcadas(r.obtenido, t.esperado) : esc(r.obtenido)}</pre></div>
       </div>`}
       ${r.error ? `<p class="error-ej">${esc(r.error)}</p>` : ''}
     </details>`;
