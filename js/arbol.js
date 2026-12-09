@@ -192,6 +192,13 @@ export function svgArbol(estado, nombre, opciones = {}) {
   const prof = new Map(), padreReal = new Map();
   const bajar = (i, p, padre) => { if (!Number.isInteger(i) || prof.has(i) || p > 30) return; prof.set(i, p); padreReal.set(i, padre); bajar(ns[i].left, p + 1, i); bajar(ns[i].right, p + 1, i); };
   if (ok) bajar(A.root, 0, null);
+  else if (opciones.sinEstructura) {
+    // la función no ve el TreeMap (minimum recibe un nodo): el árbol se arma subiendo por parent
+    // desde el nodo al que apunta su variable, para que se vea con su forma y no «fuera del árbol»
+    let r = vars.find(v => v.nombre !== 'return' && Number.isInteger(v.ptr) && ns[v.ptr])?.ptr;
+    for (const vistos = new Set(); Number.isInteger(ns[r]?.parent) && ns[ns[r].parent] && !vistos.has(r); r = ns[r].parent) vistos.add(r);
+    if (Number.isInteger(r)) bajar(r, 0, null);
+  }
   const lugares = opciones.lugares instanceof Map && opciones.lugares.size ? opciones.lugares : lugaresArbol([estado]);
   let extra = lugares.size;
   const col = new Map();
@@ -246,7 +253,8 @@ export function svgArbol(estado, nombre, opciones = {}) {
   };
 
   // El TreeMap, en columna a la izquierda
-  if (!ok) s.push(`<text x="${XL}" y="${YM + 30}" class="nota-svg">${esc(nombre)} ${A === '?' ? 'es basura' : 'es NULL'}</text>`);
+  if (!ok && opciones.sinEstructura) { /* no hay TreeMap en la función: nada que mostrar a la izquierda */ }
+  else if (!ok) s.push(`<text x="${XL}" y="${YM + 30}" class="nota-svg">${esc(nombre)} ${A === '?' ? 'es basura' : 'es NULL'}</text>`);
   else {
     s.push(`<text x="${XL}" y="${YM + 12}" class="nombre">${esc(nombre)}</text>`);
     if (!opciones.sinDirecciones && A.dir) s.push(`<text x="${XL + CW}" y="${YM + 12}" class="dir" text-anchor="end">${hex(A.dir)}</text>`);

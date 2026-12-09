@@ -486,11 +486,12 @@ async function dibujarVisual(soloSiCambio = false, posicion = 'auto') {
   const propias = new Set(funcionesPropias(E.ej, codigoAlumno));
   // se puede entrar a todas las funciones que escribió el estudiante (no solo a la del paso)
   const lineaDe = pos => codigoAlumno.slice(0, pos).split('\n').length;
-  const fns = funcionesDelArchivo(codigoAlumno).filter(f => propias.has(f.nombre)).map(f => ({
-    nombre: f.nombre, cabecera: lineaDe(f.cuerpo), fin: lineaDe(f.fin),
-    lista: f.params.find(q => q.base === E.ej.visual.tipo && q.ptr === 1)?.nombre
-      ?? new RegExp(`\\b${E.ej.visual.tipo}\\s*\\*\\s*(\\w+)`).exec(codigoAlumno.slice(f.cuerpo, f.fin))?.[1] ?? 'list',
-  }));
+  const fns = funcionesDelArchivo(codigoAlumno).filter(f => propias.has(f.nombre)).map(f => {
+    const lista = f.params.find(q => q.base === E.ej.visual.tipo && q.ptr === 1)?.nombre
+      ?? new RegExp(`\\b${E.ej.visual.tipo}\\s*\\*\\s*(\\w+)`).exec(codigoAlumno.slice(f.cuerpo, f.fin))?.[1];
+    // sin la estructura a la vista (p. ej. minimum recibe un TreeNode *): se dibuja desde sus punteros
+    return { nombre: f.nombre, cabecera: lineaDe(f.cuerpo), fin: lineaDe(f.fin), lista: lista ?? E.ej.visual.variable, sinEstructura: !lista };
+  });
   const detalle = fns.length ? fns.map(f => f.nombre) : null;
   const delPaso = E.ej.pasos[k].funciones.filter(f => propias.has(f));
   ocupar(true);
@@ -859,7 +860,7 @@ function mostrarPaso() {
     comparacion.retornos = (vis.test.salida.retornos ?? []).map((r, k) => ({ esperado: r === null ? 'NULL' : String(r), obtenido: obtenidos[k] ?? '—' }));
   }
   const indices = dentro ? new Set([...vis.lineasAlumno.slice(c.fn.cabecera - 1, c.fn.fin).join('\n').matchAll(/\[\s*([A-Za-z_]\w*)\s*\]/g)].map(m => m[1])) : null;   // variables que se usan como índice
-  const dibujoFinal = dibujo ?? MOD().svg(c.estado, dentro ? c.fn.lista : E.ej.visual.variable, { lugares: vis.lugares, marcas: comparacion?.marcas, indices });
+  const dibujoFinal = dibujo ?? MOD().svg(c.estado, dentro ? c.fn.lista : E.ej.visual.variable, { lugares: vis.lugares, marcas: comparacion?.marcas, indices, sinEstructura: dentro && c.fn.sinEstructura });
   const proxFn = cuadros[i + 1]?.dentro ? cuadros[i + 1].fn.nombre : '';
   const salida = (i < 0 ? '' : ultimo ? vis.salidaFinal : c.salida).trim();
   const puede = a => { const j = acciones[a](i); return j !== null && j !== undefined && j !== i; };
@@ -920,7 +921,7 @@ function mostrarPaso() {
   }
   if (esEntrada && sal) {
     $('vivo-zoom').innerHTML = MOD().vacio(c.estado) ? sinEntradaHtml()
-      : `<div class="vivo-fila">${MOD().anotado(c.estado, sal, c.fn.lista, { lugares: vis.lugares })}</div>`;
+      : `<div class="vivo-fila">${MOD().anotado(c.estado, sal, c.fn.lista, { lugares: vis.lugares, sinEstructura: c.fn.sinEstructura })}</div>`;
   } else $('vivo-zoom').innerHTML = `<div class="vivo-fila">${dibujoFinal}</div>`;
   $('vivo').classList.toggle('pasa', !!vis.pasa);
   $('vivo').classList.toggle('falla', !vis.pasa);
