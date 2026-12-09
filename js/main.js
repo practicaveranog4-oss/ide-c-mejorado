@@ -315,7 +315,10 @@ function elegirPaso(k, conFoco = true, fn = null) {
   dibujarPasos();
   // al elegir otra función: la vista en vivo con su primer test
   if (E.ej.visual) {
-    if (!visElegido || +visElegido.split('.')[0] !== k || $('vis-panel').hidden) { abrirVisual(`${k}.0`, avanceAuto ? 'auto' : 'inicio', !avanceAuto); if (avanceAuto) ejecutarEnVivo(); }
+    const otroTest = !visElegido || +visElegido.split('.')[0] !== k || $('vis-panel').hidden;
+    if (otroTest) abrirVisual(`${k}.0`, avanceAuto ? 'auto' : 'inicio', !avanceAuto);
+    // también si ya se veía un test de esta función (abierto con 👁 Ver) pero el resumen es de otra
+    if (avanceAuto && (otroTest || estadosVivo?.paso !== k)) ejecutarEnVivo();
   }
   else if (testsMostrados !== k) mostrarTestsSinCorrer();
   if (conFoco) { asistente.irAFuncion(fn ?? p.funciones[0]); if (faltan.length) elegirPaso(k, false); }
@@ -623,21 +626,25 @@ editor.cm.on('cursorActivity', () => {
 
 // ---------- Ventana de ejecución en la pestaña Código (celular) ----------
 let vivoCerrado = false, resumenVivo = '';
+// El resumen y los puntos son de un paso: solo se muestran si el test que se ve es de ese paso
+// (con 👁 Ver se puede abrir un test de otra función que la elegida a la izquierda).
+const pasoVisto = () => visElegido ? +visElegido.split('.')[0] : paso;
 // Tests de la función en la ventana: «1/3» y un punto por test (verde pasa, rojo no; el que se ve, marcado)
 let estadosVivo = null;   // {paso, estados: ['ok', 'falla', …]}
 function pintarTestsVivo() {
   const caja = $('vivo-tests');
-  if (!estadosVivo || estadosVivo.paso !== paso) { caja.innerHTML = ''; return; }
-  const { estados } = estadosVivo, actual = visElegido && +visElegido.split('.')[0] === paso ? +visElegido.split('.')[1] : -1;
+  if (!estadosVivo || estadosVivo.paso !== pasoVisto()) { caja.innerHTML = ''; return; }
+  const { estados, paso: k } = estadosVivo, actual = visElegido ? +visElegido.split('.')[1] : -1;
   const ok = estados.filter(e => e === 'ok').length;
   caja.innerHTML = `<b class="${ok === estados.length ? 'res-bien' : ''}">${ok}/${estados.length}</b>`
-    + estados.map((e, i) => `<button class="punto-test ${e === 'ok' ? 'ok' : 'mal'}${i === actual ? ' actual' : ''}" data-t="${i}" title="Test ${i + 1}${e === 'ok' ? ' (pasa)' : ' (no pasa)'}: ${esc(E.ej.pasos[paso].tests[i]?.nombre ?? '').replace(/"/g, '&quot;')}"></button>`).join('');
-  caja.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { irAEntrada = true; abrirVisual(`${paso}.${b.dataset.t}`); });
+    + estados.map((e, i) => `<button class="punto-test ${e === 'ok' ? 'ok' : 'mal'}${i === actual ? ' actual' : ''}" data-t="${i}" title="Test ${i + 1}${e === 'ok' ? ' (pasa)' : ' (no pasa)'}: ${esc(E.ej.pasos[k].tests[i]?.nombre ?? '').replace(/"/g, '&quot;')}"></button>`).join('');
+  caja.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { irAEntrada = true; abrirVisual(`${k}.${b.dataset.t}`); });
 }
 // El resultado del test, en el panel y en la ventana sobre el editor.
 function resultadoVivo(html) {
-  $('vis-resultado').innerHTML = html + (resumenVivo ? ` <span class="nota">· ${esc(resumenVivo)}</span>` : '');
-  $('vivo-res').innerHTML = html + (resumenVivo ? ` <span class="nota">· ${esc(resumenVivo)}</span>` : '');
+  const resumen = resumenVivo && estadosVivo?.paso === pasoVisto() ? ` <span class="nota">· ${esc(resumenVivo)}</span>` : '';
+  $('vis-resultado').innerHTML = html + resumen;
+  $('vivo-res').innerHTML = html + resumen;
 }
 // Vuelve a poner (o quitar) la marca amarilla según si la ejecución se ve.
 function remarcarEjecucion() {
