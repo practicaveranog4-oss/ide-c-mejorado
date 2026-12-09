@@ -867,7 +867,9 @@ function mostrarPaso() {
     comparacion.retornos = (vis.test.salida.retornos ?? []).map((r, k) => ({ esperado: r === null ? 'NULL' : String(r), obtenido: obtenidos[k] ?? '—' }));
   }
   const indices = dentro ? new Set([...vis.lineasAlumno.slice(c.fn.cabecera - 1, c.fn.fin).join('\n').matchAll(/\[\s*([A-Za-z_]\w*)\s*\]/g)].map(m => m[1])) : null;   // variables que se usan como índice
-  const dibujoFinal = dibujo ?? MOD().svg(c.estado, dentro ? c.fn.lista : E.ej.visual.variable, { lugares: vis.lugares, marcas: comparacion?.marcas, indices, sinEstructura: dentro && c.fn.sinEstructura });
+  // al final, junto a lo marcado en rojo: el valor que se esperaba («size 6 →5», «→ queda …»)
+  const esperadoFinal = comparacion ? MOD().esperado(c.estado, vis.test.salida) : undefined;
+  const dibujoFinal = dibujo ?? MOD().svg(c.estado, dentro ? c.fn.lista : E.ej.visual.variable, { lugares: vis.lugares, marcas: comparacion?.marcas, indices, sinEstructura: dentro && c.fn.sinEstructura, esperado: esperadoFinal });
   const proxFn = cuadros[i + 1]?.dentro ? cuadros[i + 1].fn.nombre : '';
   const salida = (i < 0 ? '' : ultimo ? vis.salidaFinal : c.salida).trim();
   const puede = a => { const j = acciones[a](i); return j !== null && j !== undefined && j !== i; };
