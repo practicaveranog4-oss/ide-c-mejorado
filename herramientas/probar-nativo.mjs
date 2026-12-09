@@ -21,9 +21,13 @@ const cc = spawnSync('gcc', ['-g', '-Wall', '-o', OUT + '/nativo', OUT + '/nativ
 if (cc.status) { console.log('NO COMPILA:\n' + cc.stderr); process.exit(1); }
 if (cc.stderr) console.log('avisos gcc:\n' + cc.stderr);
 console.log('propias del estudiante:', prog.propias.join(', ') || '(ninguna)');
+// Sin la caché de glibc (tcache): al reutilizar un bloque liberado, tcache deja en 0 su segundo
+// campo (p. ej. List->tail) y borra la basura que pone ensuciarMemoria(). Así, un campo sin
+// inicializar pasaba en gcc aunque la app (xcc-wasm) sí lo detecta.
+const SIN_TCACHE = { ...process.env, GLIBC_TUNABLES: 'glibc.malloc.tcache_count=0' };
 let ok = 0;
 tests.forEach((t, i) => {
-  const r = spawnSync(OUT + '/nativo', [String(i)], { encoding: 'utf8', timeout: 3000 });
+  const r = spawnSync(OUT + '/nativo', [String(i)], { encoding: 'utf8', timeout: 3000, env: SIN_TCACHE });
   const fa = /@@FALLA (\d+) (\w+)/.exec(r.stdout);
   if (fa) r.stdout = r.stdout.slice(0, fa.index) + `[revisión: ${fa[2]} en ${ej.alumno}:${fa[1]}]`;
   const bien = !fa && r.status === 0 && P.mismaSalida(t.esperado, r.stdout);
