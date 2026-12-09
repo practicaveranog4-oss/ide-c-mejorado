@@ -110,6 +110,8 @@ const pasos = [
       T('nodo con dos hijos (5239): queda 6980 en la raíz', B, ['eraseTreeMap', 5239], { revisarCurrent: false }),
       T('la raíz con un solo hijo: el hijo es la nueva raíz', [5239, 8213, 6980], ['eraseTreeMap', 5239], { revisarCurrent: false }),
       T('el único nodo: el árbol queda vacío', [5239], ['eraseTreeMap', 5239], { revisarCurrent: false }),
+      T('dos hijos (8213), el sucesor 9000 es su hijo derecho', [...B, 9000], ['eraseTreeMap', 8213], { revisarCurrent: false }),
+      T('dos hijos (5239), el sucesor 6980 tiene hijo derecho (7000)', [...B, 7000], ['eraseTreeMap', 5239], { revisarCurrent: false }),
     ],
     plantillas: { removeNode: 'void removeNode(TreeMap * tree, TreeNode * node) {\n\n}\n' } },
   { titulo: '6. firstTreeMap', funciones: ['firstTreeMap'],
