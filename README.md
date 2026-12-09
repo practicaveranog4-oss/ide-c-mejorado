@@ -55,6 +55,11 @@ Con GitHub Pages (Settings → Pages → la rama y la carpeta de la app). Hace f
 
 Antes de cada commit que se publica, conviene correr `node herramientas/version.mjs`: pone un número de versión en las URLs de los JS y el CSS para que el navegador no mezcle archivos nuevos con otros viejos guardados en caché. También escribe `version.txt`: la app lo revisa al abrirse y al volver a la pestaña, y si la versión publicada es otra, se recarga sola con la nueva (lo escrito por el estudiante queda guardado).
 
+Con varias personas y ramas:
+
+- **Al publicar:** correr `version.mjs` **una vez en `main`, después de hacer merge de los PR**, y subirlo en un commit propio (`git commit -am "Versión AAAAMMDDhhmm"`). No hay que correrlo dentro de cada PR: cambia `index.html` y todos los `js/`, y dos PR que lo hagan chocan entre sí.
+- **Mientras se desarrolla:** el número `?v=` no cambia al pasar de una rama a otra, así que Chrome puede seguir usando los JS de la rama anterior. Para probar una rama, conviene dejar DevTools (F12) abierto con **Network → Disable cache** (en español, *Inhabilitar caché*) y recargar con Ctrl+Shift+R. Solo funciona con DevTools abierto.
+
 ## Tests declarativos
 
 Cada test se describe con datos, no con código (en `ejercicio.json`) y lleva una `descripcion` escrita a mano: qué entra y qué se espera que haga la función (se muestra bajo el dibujo y en la lista de tests). Las descripciones están en `herramientas/descripciones/<lab>.json` (clave: el nombre del test, o `función|nombre` si se repite); los generadores de Lab 3 y 4 las agregan y fallan si a un test le falta la suya. Para Lab 2: `node herramientas/describir.mjs lab2-lista`.
@@ -139,5 +144,6 @@ Para cambiar la contraseña: descifrar con la antigua y cifrar con la nueva.
 
 ## Pendiente
 
-- Visualización: elegir qué variables dibujar, otras estructuras (pilas, colas, árboles) y marcar nodos liberados.
-- Labs 1, 3, 4 y 5.
+- Visualización: elegir qué variables dibujar, otras estructuras (pilas, colas) y marcar nodos liberados en la tabla hash y el árbol (en la lista ya se marcan).
+- Labs 1 y 5. Ya existen Lab 2 (lista), Lab 3 (tabla hash) y Lab 4 (árbol): ver `ejercicios/index.json`.
+- Las tareas del equipo están en los issues del repositorio.
