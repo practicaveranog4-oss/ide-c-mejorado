@@ -47,6 +47,10 @@ header select, #funcion { font: inherit; padding: 4px 8px; border-radius: 6px; b
 .titulo-panel .acciones button { font-weight: 400; padding: 3px 10px; }
 .titulo-panel .acciones button.principal { font-weight: 600; }
 .estado { color: var(--suave); font-size: 13px; margin-left: auto; }
+/* pie: qué versión se está viendo (la que publicó herramientas/version.mjs) */
+.pie { font-size: 11px; color: var(--suave); padding: 2px 16px; border-top: 1px solid var(--borde); background: var(--panel); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pie a { color: inherit; }
+@media (max-width: 1000px) { .pie { display: none; } }
 
 .vistas { display: flex; gap: 2px; padding: 0 16px; border-bottom: 1px solid var(--borde); background: var(--panel); }
 .vista { border: none; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 6px 12px; color: var(--suave); }
