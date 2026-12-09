@@ -28,5 +28,8 @@
  "elimina el último: actualiza tail": "Entra: la lista de la figura con current en el último. Se espera: retornar 3, que tail pase al penúltimo (con next en NULL) y current en NULL.",
  "elimina el único nodo: la lista queda vacía": "Entra: la lista de la figura (un solo nodo) con current en él. Se espera: retornar 1 y que head, tail y current queden en NULL.",
  "popFront (usa tu popCurrent) elimina el primero": "Entra: la lista de la figura, con popFront (que deja current en head y llama a tu popCurrent). Se espera: retornar 1 y que se vaya el primero.",
- "popBack (usa tu popCurrent) elimina el último": "Entra: la lista de la figura, con popBack (que deja current en tail y llama a tu popCurrent). Se espera: retornar 4 y que se vaya el último."
+ "popBack (usa tu popCurrent) elimina el último": "Entra: la lista de la figura, con popBack (que deja current en tail y llama a tu popCurrent). Se espera: retornar 4 y que se vaya el último.",
+ "con un solo nodo, retorna 42 y deja current en él": "Entra: una lista con un único nodo que contiene 42. Se espera: retornar 42 y dejar current en ese nodo.",
+ "current sigue en el nodo después del cual se insertó": "Entra: la lista de la figura con current en el 1. Se espera: insertar el 9 después del 1 sin mover current, que sigue en el 1.",
+ "con current en NULL no elimina nada y retorna NULL": "Entra: la lista de la figura sin current (NULL). Se espera: no eliminar nada, retornar NULL y no caerse (cuidado con current->prev)."
 }

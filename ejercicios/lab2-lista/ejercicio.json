@@ -167,21 +167,28 @@
           "descripcion": "Entra: una lista vacía. Se espera: retornar NULL sin caerse (cuidado con head->data)."
         },
         {
-  "nombre": "con un solo nodo, retorna 42 y deja current en él",
-  "entrada": {
-    "lista": [42]
-  },
-  "llamadas": [
-    ["firstList"]
-  ],
-  "salida": {
-    "retornos": [42],
-    "lista": [42],
-    "current": 42
-  },
-  "descripcion": "Entra: una lista con un único nodo que contiene 42. Se espera: retornar 42 y dejar current en ese nodo."
-}
-
+          "nombre": "con un solo nodo, retorna 42 y deja current en él",
+          "entrada": {
+            "lista": [
+              42
+            ]
+          },
+          "llamadas": [
+            [
+              "firstList"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              42
+            ],
+            "lista": [
+              42
+            ],
+            "current": 42
+          },
+          "descripcion": "Entra: una lista con un único nodo que contiene 42. Se espera: retornar 42 y dejar current en ese nodo."
+        }
       ],
       "plantillas": {
         "firstList": "void * firstList(List * list) {\n\n}\n"
@@ -698,6 +705,33 @@
           "descripcion": "Entra: la lista de la figura con current en el último, y el dato 9. Se espera: el nodo nuevo queda al final y tail pasa a apuntarlo."
         },
         {
+          "nombre": "current sigue en el nodo después del cual se insertó",
+          "entrada": {
+            "lista": [
+              1,
+              2,
+              3
+            ],
+            "current": 0
+          },
+          "llamadas": [
+            [
+              "pushCurrent",
+              9
+            ]
+          ],
+          "salida": {
+            "lista": [
+              1,
+              9,
+              2,
+              3
+            ],
+            "current": 1
+          },
+          "descripcion": "Entra: la lista de la figura con current en el 1. Se espera: insertar el 9 después del 1 sin mover current, que sigue en el 1."
+        },
+        {
           "nombre": "en una lista vacía queda como único nodo",
           "entrada": {
             "lista": []
@@ -852,6 +886,33 @@
             "current": null
           },
           "descripcion": "Entra: la lista de la figura (un solo nodo) con current en él. Se espera: retornar 1 y que head, tail y current queden en NULL."
+        },
+        {
+          "nombre": "con current en NULL no elimina nada y retorna NULL",
+          "entrada": {
+            "lista": [
+              1,
+              2,
+              3
+            ]
+          },
+          "llamadas": [
+            [
+              "popCurrent"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              null
+            ],
+            "lista": [
+              1,
+              2,
+              3
+            ],
+            "current": null
+          },
+          "descripcion": "Entra: la lista de la figura sin current (NULL). Se espera: no eliminar nada, retornar NULL y no caerse (cuidado con current->prev)."
         },
         {
           "nombre": "popFront (usa tu popCurrent) elimina el primero",
