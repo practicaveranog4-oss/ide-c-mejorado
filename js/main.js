@@ -446,6 +446,9 @@ $('copiar-reporte').onclick = async () => {
 
 // La visualización se abre en el panel de Tests, desde el botón «👁 Ver» de cada test.
 let visElegido = null;
+// 👁 Ver desde la lista de resultados: si el test falla (sin caerse), se abre en el último paso,
+// donde se ve en rojo lo que no coincide; con ◀ se recorre la ejecución hacia atrás.
+let alFinalSiFalla = false;
 // Vista en vivo: el panel derecho ejecuta un test con el código actual y se para en la última línea
 // que alcanzó a correr la función del ejercicio (o en la que falló). Se vuelve a ejecutar sola al
 // escribir. posicion: 'auto' (eso), 'mantener' (el paso en que estaba) o 'inicio'.
@@ -472,7 +475,7 @@ $('vis-volver').onclick = () => { cerrarVisual(); if (testsMostrados !== paso) m
 $('vis-dibujar').onclick = () => dibujarVisual(false, avanceAuto ? 'auto' : 'inicio');
 $('resultados').addEventListener('click', e => {
   const b = e.target.closest('.ver-vis');
-  if (b) { e.preventDefault(); e.stopPropagation(); abrirVisual(b.dataset.vis); }
+  if (b) { e.preventDefault(); e.stopPropagation(); alFinalSiFalla = true; abrirVisual(b.dataset.vis); }
 });
 
 // Dibuja el test elegido. Si la función del paso es del estudiante, también se ve por dentro
@@ -561,12 +564,15 @@ async function dibujarVisual(soloSiCambio = false, posicion = 'auto') {
         if (j >= 0) { vis.i = j; const l = cuadros[j].fn.cabecera - 1; editor.cm.setCursor({ line: l, ch: editor.cm.getLine(l).length }); }
       }
       const pasa = !seCayo && mismaSalida(test.esperado, salida);
+      const alFinal = alFinalSiFalla && !pasa && !seCayo && !!test.salida && !vis.sinEscribir;
+      alFinalSiFalla = false;
+      if (alFinal) vis.i = cuadros.length - 1;
       vis.pasa = pasa;   // antes de dibujar: la ventana se tiñe verde o roja según esto
       mostrarPaso();
       visDibujado = { test: visElegido, codigo: codigoAlumno };
       if (vis.sinEscribir) resultadoVivo(`<span class="nota">✎ Escribe tu ${esc(E.ej.pasos[k].funciones.join(', '))}: arriba, la entrada y cómo debe quedar</span>`);
       else resultadoVivo(seCayo ? '<span class="res-mal">💥 El test se cae (ver la línea marcada)</span>'
-        : pasa ? '<span class="res-bien">✅ Este test pasa</span>' : (test.salida ? '<span class="res-mal">❌ Todavía no: toca ⏭ para ver al final lo que no coincide (en rojo)</span>' : '<span class="res-mal">❌ Todavía no: compara Esperado y Obtenido</span>'));
+        : pasa ? '<span class="res-bien">✅ Este test pasa</span>' : alFinal ? '<span class="res-mal">❌ Todavía no: en rojo, lo que no coincide (◀ para ver la ejecución)</span>' : (test.salida ? '<span class="res-mal">❌ Todavía no: toca ⏭ para ver al final lo que no coincide (en rojo)</span>' : '<span class="res-mal">❌ Todavía no: compara Esperado y Obtenido</span>'));
     }
   } catch (e) {
     estado('No se pudo ejecutar: ' + e.message, true);
