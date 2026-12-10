@@ -455,6 +455,7 @@ export class Asistente {
       } else {
       const cats = [...new Set(todas.map(p => p.cat))];
       if (!cats.includes(this.cat)) this.cat = cats[0];
+      this.todasActuales = todas;
       html += `<div class="fila cats">${cats.map(c => `<button class="cat${c === this.cat ? ' activa' : ''}" data-cat="${c}">${c}</button>`).join('')}</div>`;
       this.plantillasActuales = todas.filter(p => p.cat === this.cat);
       // menos opciones a la vista: los comandos se agrupan (if …, while …, for …; TreeNode * …; malloc …) y al tocar
@@ -473,7 +474,13 @@ export class Asistente {
     if (!this.armando) this.piezasActuales = null;
     this.alPiezas?.(this.piezasActuales?.map(p => p.texto) ?? []);   // se marca solo lo que sirve para un hueco que espera
 
-    this.caja.querySelectorAll('.cat').forEach(b => b.onclick = () => { this.cat = b.dataset.cat; this.grupoAbierto = null; this.dibujar(); });
+    this.caja.querySelectorAll('.cat').forEach(b => b.onclick = () => {
+      this.cat = b.dataset.cat; this.grupoAbierto = null;
+      // una categoría con un solo comando con huecos (Asignar: «_ = _;») se empieza a armar directo: un toque menos
+      const deLaCat = (this.todasActuales ?? []).filter(p => p.cat === this.cat);
+      if (deLaCat.length === 1 && deLaCat[0].huecos.length) return this.empezar(deLaCat[0]);
+      this.dibujar();
+    });
     this.caja.querySelectorAll('[data-grupo]').forEach(b => b.onclick = () => { this.grupoAbierto = b.dataset.grupo || null; this.dibujar(); });
     this.caja.querySelectorAll('[data-p]').forEach(b => b.onclick = () => this.empezar(this.plantillasActuales[+b.dataset.p]));
     this.caja.querySelectorAll('.pieza').forEach(b => b.onclick = () => this.elegir(this.piezasActuales[+b.dataset.i]));
