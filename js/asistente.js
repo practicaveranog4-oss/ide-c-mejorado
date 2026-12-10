@@ -218,8 +218,20 @@ function parecidasA(actual, piezas) {
   };
   return piezas.map((p, i) => [puntaje(p, i), i]).filter(([n]) => n).sort((a, b) => b[0] - a[0]).slice(0, 8).map(([, i]) => i);
 }
+// Rol de un tipo, para darle color (el mismo en las piezas y en las variables de arriba):
+// contenedor (List *, HashMap *, TreeMap *), nodo (Node *, Pair *, TreeNode *…), dato (void *, char *) y número.
+const CONTENEDORES = /^(List|HashMap|TreeMap)$/;
+function rolDe(t) {
+  if (!t?.base) return '';
+  if (esNum(t)) return 'num';
+  if (t.base === 'void' || t.base === 'char') return 'dato';   // void * data, char * key
+  return CONTENEDORES.test(t.base) && t.ptr === 1 ? 'contenedor' : 'nodo';
+}
+const claseRol = t => { const r = rolDe(t); return r ? ` t-${r}` : ''; };
+const chipPieza = (p, i) => `<button class="chip pieza${claseRol(p)}" data-i="${i}" title="${p.base ? esc(nombreTipo(p)) : ''}">${esc(p.texto)}</button>`;
+
 function htmlPiezas(piezas, prefijo = [], yaVistas = new Set()) {
-  const chip = (p, i) => yaVistas.has(i) ? '' : `<button class="chip pieza" data-i="${i}" title="${p.base ? esc(nombreTipo(p)) : ''}">${esc(p.texto)}</button>`;
+  const chip = (p, i) => yaVistas.has(i) ? '' : chipPieza(p, i);
   if (piezas.length <= 7) return piezas.map(chip).join('');
   const pre = prefijo.join(''), grupos = new Map(), sueltas = [];
   piezas.forEach((p, i) => {
@@ -235,7 +247,8 @@ function htmlPiezas(piezas, prefijo = [], yaVistas = new Set()) {
   let h = prefijo.length ? '<button class="chip nav" data-nav="..">‹</button>' : '';
   for (const [sig, g] of grupos) {
     if (g.hoja != null) h += chip(piezas[g.hoja], g.hoja);
-    if (g.mas) h += `<button class="chip nav" data-nav="${esc(sig)}">${esc(pre + sig + g.mas)}</button>`;
+    // botón para entrar a un nivel: «list->  ▸» (con el color de lo que se abre), distinto de una pieza final
+    if (g.mas) h += `<button class="chip nav${g.hoja != null ? claseRol(piezas[g.hoja]) : ''}" data-nav="${esc(sig)}" title="Ver lo que hay dentro">${esc(pre + sig + (g.mas === '[…]' ? '[…]' : '->'))}<span class="entrar">▸</span></button>`;
   }
   return h + sueltas.join('');
 }
@@ -373,7 +386,7 @@ export class Asistente {
     const nombreFn = ctx.fn?.nombre ?? null;
     if (nombreFn !== this.fnAnterior) { this.fnAnterior = nombreFn; if (nombreFn) this.alCambiarFuncion?.(nombreFn); }
     let html = '<div class="fila">';
-    if (ctx.fn) html += `<b class="fn-actual">${esc(ctx.fn.nombre)}</b><span class="vars">${ctx.vars.map(v => `<code title="${esc(nombreTipo(v))}">${esc(v.nombre)}</code>`).join(' ')}</span>`;
+    if (ctx.fn) html += `<b class="fn-actual">${esc(ctx.fn.nombre)}</b><span class="vars">${ctx.vars.map(v => `<code class="${claseRol(v).trim()}" title="${esc(nombreTipo(v))}">${esc(v.nombre)}</code>`).join(' ')}</span>`;
     html += '</div>';
 
     if (this.borrador && !ctx.fuera) html += '<p class="nota borrador">✏️ Borrador: toca otra parte del dibujo para cambiar esta línea; ↵ la confirma.</p>';
@@ -439,6 +452,7 @@ export class Asistente {
         this.piezasActuales = [];
       } else {
       if (editando != null) html += '<p class="nota">Elige la pieza nueva (o toca otra parte de la línea para cambiar esa).</p>';
+      else if (this.alPiezas) html += '<p class="atajo">👆 También puedes tocar la pieza en el dibujo (las que sirven están marcadas).</p>';
       const piezas = this.piezas(this.armando.ctxLinea ?? ctx, plantilla.huecos[actualI], valores);
       // por niveles, para no saturar: map y map->… ; al tocar map->…: map->buckets, map->buckets[…], map->size…
       const clave = `${this.armando.linea}|${actualI}|${valores.length}|${plantilla.etiqueta}`;
@@ -447,7 +461,7 @@ export class Asistente {
       // (map->buckets[i]) y las que cambian solo el índice (map->buckets[pos]->key)
       const actual = editando != null && editando >= 0 ? valores[editando]?.texto : null;
       const parecidas = actual ? parecidasA(actual, piezas) : [];
-      if (parecidas.length) html += `<div class="chips parecidas"><span class="nota">Parecidas:</span>${parecidas.map(i => `<button class="chip pieza" data-i="${i}">${esc(piezas[i].texto)}</button>`).join('')}</div>`;
+      if (parecidas.length) html += `<div class="chips parecidas"><span class="nota">Parecidas:</span>${parecidas.map(i => chipPieza(piezas[i], i)).join('')}</div>`;
       html += `<div class="chips">${htmlPiezas(piezas, this.navPrefijo, new Set(parecidas))}`
         + (piezas.length ? '' : `<span class="nota">No hay ${plantilla.huecos[actualI].k === 'nombre' ? 'nombres libres' : 'piezas de ese tipo'} aquí.</span>`) + '</div>';
       this.piezasActuales = piezas;
@@ -466,7 +480,7 @@ export class Asistente {
       html += '<div class="chips">' + (this.grupoAbierto != null
         ? '<button class="chip nav" data-grupo="">‹</button>' + grupos.get(this.grupoAbierto).map(chipP).join('')
         : [...grupos].map(([g, is]) => is.length === 1 ? chipP(is[0]) : `<button class="chip nav grupo" data-grupo="${esc(g)}">${esc(g)} …</button>`).join('')) + '</div>';
-      if (ctx.linea && !ctx.linea.texto.trim()) html += '<p class="nota">O toca el dibujo: lo primero crea una variable con eso; lo segundo, la asignación «primero = segundo».</p>';
+      if (ctx.linea && !ctx.linea.texto.trim()) html += '<p class="atajo">👆 <b>Más rápido: toca el dibujo.</b> Lo primero que toques crea una variable con eso; tocar dos cosas arma «primero = segundo».</p>';
       }
     }
     this.caja.innerHTML = html;
