@@ -272,6 +272,9 @@ async function abrirEjercicio(id) {
   estadoPasos = E.ej.pasos.map(() => null);
   $('titulo-ejercicio').textContent = E.ej.titulo;
   $('descripcion').textContent = E.ej.descripcion;
+  // «Ver en DataArcade»: el minijuego de la misma estructura, si el ejercicio lo declara
+  $('dataarcade').hidden = !E.ej.dataarcade;
+  if (E.ej.dataarcade) { $('dataarcade').href = E.ej.dataarcade; $('dataarcade').title = 'Practica la estructura de forma visual en DataArcade (se abre en otra pestaña)'; }
   editor.cargar(E.ej.archivos.map(a => ({ nombre: a.nombre, texto: archivos[a.nombre], editable: a.editable })));
   elegirPaso(0, false);
   $('resumen-tests').textContent = '';

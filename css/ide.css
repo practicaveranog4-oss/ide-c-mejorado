@@ -65,6 +65,10 @@ main#codigo.sin-izq .pasos, main#codigo.sin-der .panel { overflow: hidden; paddi
 .pasos h2 { font-size: 16px; margin: 0 0 6px; }
 .pasos h3 { font-size: 13px; margin: 16px 0 6px; color: var(--suave); text-transform: uppercase; letter-spacing: .04em; }
 .descripcion { font-size: 13px; color: var(--suave); margin: 0 0 10px; }
+/* enlace al minijuego de la misma estructura en DataArcade (acuerdo del 10/12) */
+.enlace-dataarcade { display: inline-block; margin: 0 0 12px; padding: 4px 10px; border: 1px solid var(--borde); border-radius: 6px; font-size: 13px; color: var(--acento, inherit); text-decoration: none; background: var(--panel); }
+.enlace-dataarcade:hover { border-color: currentColor; }
+.enlace-dataarcade[hidden] { display: none; }
 .enunciado { margin-top: 10px; font-size: 14px; border-left: 3px solid var(--acento); padding: 2px 0 2px 10px; }
 .enunciado p { margin: 0 0 8px; }
 .enunciado code, .funciones code { background: color-mix(in srgb, var(--texto) 7%, transparent); padding: 0 3px; border-radius: 3px; font-size: 13px; }

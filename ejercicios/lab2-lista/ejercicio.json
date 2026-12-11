@@ -2,6 +2,7 @@
   "id": "lab2-lista",
   "titulo": "Lab 2. Implementación de una lista enlazada",
   "descripcion": "Implementa una lista enlazada doble, una función a la vez en list.c (con los comandos o con el teclado). Las funciones que no escribas usan la implementación del curso, así puedes probar cada una por separado. Los tests usan las funciones auxiliares de ayudas.c.",
+  "dataarcade": "https://practicaveranog4-oss.github.io/DataArcade/#/listas",
   "archivos": [
     {
       "nombre": "list.c",
