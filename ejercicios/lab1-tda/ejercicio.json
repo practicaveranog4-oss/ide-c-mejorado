@@ -1,0 +1,705 @@
+{
+  "id": "lab1-tda",
+  "titulo": "Lab 1. Uso de listas y pilas",
+  "descripcion": "Usa una lista y una pila (no las implementas: ya están en arraylist.c y stack.h) para resolver 5 ejercicios en exercises.c, uno a la vez. Usa cada TDA solo con sus operaciones. Las funciones que no escribas usan la solución del curso, así puedes probar cada una por separado.",
+  "archivos": [
+    {
+      "nombre": "exercises.c",
+      "editable": true
+    },
+    {
+      "nombre": "arraylist.h",
+      "editable": false
+    },
+    {
+      "nombre": "stack.h",
+      "editable": false
+    },
+    {
+      "nombre": "arraylist.c",
+      "editable": false
+    },
+    {
+      "nombre": "ayudas.c",
+      "editable": false
+    }
+  ],
+  "ocultos": [
+    "oculto/exercises_ref.c.enc"
+  ],
+  "alumno": "exercises.c",
+  "referencia": "oculto/exercises_ref.c.enc",
+  "compilar": [
+    "arraylist.c"
+  ],
+  "ayudas": "ayudas.c",
+  "modelo": "arreglo",
+  "funciones": [
+    "crea_lista",
+    "sumaLista",
+    "eliminaElementos",
+    "copia_pila",
+    "parentesisBalanceados"
+  ],
+  "pasos": [
+    {
+      "titulo": "1. crea_lista",
+      "funciones": [
+        "crea_lista"
+      ],
+      "enunciado": "Implementa `List * crea_lista()`: crea una lista con `create_list()` y agrega **punteros** a los enteros del 1 al 10, en ese orden.\n\nLa lista almacena punteros (`void *`): para cada elemento reserva memoria (`int * dato = (int *)malloc(sizeof(int));`), guarda el número (`*dato = i;`) y agrégalo con `pushBack`. Al final retorna la lista.\n\nUsa la lista **solo** con sus operaciones (mira `arraylist.h`).",
+      "plantillas": {
+        "crea_lista": "List* crea_lista() {\n   List* L = create_list();\n   return L;\n}\n"
+      },
+      "tests": [
+        {
+          "nombre": "crea una lista con los punteros a 1, 2, …, 10",
+          "entrada": {},
+          "llamadas": [
+            [
+              "crea_lista"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "punterosDistintos": true
+          },
+          "descripcion": "Entra: nada. Se espera: una lista con 10 elementos, los enteros del 1 al 10 en orden, cada uno en su propia memoria (un malloc por elemento: si agregas varias veces el mismo puntero, todos terminan valiendo lo mismo)."
+        }
+      ]
+    },
+    {
+      "titulo": "2. sumaLista",
+      "funciones": [
+        "sumaLista"
+      ],
+      "enunciado": "Implementa `int sumaLista(List * L)`: recibe una lista de punteros a enteros (`int *`) y retorna la suma de sus elementos.\n\nRecorre la lista con `first` y `next` (retornan `NULL` cuando no hay más elementos). Cada dato es un `void *`: conviértelo con `(int *)` y lee el número con `*`.",
+      "plantillas": {
+        "sumaLista": "int sumaLista(List *L) {\n   return 0;\n}\n"
+      },
+      "tests": [
+        {
+          "nombre": "suma 1 + 2 + 3",
+          "entrada": {
+            "lista": [
+              1,
+              2,
+              3
+            ]
+          },
+          "llamadas": [
+            [
+              "sumaLista"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              6
+            ],
+            "lista": [
+              1,
+              2,
+              3
+            ]
+          },
+          "descripcion": "Entra: la lista de la figura. Se espera: retornar 6 sin cambiar la lista."
+        },
+        {
+          "nombre": "una lista vacía suma 0",
+          "entrada": {
+            "lista": []
+          },
+          "llamadas": [
+            [
+              "sumaLista"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              0
+            ],
+            "lista": []
+          },
+          "descripcion": "Entra: una lista vacía (first retorna NULL de inmediato). Se espera: retornar 0."
+        },
+        {
+          "nombre": "un solo elemento",
+          "entrada": {
+            "lista": [
+              7
+            ]
+          },
+          "llamadas": [
+            [
+              "sumaLista"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              7
+            ],
+            "lista": [
+              7
+            ]
+          },
+          "descripcion": "Entra: una lista con un solo elemento. Se espera: retornar ese número (cuidado con no saltarse el primero)."
+        },
+        {
+          "nombre": "con negativos y ceros",
+          "entrada": {
+            "lista": [
+              5,
+              -2,
+              0,
+              4,
+              -1
+            ]
+          },
+          "llamadas": [
+            [
+              "sumaLista"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              6
+            ],
+            "lista": [
+              5,
+              -2,
+              0,
+              4,
+              -1
+            ]
+          },
+          "descripcion": "Entra: la lista de la figura, con negativos y un 0 (un 0 no es NULL: el dato es un puntero al 0). Se espera: retornar 6."
+        },
+        {
+          "nombre": "del 1 al 10 suma 55",
+          "entrada": {
+            "lista": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "llamadas": [
+            [
+              "sumaLista"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              55
+            ],
+            "lista": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "descripcion": "Entra: la lista del 1 al 10. Se espera: retornar 55, la misma suma que revisa el lab del curso."
+        }
+      ]
+    },
+    {
+      "titulo": "3. eliminaElementos",
+      "funciones": [
+        "eliminaElementos"
+      ],
+      "enunciado": "Implementa `void eliminaElementos(List * L, int elem)`: recibe una lista de punteros a enteros y elimina **todos** los elementos iguales a `elem`.\n\nRecorre la lista con `first` y `next`, y elimina con `popCurrent`. Ojo: en esta lista, `popCurrent` deja `current` en el elemento **anterior** al eliminado, así que el siguiente `next` llega al que venía después (mira `arraylist.c`).",
+      "plantillas": {
+        "eliminaElementos": "void eliminaElementos(List*L, int elem){\n\n}\n"
+      },
+      "tests": [
+        {
+          "nombre": "elimina los 3 de [3, 1, 3, 2]",
+          "entrada": {
+            "lista": [
+              3,
+              1,
+              3,
+              2
+            ]
+          },
+          "llamadas": [
+            [
+              "eliminaElementos",
+              3
+            ]
+          ],
+          "salida": {
+            "lista": [
+              1,
+              2
+            ]
+          },
+          "descripcion": "Entra: la lista de la figura y elem = 3. Se espera: eliminar los dos 3 y que quede [1, 2]."
+        },
+        {
+          "nombre": "repetidos seguidos: elimina los 2 de [1, 2, 2, 3]",
+          "entrada": {
+            "lista": [
+              1,
+              2,
+              2,
+              3
+            ]
+          },
+          "llamadas": [
+            [
+              "eliminaElementos",
+              2
+            ]
+          ],
+          "salida": {
+            "lista": [
+              1,
+              3
+            ]
+          },
+          "descripcion": "Entra: dos 2 seguidos. Se espera: eliminar ambos. Si después de popCurrent avanzas dos veces, te saltas el segundo."
+        },
+        {
+          "nombre": "al comienzo y al final: elimina los 5 de [5, 5, 1, 5, 5]",
+          "entrada": {
+            "lista": [
+              5,
+              5,
+              1,
+              5,
+              5
+            ]
+          },
+          "llamadas": [
+            [
+              "eliminaElementos",
+              5
+            ]
+          ],
+          "salida": {
+            "lista": [
+              1
+            ]
+          },
+          "descripcion": "Entra: 5 al comienzo y al final, seguidos. Se espera: que quede solo [1]. Al eliminar el primero, current queda antes del comienzo y next vuelve a la posición 0."
+        },
+        {
+          "nombre": "todos iguales: la lista queda vacía",
+          "entrada": {
+            "lista": [
+              4,
+              4,
+              4
+            ]
+          },
+          "llamadas": [
+            [
+              "eliminaElementos",
+              4
+            ]
+          ],
+          "salida": {
+            "lista": []
+          },
+          "descripcion": "Entra: [4, 4, 4] y elem = 4. Se espera: eliminar todos y que la lista quede vacía (size 0)."
+        },
+        {
+          "nombre": "si no está, la lista no cambia",
+          "entrada": {
+            "lista": [
+              1,
+              2,
+              3
+            ]
+          },
+          "llamadas": [
+            [
+              "eliminaElementos",
+              9
+            ]
+          ],
+          "salida": {
+            "lista": [
+              1,
+              2,
+              3
+            ]
+          },
+          "descripcion": "Entra: la lista de la figura y elem = 9, que no está. Se espera: que la lista no cambie."
+        },
+        {
+          "nombre": "lista vacía",
+          "entrada": {
+            "lista": []
+          },
+          "llamadas": [
+            [
+              "eliminaElementos",
+              1
+            ]
+          ],
+          "salida": {
+            "lista": []
+          },
+          "descripcion": "Entra: una lista vacía. Se espera: no hacer nada (y no caerse)."
+        }
+      ]
+    },
+    {
+      "titulo": "4. copia_pila",
+      "funciones": [
+        "copia_pila"
+      ],
+      "enunciado": "Implementa `void copia_pila(Stack * P1, Stack * P2)`: copia los punteros de la pila `P1` en la pila `P2` (vacía). Las dos pilas deben quedar **en el mismo orden**, con los **mismos punteros** (no copies los enteros), y `P1` debe quedar como estaba.\n\nUsa solo `push`, `pop` y `top` (mira `stack.h`). Se recomienda una **pila auxiliar** (`create_stack()`): si pasas los elementos de una pila a otra, quedan al revés.",
+      "plantillas": {
+        "copia_pila": "void copia_pila(Stack* P1, Stack* P2) {\n\n}\n"
+      },
+      "tests": [
+        {
+          "nombre": "copia [3, 2, 1] (tope 3) en el mismo orden",
+          "entrada": {
+            "pilas": {
+              "P1": [
+                3,
+                2,
+                1
+              ],
+              "P2": []
+            }
+          },
+          "llamadas": [
+            [
+              "copia_pila"
+            ]
+          ],
+          "salida": {
+            "pilas": {
+              "P1": [
+                3,
+                2,
+                1
+              ],
+              "P2": [
+                3,
+                2,
+                1
+              ]
+            },
+            "punteros": {
+              "P1": "P1",
+              "P2": "P1"
+            }
+          },
+          "descripcion": "Entra: P1 con 3 en el tope y P2 vacía. Se espera: P2 con [3, 2, 1] y los mismos punteros que P1, y P1 igual que al comienzo. Si pasas directo de P1 a P2, queda al revés: usa una pila auxiliar."
+        },
+        {
+          "nombre": "con repetidos",
+          "entrada": {
+            "pilas": {
+              "P1": [
+                4,
+                4,
+                1,
+                9,
+                2
+              ],
+              "P2": []
+            }
+          },
+          "llamadas": [
+            [
+              "copia_pila"
+            ]
+          ],
+          "salida": {
+            "pilas": {
+              "P1": [
+                4,
+                4,
+                1,
+                9,
+                2
+              ],
+              "P2": [
+                4,
+                4,
+                1,
+                9,
+                2
+              ]
+            },
+            "punteros": {
+              "P1": "P1",
+              "P2": "P1"
+            }
+          },
+          "descripcion": "Entra: P1 con elementos repetidos. Se espera: P2 con los mismos punteros y en el mismo orden (no basta con que los números coincidan), y P1 igual que al comienzo."
+        },
+        {
+          "nombre": "un solo elemento",
+          "entrada": {
+            "pilas": {
+              "P1": [
+                7
+              ],
+              "P2": []
+            }
+          },
+          "llamadas": [
+            [
+              "copia_pila"
+            ]
+          ],
+          "salida": {
+            "pilas": {
+              "P1": [
+                7
+              ],
+              "P2": [
+                7
+              ]
+            },
+            "punteros": {
+              "P1": "P1",
+              "P2": "P1"
+            }
+          },
+          "descripcion": "Entra: P1 con un solo elemento. Se espera: que P1 y P2 tengan ese mismo puntero."
+        },
+        {
+          "nombre": "P1 vacía: las dos quedan vacías",
+          "entrada": {
+            "pilas": {
+              "P1": [],
+              "P2": []
+            }
+          },
+          "llamadas": [
+            [
+              "copia_pila"
+            ]
+          ],
+          "salida": {
+            "pilas": {
+              "P1": [],
+              "P2": []
+            },
+            "punteros": {
+              "P1": "P1",
+              "P2": "P1"
+            }
+          },
+          "descripcion": "Entra: P1 y P2 vacías (pop y top retornan NULL). Se espera: que las dos sigan vacías, sin caerse."
+        }
+      ]
+    },
+    {
+      "titulo": "5. parentesisBalanceados",
+      "funciones": [
+        "parentesisBalanceados"
+      ],
+      "enunciado": "Implementa `int parentesisBalanceados(char * cadena)`: retorna 1 si los paréntesis `()`, corchetes `[]` y llaves `{}` de la cadena están balanceados, y 0 si no. Están balanceados si cada uno que se abre se cierra con el de su tipo, en el orden inverso al que se abrió: `([{}])` sí, `([)]` no. Los demás caracteres no importan.\n\nUsa una pila:\n1. Recorre la cadena; si es de apertura, apílalo.\n2. Si es de cierre: si la pila está vacía o su tope no es el de apertura que corresponde, no está balanceada; si corresponde, sácalo de la pila.\n3. Al terminar, está balanceada solo si la pila quedó vacía.\n\nLa pila guarda punteros: para apilar un carácter, reserva memoria para él (`char * c = (char *)malloc(sizeof(char));`).",
+      "plantillas": {
+        "parentesisBalanceados": "int parentesisBalanceados(char *cadena) {\n   return 0;\n}\n"
+      },
+      "tests": [
+        {
+          "nombre": "((())) está balanceada",
+          "entrada": {
+            "cadena": "((()))"
+          },
+          "llamadas": [
+            [
+              "parentesisBalanceados"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              1
+            ]
+          },
+          "descripcion": "Entra: la cadena de la figura. Se espera: retornar 1."
+        },
+        {
+          "nombre": "((()) no: falta cerrar uno",
+          "entrada": {
+            "cadena": "((())"
+          },
+          "llamadas": [
+            [
+              "parentesisBalanceados"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              0
+            ]
+          },
+          "descripcion": "Entra: tres que abren y dos que cierran. Se espera: retornar 0, porque al terminar la pila no queda vacía."
+        },
+        {
+          "nombre": "{([])} está balanceada",
+          "entrada": {
+            "cadena": "{([])}"
+          },
+          "llamadas": [
+            [
+              "parentesisBalanceados"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              1
+            ]
+          },
+          "descripcion": "Entra: tres tipos anidados. Se espera: retornar 1: cada uno se cierra con el de su tipo, en orden inverso."
+        },
+        {
+          "nombre": "{[}] no: se cierran en otro orden",
+          "entrada": {
+            "cadena": "{[}]"
+          },
+          "llamadas": [
+            [
+              "parentesisBalanceados"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              0
+            ]
+          },
+          "descripcion": "Entra: { y [ abiertos, y se cierra } primero. Se espera: retornar 0, porque el tope ([) no corresponde a }."
+        },
+        {
+          "nombre": "([)] no: el tipo no corresponde",
+          "entrada": {
+            "cadena": "([)]"
+          },
+          "llamadas": [
+            [
+              "parentesisBalanceados"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              0
+            ]
+          },
+          "descripcion": "Entra: ( y [ abiertos, y se cierra ) primero. Se espera: retornar 0. No basta con contar cuántos abren y cuántos cierran."
+        },
+        {
+          "nombre": ")( no: se cierra antes de abrir",
+          "entrada": {
+            "cadena": ")("
+          },
+          "llamadas": [
+            [
+              "parentesisBalanceados"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              0
+            ]
+          },
+          "descripcion": "Entra: un ) con la pila vacía. Se espera: retornar 0 sin caerse (pop de una pila vacía retorna NULL)."
+        },
+        {
+          "nombre": "()) no: sobra uno que cierra",
+          "entrada": {
+            "cadena": "())"
+          },
+          "llamadas": [
+            [
+              "parentesisBalanceados"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              0
+            ]
+          },
+          "descripcion": "Entra: un ) de más al final, cuando la pila ya está vacía. Se espera: retornar 0 sin caerse."
+        },
+        {
+          "nombre": "[ no: queda uno abierto",
+          "entrada": {
+            "cadena": "["
+          },
+          "llamadas": [
+            [
+              "parentesisBalanceados"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              0
+            ]
+          },
+          "descripcion": "Entra: un solo [ que no se cierra. Se espera: retornar 0, porque al terminar la pila no queda vacía."
+        },
+        {
+          "nombre": "la cadena vacía está balanceada",
+          "entrada": {
+            "cadena": ""
+          },
+          "llamadas": [
+            [
+              "parentesisBalanceados"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              1
+            ]
+          },
+          "descripcion": "Entra: una cadena vacía. Se espera: retornar 1."
+        },
+        {
+          "nombre": "con otros caracteres: a(b[c]d)e",
+          "entrada": {
+            "cadena": "a(b[c]d)e"
+          },
+          "llamadas": [
+            [
+              "parentesisBalanceados"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              1
+            ]
+          },
+          "descripcion": "Entra: letras entre los paréntesis. Se espera: ignorar las letras y retornar 1."
+        }
+      ]
+    }
+  ]
+}

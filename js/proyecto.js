@@ -3,6 +3,7 @@
 // Se puede importar desde node para probarla.
 import { generarTestArbol, describirTestArbol } from './arbol.js?v=202612101431';
 import { generarTestTabla, describirTestTabla } from './tabla.js?v=202612101431';
+import { generarTestArreglo, describirTestArreglo } from './arreglo.js?v=202612101431';
 
 // Tipo de un campo de struct en ej.estructuras: «Node» (puntero a Node, forma corta), «Pair **»,
 // «long», «char *»… → {base, ptr}.
@@ -178,6 +179,8 @@ function defines(ej, archivos) {
 function base(ej, archivos, ocultos) {
   const files = { ...archivos };
   files[REF] = ocultos[ej.referencia];
+  // archivos visibles que también se compilan (p. ej. arraylist.c del Lab 1: el TDA que el estudiante usa)
+  for (const c of ej.compilar ?? []) if (files[c] == null) files[c] = ocultos[c];
   if (ej.ayudas) files[AYUDAS] = archivos[ej.ayudas] ?? ocultos[ej.ayudas];   // visible (solo lectura) u oculto
   return files;
 }
@@ -193,7 +196,7 @@ export function armarTests(ej, archivos, ocultos, tests, revision = false) {
   const d = defines(ej, archivos);
   if (files[ej.alumno] != null) files[ej.alumno] = sinPlantillas(ej, files[ej.alumno]);
   files[TESTS] = tests.map((t, i) => `void __test_${i}(void) {\n${t.codigo}\n}\n`).join('\n');
-  files[PROGRAMA] = (files['__ck.c'] ? 'void * __ck(void *, int);\n' : '') + `${d.texto}#include "${ej.alumno}"\n#include "${REF}"\n` + (files['__ck.c'] ? '#include "__ck.c"\n' : '') +
+  files[PROGRAMA] = (files['__ck.c'] ? 'void * __ck(void *, int);\n' : '') + `${d.texto}#include "${ej.alumno}"\n` + (ej.compilar ?? []).map(c => `#include "${c}"\n`).join('') + `#include "${REF}"\n` + (files['__ck.c'] ? '#include "__ck.c"\n' : '') +
     (ej.ayudas ? `#include "${AYUDAS}"\n` : '') + `#include "${TESTS}"\n`;
   return { files, propias: d.propias, prelude: `#include "${PROGRAMA}"`,
     calls: tests.map((t, i) => ({ id: i, code: `__test_${i}();` })) };
@@ -535,8 +538,10 @@ export function entradasDe(t, params, tipoEstructura) {
 // Genera el código y la salida esperada de los tests declarativos del ejercicio.
 export function prepararTests(ej, archivos) {
   const h = Object.entries(archivos).find(([n]) => n.endsWith('.h'))?.[1];
-  const retornos = retornosDelH(h);
-  const gen = ej.modelo === 'tabla' ? generarTestTabla : ej.modelo === 'arbol' ? generarTestArbol : generarTest;
+  // los tipos de retorno salen del .h y, para las funciones que no están en él (Lab 1), de las plantillas
+  const plantillas = ej.pasos.flatMap(p => Object.values(p.plantillas ?? {})).join('\n').replace(/\{[^{}]*\}/g, ';');
+  const retornos = new Map([...retornosDelH(plantillas), ...retornosDelH(h)]);
+  const gen = ej.modelo === 'tabla' ? generarTestTabla : ej.modelo === 'arbol' ? generarTestArbol : ej.modelo === 'arreglo' ? generarTestArreglo : generarTest;
   const params = parametrosDelH(h);
   for (const p of ej.pasos) for (const t of p.tests) if (t.llamadas) Object.assign(t, gen(t, retornos, ej.visual?.variable ?? 'L'), { modelo: ej.modelo ?? 'lista', variable: ej.visual?.variable ?? 'L', entradas: entradasDe(t, params, ej.visual?.tipo) });
 }
@@ -546,6 +551,7 @@ export function describirTest(t, ej = null) {
   if (!t.llamadas) return null;
   if ((ej?.modelo ?? t.modelo) === 'tabla') return describirTestTabla(t);
   if ((ej?.modelo ?? t.modelo) === 'arbol') return describirTestArbol(t);
+  if ((ej?.modelo ?? t.modelo) === 'arreglo') return describirTestArreglo(t);
   const e = t.entrada ?? {}, s = t.salida ?? {};
   const lista = l => `[${(l ?? []).join(', ')}]`;
   const entrada = e.lista === null || e.lista === undefined ? 'sin lista'
