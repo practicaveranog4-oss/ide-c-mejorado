@@ -18,20 +18,20 @@ export function generarTestArreglo(t, retornos) {
   const e = t.entrada ?? {}, s = t.salida ?? {};
   const lineas = [], args = [], esperado = [];
   if (Array.isArray(e.lista)) {
-    lineas.push(e.lista.length ? `int v[] = {${e.lista.join(', ')}};` : '', `List * L = listaCon(${e.lista.length}, ${e.lista.length ? 'v' : 'NULL'});`);
+    lineas.push(e.lista.length ? `int v[] = {${e.lista.join(', ')}};` : '', `List * L = listaCon(${e.lista.length}, ${e.lista.length ? 'v' : 'NULL'});`, 'nombrar(L, "L", 0);');
     args.push('L');
   }
   for (const [p, datos] of Object.entries(e.pilas ?? {})) {
     lineas.push(datos.length ? `int v${p}[] = {${datos.join(', ')}};` : '', `Stack * ${p} = pilaCon(${datos.length}, ${datos.length ? 'v' + p : 'NULL'});   // desde el tope`,
-      `void * antes${p}[100]; guardarPunteros(${p}, antes${p});`);
+      `nombrar(${p}, "${p}", 1);`, `void * antes${p}[100]; guardarPunteros(${p}, antes${p});`);
     args.push(p);
   }
-  if (typeof e.cadena === 'string') { lineas.push(`char cadena[] = ${cadenaC(e.cadena)};`); args.push('cadena'); }
+  if (typeof e.cadena === 'string') { lineas.push(`char cadena[] = ${cadenaC(e.cadena)};`, 'nombrar(cadena, "cadena", 2);'); args.push('cadena'); }
   let k = 0;
   for (const [f, ...extra] of t.llamadas ?? []) {
     const tipo = retornos.get(f) ?? 'void';
     const as = [...args, ...extra.map(String)].join(', ');
-    if (/^List \*$/.test(tipo)) { lineas.push(`List * L = ${f}(${as});`); }
+    if (/^List \*$/.test(tipo)) { lineas.push(`List * L = ${f}(${as});`, 'nombrar(L, "L", 0);'); }
     else if (tipo === 'void') lineas.push(`${f}(${as});`);
     else { lineas.push(`printf("retorna: %d\\n", ${f}(${as}));`); esperado.push(`retorna: ${valorTexto(s.retornos?.[k++])}`); }
   }
@@ -65,7 +65,9 @@ export function describirTestArreglo(t) {
 }
 
 // ---------- Estado para dibujar ----------
-// {listas: [{nombre, tipo: 'List' | 'Stack', datos: [3, 1, ...], current, size}], cadena: {nombre, texto, i}, vars: [...]}
+// {listas: [{nombre, tipo: 'List' | 'Stack', datos: [3, {c: '('}, null, '?', ...], dir, size, current, dirs}],
+//  cadena: {nombre, texto: "..." o {t: "..."}}, vars: [{nombre, lista: dir | null} | {nombre, dato} | {nombre, valor} | {nombre, cadena: 1}]}
+// (los tests dan solo nombre, tipo y datos; los volcados de oculto/vis.c traen también dir, size, current y dirs)
 export function estadoEntradaArreglo(t) {
   const e = t.entrada ?? {};
   const listas = [];
@@ -86,50 +88,130 @@ export function textoEsperadoArreglo(t) {
 }
 export const vacioArreglo = estado => !(estado?.listas ?? []).length && !estado?.cadena;
 
+const elemTexto = d => d === null ? 'NULL' : d === '?' ? '?' : typeof d === 'object' ? ('c' in d ? `'${d.c}'` : d.libre ? '✗' : '?') : String(d);
+const textoDe = c => typeof c?.texto === 'string' ? c.texto : c?.texto?.t ?? null;
+
+// Lo que se espera al final (para anotar el dibujo de la entrada): cómo deben quedar las estructuras.
+export function esperadoArreglo(estado, salida) {
+  const partes = [];
+  if (Array.isArray(salida?.lista)) partes.push(`L = ${lista(salida.lista)}`);
+  for (const [p, d] of Object.entries(salida?.pilas ?? {})) partes.push(`${p} = ${lista(d)}`);
+  return partes.length ? { texto: `→ queda ${partes.join(', ')}` } : {};
+}
+
+// Al final de un test: cada lista o pila, ¿quedó como se espera? (y, si se pide, ¿con los mismos punteros?)
+export function compararArreglo(estado, salida) {
+  const marcas = { listas: new Map() }, fallas = [];
+  const de = n => (estado?.listas ?? []).find(l => l.nombre === n);
+  const quiere = {};
+  if (Array.isArray(salida?.lista)) quiere.L = salida.lista;
+  Object.assign(quiere, salida?.pilas ?? {});
+  for (const [n, datos] of Object.entries(quiere)) {
+    const l = de(n);
+    const ok = l && Array.isArray(l.datos) && l.datos.length === datos.length && l.datos.every((d, i) => d === datos[i]);
+    marcas.listas.set(n, ok ? 'ok' : 'mal');
+    if (!ok) fallas.push(n);
+  }
+  for (const [n, otra] of Object.entries(salida?.punteros ?? {})) {
+    if (n === otra) continue;   // «conserva sus punteros»: no se puede ver en el estado final (sin el comienzo)
+    const a = de(n)?.dirs, b = de(otra)?.dirs;
+    if (a && b && (a.length !== b.length || a.some((x, i) => x !== b[i]))) { marcas.listas.set(n, 'mal'); if (!fallas.includes(n)) fallas.push(`punteros:${n}`); }
+  }
+  return { marcas, fallas };
+}
+export const nombresFallasArreglo = new Proxy({}, { get: (_, k) => String(k).startsWith('punteros:') ? `los punteros de ${String(k).slice(9)} (deben ser los mismos, no copias)` : k === 'L' ? 'la lista L' : `la pila ${String(k)}` });
+
+// Variables de la función: enteros, datos (el entero o carácter al que apunta) y a qué estructura apunta cada puntero.
+export function htmlVariablesArreglo(estado) {
+  const vars = estado?.vars ?? [], listas = estado?.listas ?? [];
+  const valor = v => 'valor' in v ? String(v.valor)
+    : 'lista' in v ? (v.lista === null ? 'NULL' : `→ ${listas.find(l => l.dir === v.lista)?.nombre ?? '?'}`)
+    : 'cadena' in v ? `→ ${estado?.cadena?.nombre ?? 'cadena'}`
+    : 'dato' in v ? (v.dato === null ? 'NULL' : `→ ${elemTexto(v.dato)}`) : '';
+  const ret = vars.find(v => v.nombre === 'return');
+  const otras = vars.filter(v => v.nombre !== 'return');
+  let h = '';
+  if (ret) h += `<p class="retorno">↩ retorna <b>${esc(valor(ret))}</b></p>`;
+  if (otras.length) h += `<table class="tabla-vars"><tr><th>variable</th><th>valor</th></tr>${otras.map(v =>
+    `<tr><td><code>${esc(v.nombre)}</code></td><td><code>${esc(valor(v))}</code></td></tr>`).join('')}</table>`;
+  return h;
+}
+
 // ---------- Dibujo ----------
-const CW = 40, CH = 32, X0 = 70, GAP = 26;
+const CW = 44, CH = 32, X0 = 78, GAP = 30;
 export function svgArreglo(estado, nombre, opciones = {}) {
-  const listas = estado?.listas ?? [], cad = estado?.cadena;
+  const listas = estado?.listas ?? [], cad = estado?.cadena, vars = estado?.vars ?? [];
   if (!listas.length && !cad) return '';   // p. ej. solo un retorno: se muestra aparte (↩)
+  const marcas = opciones.marcas?.listas ?? new Map();
+  // etiquetas: las variables de la función que apuntan a cada estructura (si se llaman distinto)
+  const etiquetas = new Map();
+  for (const v of vars) if ('lista' in v && v.lista !== null) {
+    const l = listas.find(x => x.dir === v.lista);
+    if (l && l.nombre !== v.nombre) { if (!etiquetas.has(l)) etiquetas.set(l, []); etiquetas.get(l).push(v.nombre); }
+  }
+  const indiceCadena = vars.find(v => 'valor' in v && /^(i|j|k|pos)$/.test(v.nombre))?.valor;
   const s = [];
-  let y = 8, ancho = 160;
-  const celda = (x, y, txt, clase = '') => {
-    s.push(`<rect x="${x}" y="${y}" width="${CW}" height="${CH}" class="nodo ${clase}"/>`);
-    s.push(`<text x="${x + CW / 2}" y="${y + CH / 2 + 6}" class="dato">${esc(txt)}</text>`);
+  let y = 8, ancho = 180;
+  const celda = (x, y, w, txt, clase = '', marca = '') => {
+    s.push(`<rect x="${x}" y="${y}" width="${w}" height="${CH}" class="nodo ${clase}"/>`);
+    if (marca) s.push(`<rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${CH - 2}" class="celda ${marca}"/>`);
+    s.push(`<text x="${x + w / 2}" y="${y + CH / 2 + 6}" class="dato">${esc(txt)}</text>`);
+  };
+  const nombreY = (l, yy) => {
+    s.push(`<text x="4" y="${yy}" class="nombre">${esc(l.nombre)}</text>`);
+    const et = etiquetas.get(l);
+    if (et) s.push(`<rect x="2" y="${yy + 6}" width="${Math.max(30, et.join(', ').length * 7 + 8)}" height="16" rx="3" class="etiqueta"/><text x="${6 + Math.max(30, et.join(', ').length * 7 + 8) / 2 - 4}" y="${yy + 18}" class="var">${esc(et.join(', '))}</text>`);
   };
   for (const l of listas) {
-    const d = l.datos ?? [];
+    const d = Array.isArray(l.datos) ? l.datos : [];
+    const marca = marcas.get(l.nombre) ?? '';
+    if (l.nulo || l.basura) {
+      s.push(`<text x="4" y="${y + 18}" class="nombre">${esc(l.nombre)}</text><text x="${X0}" y="${y + 18}" class="nota-svg">${l.nulo ? 'es NULL (no existe)' : 'apunta a basura'}</text>`);
+      y += 18 + GAP; continue;
+    }
     if (l.tipo === 'Stack') {   // la pila, vertical: el tope arriba
-      s.push(`<text x="4" y="${y + 18}" class="nombre">${esc(l.nombre)}</text>`);
+      nombreY(l, y + 18);
       s.push(`<text x="${X0 + CW + 8}" y="${y + 20}" class="nota-svg">${d.length ? '← tope' : 'vacía'}</text>`);
-      d.forEach((v, i) => celda(X0, y + i * CH, v === null ? 'NULL' : v));
+      d.forEach((v, i) => celda(X0, y + i * CH, CW, elemTexto(v), '', marca));
       if (!d.length) s.push(`<rect x="${X0}" y="${y}" width="${CW}" height="${CH}" class="nodo fuera"/>`);
       s.push(`<line x1="${X0 - 4}" y1="${y + Math.max(d.length, 1) * CH + 2}" x2="${X0 + CW + 4}" y2="${y + Math.max(d.length, 1) * CH + 2}" class="div"/>`);
       y += Math.max(d.length, 1) * CH + GAP;
-      ancho = Math.max(ancho, X0 + CW + 70);
-    } else {   // la lista, horizontal, con su índice encima
-      s.push(`<text x="4" y="${y + 14 + CH / 2 + 6}" class="nombre">${esc(l.nombre)}</text>`);
+      ancho = Math.max(ancho, X0 + CW + 76);
+    } else {   // la lista, horizontal, con el índice encima y current marcado
+      nombreY(l, y + 14 + CH / 2 + 6);
+      const cur = Number.isInteger(l.current) ? l.current : null;
       d.forEach((v, i) => {
         s.push(`<text x="${X0 + i * CW + CW / 2}" y="${y + 10}" class="dir">${i}</text>`);
-        celda(X0 + i * CW, y + 14, v === null ? 'NULL' : v, Number.isInteger(l.current) && l.current === i ? 'actual' : '');
+        celda(X0 + i * CW, y + 14, CW, elemTexto(v), '', marca);
       });
-      if (!d.length) s.push(`<rect x="${X0}" y="${y + 14}" width="${CW}" height="${CH}" class="nodo fuera"/><text x="${X0 + CW + 8}" y="${y + 14 + CH / 2 + 4}" class="nota-svg">vacía</text>`);
-      s.push(`<text x="${X0 + Math.max(d.length, 1) * CW + 8}" y="${y + 14 + CH / 2 + 4}" class="nota-svg">${d.length ? `size ${d.length}` : ''}</text>`);
+      if (cur !== null && cur >= 0 && cur < d.length) s.push(`<rect x="${X0 + cur * CW + 2}" y="${y + 16}" width="${CW - 4}" height="${CH - 4}" fill="none" class="flecha current" stroke-width="2.5"/>`);
+      if (!d.length) s.push(`<rect x="${X0}" y="${y + 14}" width="${CW}" height="${CH}" class="nodo fuera"/>`);
+      const nota = [d.length ? `size ${l.size ?? d.length}` : 'vacía', cur !== null ? `current ${cur}` : ''].filter(Boolean).join(' · ');
+      s.push(`<text x="${X0 + Math.max(d.length, 1) * CW + 8}" y="${y + 14 + CH / 2 + 4}" class="nota-svg">${esc(nota)}</text>`);
       y += 14 + CH + GAP;
-      ancho = Math.max(ancho, X0 + Math.max(d.length, 1) * CW + 70);
+      ancho = Math.max(ancho, X0 + Math.max(d.length, 1) * CW + 170);
     }
   }
   if (cad) {
-    const txt = cad.texto ?? '';
+    const txt = textoDe(cad);
+    const w = CW * 0.7;
     s.push(`<text x="4" y="${y + 14 + CH / 2 + 6}" class="nombre">${esc(cad.nombre)}</text>`);
-    [...txt, '\\0'].forEach((c, i) => {
-      s.push(`<text x="${X0 + i * CW * 0.7 + CW * 0.35}" y="${y + 10}" class="dir">${i}</text>`);
-      s.push(`<rect x="${X0 + i * CW * 0.7}" y="${y + 14}" width="${CW * 0.7}" height="${CH}" class="nodo ${c === '\\0' ? 'fuera' : ''} ${cad.i === i ? 'actual' : ''}"/>`);
-      s.push(`<text x="${X0 + i * CW * 0.7 + CW * 0.35}" y="${y + 14 + CH / 2 + 6}" class="dato">${esc(c)}</text>`);
-    });
-    y += 14 + CH + GAP;
-    ancho = Math.max(ancho, X0 + (txt.length + 1) * CW * 0.7 + 20);
+    if (txt === null) { s.push(`<text x="${X0}" y="${y + 30}" class="nota-svg">NULL</text>`); y += 14 + CH + GAP; }
+    else {
+      [...txt, '\\0'].forEach((c, i) => {
+        s.push(`<text x="${X0 + i * w + w / 2}" y="${y + 10}" class="dir">${i}</text>`);
+        celda(X0 + i * w, y + 14, w, c, c === '\\0' ? 'fuera' : '');
+      });
+      if (Number.isInteger(indiceCadena) && indiceCadena >= 0 && indiceCadena <= txt.length) {
+        const nom = vars.find(v => 'valor' in v && /^(i|j|k|pos)$/.test(v.nombre))?.nombre;
+        s.push(`<rect x="${X0 + indiceCadena * w + 2}" y="${y + 16}" width="${w - 4}" height="${CH - 4}" fill="none" class="flecha current" stroke-width="2.5"/>`);
+        s.push(`<text x="${X0 + indiceCadena * w + w / 2}" y="${y + 14 + CH + 14}" class="var" style="fill:var(--c-current)">${esc(nom)}</text>`);
+      }
+      y += 14 + CH + GAP + 6;
+      ancho = Math.max(ancho, X0 + (txt.length + 1) * w + 20);
+    }
   }
-  const alto = y - GAP + 10;
-  return `<svg class="memoria arreglo" viewBox="0 0 ${ancho} ${alto}" style="max-width:${Math.round(ancho * (opciones.escala ?? 0.62))}px" role="img" aria-label="Listas y pilas">${s.join('')}</svg>`;
+  if (opciones.esperado?.texto) { s.push(`<text x="4" y="${y}" class="nota-svg" style="fill:var(--ok)">${esc(opciones.esperado.texto)}</text>`); y += 18; ancho = Math.max(ancho, opciones.esperado.texto.length * 7 + 10); }
+  const alto = y - GAP + 14;
+  return `<svg class="memoria arreglo" viewBox="0 0 ${ancho} ${alto}" style="max-width:${Math.round(ancho * (opciones.escala ?? 0.8))}px" role="img" aria-label="Listas y pilas">${s.join('')}</svg>`;
 }

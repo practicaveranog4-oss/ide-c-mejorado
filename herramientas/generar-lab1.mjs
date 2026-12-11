@@ -88,12 +88,15 @@ const ej = {
     { nombre: 'exercises.c', editable: true }, { nombre: 'arraylist.h', editable: false }, { nombre: 'stack.h', editable: false },
     { nombre: 'arraylist.c', editable: false }, { nombre: 'ayudas.c', editable: false },
   ],
-  ocultos: ['oculto/exercises_ref.c.enc'],
+  ocultos: ['oculto/exercises_ref.c.enc', 'oculto/vis.c'],
   alumno: 'exercises.c',
   referencia: 'oculto/exercises_ref.c.enc',
   compilar: ['arraylist.c'],
   ayudas: 'ayudas.c',
   modelo: 'arreglo',
+  // sin variable: el test nombra sus listas y pilas con nombrar(); en las funciones del estudiante se vuelcan
+  // List * (8), Stack * (5), int * (6) y char * (7) con su nombre (ver oculto/vis.c)
+  visual: { archivo: 'oculto/vis.c', variable: null, tipo: 'List', clases: { List: 8, Stack: 5, int: 6, char: 7 } },
   funciones: ['crea_lista', 'sumaLista', 'eliminaElementos', 'copia_pila', 'parentesisBalanceados'],
   pasos,
 };

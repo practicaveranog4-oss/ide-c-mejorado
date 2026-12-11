@@ -1,6 +1,14 @@
 // Funciones auxiliares de los tests: arman las listas y pilas de entrada y muestran el resultado.
 // Usan solo las operaciones de arraylist.h y stack.h.
 
+// nombrar(p, "L", tipo): para el dibujo paso a paso (👁 Ver), qué estructura del test es cada una
+// (0 lista, 1 pila, 2 cadena). Fuera de la visualización no hace nada.
+#ifdef IDE_VISUAL
+void nombrar(void * p, const char * nombre, int tipo);
+#else
+#define nombrar(p, nombre, tipo)
+#endif
+
 // Una lista con punteros a los enteros v[0..n-1] (cada uno con su propio malloc).
 List * listaCon(int n, int v[]) {
     List * L = create_list();

@@ -87,7 +87,7 @@ Cada test se describe con datos, no con código (en `ejercicio.json`) y lleva un
   "salida": { "lista": [1, 3] } }
 ```
 
-Es el `Lab1_UsoDeListas` del curso: el estudiante no implementa la lista ni la pila, las usa (`arraylist.c` y `stack.h`, iguales a los del curso). La entrada puede ser `lista`, `pilas` (`{"P1": [3, 2, 1], "P2": []}`, cada una desde el tope) o `cadena`; en la salida se revisan `retornos`, `lista`, `pilas`, `punteros` (que una pila tenga los mismos punteros, en orden, que otra al comienzo) y `punterosDistintos` (un `malloc` por elemento). Los tests se generan con `node herramientas/generar-lab1.mjs`.
+Es el `Lab1_UsoDeListas` del curso: el estudiante no implementa la lista ni la pila, las usa (`arraylist.c` y `stack.h`, iguales a los del curso). La entrada puede ser `lista`, `pilas` (`{"P1": [3, 2, 1], "P2": []}`, cada una desde el tope) o `cadena`; en la salida se revisan `retornos`, `lista`, `pilas`, `punteros` (que una pila tenga los mismos punteros, en orden, que otra al comienzo) y `punterosDistintos` (un `malloc` por elemento). Los tests se generan con `node herramientas/generar-lab1.mjs`. Para 👁 Ver, el test nombra sus estructuras con `nombrar(L, "L", 0)` (no hace nada fuera de la visualización) y `oculto/vis.c` vuelca todas las listas y pilas del test, las que aparecen en las variables de la función (una pila auxiliar) y la cadena; cada elemento se muestra como el entero o el carácter al que apunta (según el tamaño de su `malloc`). Con `visual.clases`, las variables `List *`, `Stack *`, `int *` y `char *` de la función se vuelcan con su nombre.
 
 ### Lab 4 (árbol binario de búsqueda)
 
