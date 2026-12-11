@@ -60,6 +60,12 @@ Con varias personas y ramas:
 - **Al publicar:** correr `version.mjs` **una vez en `main`, después de hacer merge de los PR**, y subirlo en un commit propio (`git commit -am "Versión AAAAMMDDhhmm"`). No hay que correrlo dentro de cada PR: cambia `index.html` y todos los `js/`, y dos PR que lo hagan chocan entre sí.
 - **Mientras se desarrolla:** el número `?v=` no cambia al pasar de una rama a otra, así que con otro servidor Chrome puede seguir usando los JS de la rama anterior. Con `node herramientas/servir.mjs` no pasa. Con otro servidor, deja DevTools (F12) abierto con **Network → Disable cache** (*Inhabilitar caché*) y recarga con Ctrl+Shift+R.
 
+### Enlaces a un lab o a una función
+
+- `?ej=lab2-lista` abre ese lab.
+- `?ej=lab2-lista&funcion=pushFront` abre el lab con esa función elegida (enunciado, ✎ Escribir y su dibujo), como si se hubiera elegido en el selector. Si la función no está en ese lab, abre el lab normal. `funcion` sin `ej` no se usa.
+- La dirección se actualiza al elegir otra función u otro lab, así que se puede copiar desde el navegador para compartir una función. DataArcade usa estos enlaces en «Impleméntalo en IDE C».
+
 ## Tests declarativos
 
 Cada test se describe con datos, no con código (en `ejercicio.json`) y lleva una `descripcion` escrita a mano: qué entra y qué se espera que haga la función (se muestra bajo el dibujo y en la lista de tests). Las descripciones están en `herramientas/descripciones/<lab>.json` (clave: el nombre del test, o `función|nombre` si se repite); los generadores de Lab 3 y 4 las agregan y fallan si a un test le falta la suya. Para Lab 2: `node herramientas/describir.mjs lab2-lista`.

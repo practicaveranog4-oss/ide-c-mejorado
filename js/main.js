@@ -262,7 +262,7 @@ function ocupar(si) {
 
 // ---------- Ejercicio, pasos y funciones ----------
 
-async function abrirEjercicio(id) {
+async function abrirEjercicio(id, fn = null) {
   E = await cargarEjercicio(id);
   $('ejercicio').value = id;
   try { localStorage.setItem('ide-c:ej', id); } catch { /* sin almacenamiento */ }
@@ -279,9 +279,23 @@ async function abrirEjercicio(id) {
   $('pestana-tests').hidden = !!E.ej.visual;
   if (E.ej.visual && $('codigo').dataset.movil === 'tests') irPestana('centro');
   editor.cargar(E.ej.archivos.map(a => ({ nombre: a.nombre, texto: archivos[a.nombre], editable: a.editable })));
-  elegirPaso(0, false);
+  // ?funcion=pushFront (p. ej. desde DataArcade): abre esa función, como si se hubiera elegido arriba
+  const k = fn ? E.ej.pasos.findIndex(p => p.funciones.includes(fn)) : -1;
+  if (k >= 0) elegirPaso(k, true, fn); else elegirPaso(0, false);
   $('resumen-tests').textContent = '';
   asistente.dibujar();
+  actualizarURL(k >= 0 ? fn : null);
+}
+
+// La URL dice qué se está viendo (?ej=…&funcion=…), para copiarla y compartir esa función.
+// Solo cambia la dirección, sin recargar; los demás parámetros (?profesor) se conservan.
+function actualizarURL(fn) {
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set('ej', $('ejercicio').value);
+    if (fn) u.searchParams.set('funcion', fn); else u.searchParams.delete('funcion');
+    history.replaceState(null, '', u);
+  } catch { /* sin history (vista previa) */ }
 }
 
 // El selector de arriba: todas las funciones de los pasos, con su estado.
@@ -300,7 +314,7 @@ function dibujarPasos() {
 $('funcion').onchange = () => {
   if (!E) return;   // aún cargando el ejercicio
   const f = $('funcion').value, k = E.ej.pasos.findIndex(p => p.funciones.includes(f));
-  if (k >= 0) elegirPaso(k, true, f);
+  if (k >= 0) { elegirPaso(k, true, f); actualizarURL(f); }
 };
 
 function elegirPaso(k, conFoco = true, fn = null) {
@@ -1033,9 +1047,11 @@ if (MODO_PROFESOR) document.title += ' · Profesor';
 const lista = await listaEjercicios();
 $('ejercicio').innerHTML = lista.map(e => `<option value="${esc(e.id)}">${esc(e.titulo)}</option>`).join('');
 $('ejercicio').onchange = () => abrirEjercicio($('ejercicio').value);
-let ejInicial = new URLSearchParams(location.search).get('ej');
+const parametros = new URLSearchParams(location.search);
+let ejInicial = parametros.get('ej');
 try { ejInicial ??= localStorage.getItem('ide-c:ej'); } catch { /* sin almacenamiento */ }
-await abrirEjercicio(lista.some(e => e.id === ejInicial) ? ejInicial : lista[0].id);
+// ?funcion=… solo vale junto al ?ej= de la misma URL (no con el último lab guardado)
+await abrirEjercicio(lista.some(e => e.id === ejInicial) ? ejInicial : lista[0].id, parametros.get('ej') ? parametros.get('funcion') : null);
 
 // ---------- Actualización ----------
 // El celular puede guardar la página vieja en caché. version.txt (lo escribe herramientas/version.mjs) dice
