@@ -114,6 +114,7 @@ export function compararArreglo(estado, salida) {
   }
   for (const [n, otra] of Object.entries(salida?.punteros ?? {})) {
     if (n === otra) continue;   // «conserva sus punteros»: no se puede ver en el estado final (sin el comienzo)
+    if (otra in quiere && marcas.listas.get(otra) !== 'ok') continue;   // la otra quedó mal (P1 vaciada): no sirve para comparar
     const a = de(n)?.dirs, b = de(otra)?.dirs;
     if (a && b && (a.length !== b.length || a.some((x, i) => x !== b[i]))) { marcas.listas.set(n, 'mal'); if (!fallas.includes(n)) fallas.push(`punteros:${n}`); }
   }
@@ -174,6 +175,7 @@ export function svgArreglo(estado, nombre, opciones = {}) {
       s.push(`<text x="${X0 + CW + 8}" y="${y + 20}" class="nota-svg">${d.length ? '← tope' : 'vacía'}</text>`);
       d.forEach((v, i) => celda(X0, y + i * CH, CW, elemTexto(v), '', marca));
       if (!d.length) s.push(`<rect x="${X0}" y="${y}" width="${CW}" height="${CH}" class="nodo fuera"/>`);
+      if (!d.length && marca) s.push(`<rect x="${X0 + 1}" y="${y + 1}" width="${CW - 2}" height="${CH - 2}" class="celda ${marca}"/>`);
       s.push(`<line x1="${X0 - 4}" y1="${y + Math.max(d.length, 1) * CH + 2}" x2="${X0 + CW + 4}" y2="${y + Math.max(d.length, 1) * CH + 2}" class="div"/>`);
       y += Math.max(d.length, 1) * CH + GAP;
       ancho = Math.max(ancho, X0 + CW + 76);
@@ -186,10 +188,14 @@ export function svgArreglo(estado, nombre, opciones = {}) {
       });
       if (cur !== null && cur >= 0 && cur < d.length) s.push(`<rect x="${X0 + cur * CW + 2}" y="${y + 16}" width="${CW - 4}" height="${CH - 4}" fill="none" class="flecha current" stroke-width="2.5"/>`);
       if (!d.length) s.push(`<rect x="${X0}" y="${y + 14}" width="${CW}" height="${CH}" class="nodo fuera"/>`);
+      if (!d.length && marca) s.push(`<rect x="${X0 + 1}" y="${y + 15}" width="${CW - 2}" height="${CH - 2}" class="celda ${marca}"/>`);
       const nota = [d.length ? `size ${l.size ?? d.length}` : 'vacía', cur !== null ? `current ${cur}` : ''].filter(Boolean).join(' · ');
-      s.push(`<text x="${X0 + Math.max(d.length, 1) * CW + 8}" y="${y + 14 + CH / 2 + 4}" class="nota-svg">${esc(nota)}</text>`);
-      y += 14 + CH + GAP;
-      ancho = Math.max(ancho, X0 + Math.max(d.length, 1) * CW + 170);
+      // con muchos elementos, size y current van debajo (a la derecha el dibujo queda muy ancho y se achica)
+      const abajo = d.length > 6;
+      if (abajo) s.push(`<text x="${X0}" y="${y + 14 + CH + 16}" class="nota-svg">${esc(nota)}</text>`);
+      else s.push(`<text x="${X0 + Math.max(d.length, 1) * CW + 8}" y="${y + 14 + CH / 2 + 4}" class="nota-svg">${esc(nota)}</text>`);
+      y += 14 + CH + GAP + (abajo ? 12 : 0);
+      ancho = Math.max(ancho, X0 + Math.max(d.length, 1) * CW + (abajo ? 10 : 170));
     }
   }
   if (cad) {
