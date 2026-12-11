@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IDE C · Estructuras de Datos</title>
 <link rel="stylesheet" href="vendor/codemirror/codemirror.css">
-<link rel="stylesheet" href="css/ide.css?v=202612101431">
+<link rel="stylesheet" href="css/ide.css?v=202612111452">
 <script src="vendor/codemirror/codemirror.js"></script>
 <script src="vendor/codemirror/clike.js"></script>
 <script src="vendor/codemirror/matchbrackets.js"></script>
@@ -20,7 +20,7 @@
   addEventListener('error', e => errorInicio(e.message || 'no se pudo cargar ' + (e.target && (e.target.src || e.target.href) || 'un archivo')), true);
   addEventListener('unhandledrejection', e => errorInicio(String(e.reason && e.reason.message || e.reason)));
 </script>
-<script type="module" src="js/main.js?v=202612101431"></script>
+<script type="module" src="js/main.js?v=202612111452"></script>
 </head>
 <body>
 <header>
@@ -40,6 +40,7 @@
   <aside class="pasos" id="col-pasos">
     <h2 id="titulo-ejercicio"></h2>
     <p id="descripcion" class="descripcion"></p>
+    <a id="dataarcade" class="enlace-dataarcade" target="_blank" rel="noopener" hidden>🎮 Ver en DataArcade</a>
     <label class="rotulo-funcion" for="funcion">Función</label>
     <select id="funcion" title="Función que implementas (si aún no está en el archivo, se crea)"></select>
     <section id="enunciado" class="enunciado"></section>

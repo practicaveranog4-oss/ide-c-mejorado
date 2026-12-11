@@ -1,14 +1,14 @@
 // IDE C: arranque, ejercicios, pasos, ▶ Play y tests.
-import { Editor } from './editor.js?v=202612101431';
-import { Runner } from './runner.js?v=202612101431';
-import { listaEjercicios, cargarEjercicio, archivosGuardados, guardar, borrarGuardado, MODO_PROFESOR, cargarSolucion } from './ejercicios.js?v=202612101431';
-import { traducirMensaje } from './mensajes.js?v=202612101431';
-import { modeloDe } from './modelos.js?v=202612101431';
+import { Editor } from './editor.js?v=202612111452';
+import { Runner } from './runner.js?v=202612111452';
+import { listaEjercicios, cargarEjercicio, archivosGuardados, guardar, borrarGuardado, MODO_PROFESOR, cargarSolucion } from './ejercicios.js?v=202612111452';
+import { traducirMensaje } from './mensajes.js?v=202612111452';
+import { modeloDe } from './modelos.js?v=202612111452';
 const MOD = () => modeloDe(E?.ej);   // cómo se dibuja y compara la estructura del ejercicio
-import { prepararTests, describirTest, armarTests, mismaSalida, solucionCompleta, agregarPlantilla, funcionesDefinidas, funcionesPropias, funcionesDelArchivo, armarVisual, leerVolcados, mensajes as mensajesCompilador } from './proyecto.js?v=202612101431';
-import { Asistente, NOMBRES_SUGERIDOS } from './asistente.js?v=202612101431';
-import { activarDivisores } from './divisores.js?v=202612101431';
-import { correrTests, htmlResultados, htmlTest } from './tests.js?v=202612101431';
+import { prepararTests, describirTest, armarTests, mismaSalida, solucionCompleta, agregarPlantilla, funcionesDefinidas, funcionesPropias, funcionesDelArchivo, armarVisual, leerVolcados, mensajes as mensajesCompilador } from './proyecto.js?v=202612111452';
+import { Asistente, NOMBRES_SUGERIDOS } from './asistente.js?v=202612111452';
+import { activarDivisores } from './divisores.js?v=202612111452';
+import { correrTests, htmlResultados, htmlTest } from './tests.js?v=202612111452';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -272,6 +272,9 @@ async function abrirEjercicio(id) {
   estadoPasos = E.ej.pasos.map(() => null);
   $('titulo-ejercicio').textContent = E.ej.titulo;
   $('descripcion').textContent = E.ej.descripcion;
+  // «Ver en DataArcade»: el minijuego de la misma estructura, si el ejercicio lo declara
+  $('dataarcade').hidden = !E.ej.dataarcade;
+  if (E.ej.dataarcade) { $('dataarcade').href = E.ej.dataarcade; $('dataarcade').title = 'Practica la estructura de forma visual en DataArcade (se abre en otra pestaña)'; }
   // celular: sin visualización no hay ventana de ejecución, así que los tests van en su propia pestaña
   $('pestana-tests').hidden = !!E.ej.visual;
   if (E.ej.visual && $('codigo').dataset.movil === 'tests') irPestana('centro');

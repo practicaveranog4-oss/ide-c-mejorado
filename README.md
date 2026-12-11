@@ -51,14 +51,14 @@ Son módulos ES nativos, sin paso de compilación: la carpeta se publica tal cua
 
 ## Publicar
 
-Con GitHub Pages (Settings → Pages → la rama y la carpeta de la app). Hace falta un servidor: abriendo `index.html` directo desde el disco (`file://`) el navegador no deja cargar los ejercicios ni el compilador. Para probar en local: `python3 -m http.server` en esta carpeta y abrir http://localhost:8000.
+Con GitHub Pages (Settings → Pages → la rama y la carpeta de la app). Hace falta un servidor: abriendo `index.html` directo desde el disco (`file://`) el navegador no deja cargar los ejercicios ni el compilador. Para probar en local: `node herramientas/servir.mjs` en esta carpeta y abrir http://localhost:8000. Sirve los archivos **sin caché**, así que al cambiar de rama basta con un Ctrl+R normal. Con `python3 -m http.server` también funciona, pero Chrome puede seguir usando los JS y el CSS de la rama anterior.
 
 Antes de cada commit que se publica, conviene correr `node herramientas/version.mjs`: pone un número de versión en las URLs de los JS y el CSS para que el navegador no mezcle archivos nuevos con otros viejos guardados en caché. También escribe `version.txt`: la app lo revisa al abrirse y al volver a la pestaña, y si la versión publicada es otra, se recarga sola con la nueva (lo escrito por el estudiante queda guardado).
 
 Con varias personas y ramas:
 
 - **Al publicar:** correr `version.mjs` **una vez en `main`, después de hacer merge de los PR**, y subirlo en un commit propio (`git commit -am "Versión AAAAMMDDhhmm"`). No hay que correrlo dentro de cada PR: cambia `index.html` y todos los `js/`, y dos PR que lo hagan chocan entre sí.
-- **Mientras se desarrolla:** el número `?v=` no cambia al pasar de una rama a otra, así que Chrome puede seguir usando los JS de la rama anterior. Para probar una rama, conviene dejar DevTools (F12) abierto con **Network → Disable cache** (en español, *Inhabilitar caché*) y recargar con Ctrl+Shift+R. Solo funciona con DevTools abierto.
+- **Mientras se desarrolla:** el número `?v=` no cambia al pasar de una rama a otra, así que con otro servidor Chrome puede seguir usando los JS de la rama anterior. Con `node herramientas/servir.mjs` no pasa. Con otro servidor, deja DevTools (F12) abierto con **Network → Disable cache** (*Inhabilitar caché*) y recarga con Ctrl+Shift+R.
 
 ## Tests declarativos
 
