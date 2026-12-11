@@ -947,7 +947,9 @@ function mostrarPaso() {
   $('vivo').classList.toggle('pasa', !!vis.pasa);
   $('vivo').classList.toggle('falla', !vis.pasa);
   // bajo el dibujo: por qué se cayó (la línea y el puntero), o el error de ejecución al final
-  $('vivo-nota').innerHTML = c?.error ? htmlDiagnostico(c, dentro) : ultimo && vis.error ? `<p class="error-ej">${esc(vis.error)}</p>` : '';
+  // o, al final de un test, lo que retornó y qué no coincide (lo que el dibujo solo no dice: un retorno, punteros copiados)
+  $('vivo-nota').innerHTML = c?.error ? htmlDiagnostico(c, dentro) : ultimo && vis.error ? `<p class="error-ej">${esc(vis.error)}</p>`
+    : comparacion ? htmlComparacion(comparacion) : '';
   pintarTestsVivo();
   mostrarVivo();
 }
