@@ -4,6 +4,7 @@
 import { svgLista, esperadoLista, estadoDeLista, compararConEsperado, lugaresDe, diagnosticar, htmlVariables } from './visual.js?v=202612111452';
 import { svgTabla, estadoEntradaTabla, estadoSalidaTabla, textoEsperadoTabla, esperadoTabla, compararTabla, nombresFallasTabla, diagnosticarTabla, htmlVariablesTabla, vaciaTabla } from './tabla.js?v=202612111452';
 
+import { svgArreglo, estadoEntradaArreglo, estadoSalidaArreglo, textoEsperadoArreglo, vacioArreglo } from './arreglo.js?v=202612111452';
 import { palabraDe, svgArbol, estadoEntradaArbol, estadoSalidaArbol, textoEsperadoArbol, esperadoArbol, compararArbol, nombresFallasArbol, lugaresArbol, diagnosticarArbol, htmlVariablesArbol, vacioArbol } from './arbol.js?v=202612111452';
 
 const esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -52,6 +53,23 @@ const ARBOL = {
   vacio: vacioArbol,
   opcionesMini: {},
 };
+// Lab 1 (uso de listas y pilas): por ahora solo el dibujo de la entrada y de lo que se espera
+// (sin visualización paso a paso: el ejercicio no trae «visual»).
+const ARREGLO = {
+  esperado: () => ({}),
+  textoEsperado: textoEsperadoArreglo,
+  svg: svgArreglo,
+  sinEntrada: 'sin lista',
+  estadoEntrada: estadoEntradaArreglo,
+  estadoSalida: estadoSalidaArreglo,
+  comparar: () => null,
+  nombresFallas: {},
+  lugares: () => new Map(),
+  diagnosticar: () => null,
+  htmlVariables: () => '',
+  vacio: vacioArreglo,
+  opcionesMini: { escala: 0.75 },
+};
 // Las entradas de la llamada (key = 7010, data = 7, x → nodo) se agregan como variables al estado de entrada.
 function conEntradas(M) {
   const base = M.estadoEntrada;
@@ -81,4 +99,5 @@ const anotado = M => (estado, salida, nombre, opciones = {}) => {
 LISTA.anotado = anotado(LISTA);
 TABLA.anotado = anotado(TABLA);
 ARBOL.anotado = anotado(ARBOL);
-export const modeloDe = ej => ej?.modelo === 'tabla' ? TABLA : ej?.modelo === 'arbol' ? ARBOL : LISTA;
+ARREGLO.anotado = anotado(ARREGLO);
+export const modeloDe = ej => ej?.modelo === 'tabla' ? TABLA : ej?.modelo === 'arbol' ? ARBOL : ej?.modelo === 'arreglo' ? ARREGLO : LISTA;

@@ -45,7 +45,7 @@ Son módulos ES nativos, sin paso de compilación: la carpeta se publica tal cua
    - `oculto/<ref>.c`: la implementación completa, con cada función de la interfaz entre `#ifndef ALUMNO_<funcion>` … `#endif`;
    - `oculto/ayudas.c` (opcional): funciones para los tests, que usan solo la interfaz;
    - `ejercicio.json`: archivos (cuáles se pueden editar), funciones de la interfaz, `estructuras` (los campos de cada struct y su tipo, para las piezas del asistente), `constructores` (como `createNode`) y pasos. Cada paso tiene su enunciado, la plantilla de cada función y sus tests (`nombre`, `codigo`, `esperado`). Opcional: `migrar`, pares [antes, después] que se reemplazan en lo que el estudiante tiene guardado (por ejemplo, si cambia el nombre de un .h).
-   - `modelo` (opcional): `"tabla"` para una tabla hash, `"arbol"` para un árbol binario de búsqueda; si no, es una lista. Con `visual.textos` se muestran también las variables `char *`. Los campos de `estructuras` pueden ser `"Node"` (puntero, forma corta), `"Pair **"`, `"long"`, `"char *"`…; con campos enteros o arreglos el asistente agrega plantillas para índices (`long pos = hash(_, _);`, `_ = (_ + 1) % _;`, `calloc`, `is_equal`, `for`). `constructores` puede tener varios parámetros (`params`) y `llamadas` lista otras funciones que se pueden llamar desde el asistente (`enlarge(map)`, `searchMap`…).
+   - `modelo` (opcional): `"tabla"` para una tabla hash, `"arbol"` para un árbol binario de búsqueda, `"arreglo"` para los labs que **usan** una lista sobre arreglo y una pila (Lab 1); si no, es una lista. `compilar` (opcional): archivos visibles que también se compilan (en el Lab 1, `arraylist.c`, el TDA que el estudiante usa). Sin `visual`, el lab no tiene 👁 Ver y en el celular los tests van en su propia pestaña. Sin `solucion`, no tiene modo profesor. Con `visual.textos` se muestran también las variables `char *`. Los campos de `estructuras` pueden ser `"Node"` (puntero, forma corta), `"Pair **"`, `"long"`, `"char *"`…; con campos enteros o arreglos el asistente agrega plantillas para índices (`long pos = hash(_, _);`, `_ = (_ + 1) % _;`, `calloc`, `is_equal`, `for`). `constructores` puede tener varios parámetros (`params`) y `llamadas` lista otras funciones que se pueden llamar desde el asistente (`enlarge(map)`, `searchMap`…).
 2. Agregarlo a `ejercicios/index.json`.
 3. Validarlo con gcc: `node herramientas/probar-nativo.mjs ejercicios/<id>` (con la referencia deben pasar todos). Con un archivo de estudiante como segundo argumento se puede ver qué tests fallan.
 
@@ -77,6 +77,17 @@ Cada test se describe con datos, no con código (en `ejercicio.json`) y lleva un
 - `salida`: lo que retorna cada llamada que retorna algo, cómo queda la lista (head y tail se deducen) y dónde queda current (si se omite, no se revisa). Siempre se revisa que los enlaces `prev`/`next` sean consistentes.
 
 `prepararTests` (`js/proyecto.js`) genera el código C del test (con `listaCon`, `irA`, `retorno` y `resultado` de `ayudas.c`) y la salida esperada; en la app se muestran como Entrada / Llamada / Se espera. También se puede escribir un test con `codigo` y `esperado` directamente.
+
+### Lab 1 (uso de listas y pilas)
+
+```json
+{ "nombre": "repetidos seguidos: elimina los 2 de [1, 2, 2, 3]",
+  "entrada": { "lista": [1, 2, 2, 3] },
+  "llamadas": [["eliminaElementos", 2]],
+  "salida": { "lista": [1, 3] } }
+```
+
+Es el `Lab1_UsoDeListas` del curso: el estudiante no implementa la lista ni la pila, las usa (`arraylist.c` y `stack.h`, iguales a los del curso). La entrada puede ser `lista`, `pilas` (`{"P1": [3, 2, 1], "P2": []}`, cada una desde el tope) o `cadena`; en la salida se revisan `retornos`, `lista`, `pilas`, `punteros` (que una pila tenga los mismos punteros, en orden, que otra al comienzo) y `punterosDistintos` (un `malloc` por elemento). Los tests se generan con `node herramientas/generar-lab1.mjs`.
 
 ### Lab 4 (árbol binario de búsqueda)
 

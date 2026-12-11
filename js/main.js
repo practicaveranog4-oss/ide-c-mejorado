@@ -267,7 +267,7 @@ async function abrirEjercicio(id) {
   $('ejercicio').value = id;
   try { localStorage.setItem('ide-c:ej', id); } catch { /* sin almacenamiento */ }
   prepararTests(E.ej, E.originales);   // tests declarativos (entrada, llamadas, salida) → código y salida esperada
-  if (MODO_PROFESOR) E.originales[E.ej.alumno] = solucionCompleta(E.ej, E.originales[E.ej.alumno], await pedirSolucion(E.ej));
+  if (MODO_PROFESOR && E.ej.solucion) E.originales[E.ej.alumno] = solucionCompleta(E.ej, E.originales[E.ej.alumno], await pedirSolucion(E.ej));
   archivos = archivosGuardados(E.ej, E.originales);
   estadoPasos = E.ej.pasos.map(() => null);
   $('titulo-ejercicio').textContent = E.ej.titulo;
@@ -275,6 +275,9 @@ async function abrirEjercicio(id) {
   // «Ver en DataArcade»: el minijuego de la misma estructura, si el ejercicio lo declara
   $('dataarcade').hidden = !E.ej.dataarcade;
   if (E.ej.dataarcade) { $('dataarcade').href = E.ej.dataarcade; $('dataarcade').title = 'Practica la estructura de forma visual en DataArcade (se abre en otra pestaña)'; }
+  // celular: sin visualización no hay ventana de ejecución, así que los tests van en su propia pestaña
+  $('pestana-tests').hidden = !!E.ej.visual;
+  if (E.ej.visual && $('codigo').dataset.movil === 'tests') irPestana('centro');
   editor.cargar(E.ej.archivos.map(a => ({ nombre: a.nombre, texto: archivos[a.nombre], editable: a.editable })));
   elegirPaso(0, false);
   $('resumen-tests').textContent = '';
@@ -365,11 +368,11 @@ function traducir(error) {
 let testsMostrados = null;
 function mostrarTestsSinCorrer() {
   testsMostrados = paso;
-  const tests = E.ej.pasos[paso].tests.map((t, idx) => ({ ...t, paso, idx }));
+  const tests = E.ej.pasos[paso].tests.map((t, idx) => ({ ...t, paso, idx: E.ej.visual ? idx : null }));   // sin visualización, sin 👁 Ver
   cerrarVisual();
   $('compilacion-tests').innerHTML = '';
   $('resumen-tests').textContent = '';
-  $('resultados').innerHTML = `<p class="nota">Tests de <code>${esc(E.ej.pasos[paso].funciones.join(', '))}</code>: ▶ Probar actual los corre; 👁 Ver ejecuta uno paso a paso y muestra la memoria.</p>`
+  $('resultados').innerHTML = `<p class="nota">Tests de <code>${esc(E.ej.pasos[paso].funciones.join(', '))}</code>: ▶ Probar actual los corre${E.ej.visual ? '; 👁 Ver ejecuta uno paso a paso y muestra la memoria' : ''}.</p>`
     + htmlResultados(tests, tests.map(() => ({ estado: 'sin-correr', obtenido: '', error: null })));
 }
 
@@ -390,7 +393,7 @@ async function probar(todos) {
     ocupar(false); return;
   }
   if (!pasos.length) { estado('Aún no has escrito ninguna función: elige un paso y toca ✎ Escribir.', true); ocupar(false); return; }
-  const tests = pasos.flatMap(k => E.ej.pasos[k].tests.map((t, idx) => ({ ...t, paso: k, idx })));
+  const tests = pasos.flatMap(k => E.ej.pasos[k].tests.map((t, idx) => ({ ...t, paso: k, idx: E.ej.visual ? idx : null })));
   cerrarVisual();
   testsMostrados = todos ? null : paso;
   $('compilacion-tests').innerHTML = '';
@@ -1017,7 +1020,7 @@ function irPestana(p) {
 document.querySelectorAll('#pestanas-movil button').forEach(b => b.onclick = () => irPestana(b.dataset.p));
 let pestanaInicial = 'pasos';
 try { pestanaInicial = localStorage.getItem('ide-c:pestana') || 'pasos'; } catch { /* sin almacenamiento */ }
-if (!['pasos', 'centro'].includes(pestanaInicial)) pestanaInicial = 'centro';   // ya no hay pestaña de ejecución: está en la ventana
+if (!['pasos', 'centro', 'tests'].includes(pestanaInicial)) pestanaInicial = 'centro';   // ya no hay pestaña de ejecución: está en la ventana (salvo en ejercicios sin visualización)
 irPestana(pestanaInicial);
 
 // ---------- Inicio ----------
