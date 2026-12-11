@@ -468,7 +468,7 @@ function abrirVisual(clave, posicion = avanceAuto ? 'auto' : 'inicio', ejecutar 
   $('vista-tests').hidden = true;
   $('vis-panel').hidden = false;
   $('col-tests').classList.add('visualizando');
-  if (ejecutar) dibujarVisual(true, posicion);
+  if (ejecutar) dibujarVisual(!alFinalSiFalla, posicion);   // desde 👁 Ver se vuelve a dibujar siempre (para abrir en el final)
 }
 $('vis-test-sel').onchange = () => abrirVisual($('vis-test-sel').value);
 $('vis-siguiente-test').onclick = () => {   // al siguiente test de la función (después del último, vuelve al primero)
@@ -493,7 +493,7 @@ async function dibujarVisual(soloSiCambio = false, posicion = 'auto') {
   const [k, i] = visElegido.split('.').map(Number);
   const test = E.ej.pasos[k].tests[i];
   const codigoAlumno = archivos[E.ej.alumno] ?? '';
-  if (soloSiCambio && visDibujado?.test === visElegido && visDibujado.codigo === codigoAlumno) return;
+  if (soloSiCambio && visDibujado?.test === visElegido && visDibujado.codigo === codigoAlumno) { mostrarVivo(); return; }   // ya dibujado: solo volver a mostrarlo
   const lineasTest = test.codigo.split('\n'), lineasAlumno = codigoAlumno.split('\n');
   const propias = new Set(funcionesPropias(E.ej, codigoAlumno));
   // se puede entrar a todas las funciones que escribió el estudiante (no solo a la del paso)

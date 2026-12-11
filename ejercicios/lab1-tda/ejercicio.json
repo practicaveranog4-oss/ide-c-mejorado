@@ -25,7 +25,8 @@
     }
   ],
   "ocultos": [
-    "oculto/exercises_ref.c.enc"
+    "oculto/exercises_ref.c.enc",
+    "oculto/vis.c"
   ],
   "alumno": "exercises.c",
   "referencia": "oculto/exercises_ref.c.enc",
@@ -34,6 +35,17 @@
   ],
   "ayudas": "ayudas.c",
   "modelo": "arreglo",
+  "visual": {
+    "archivo": "oculto/vis.c",
+    "variable": null,
+    "tipo": "List",
+    "clases": {
+      "List": 8,
+      "Stack": 5,
+      "int": 6,
+      "char": 7
+    }
+  },
   "funciones": [
     "crea_lista",
     "sumaLista",

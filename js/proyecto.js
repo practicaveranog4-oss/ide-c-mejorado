@@ -331,10 +331,12 @@ export function conRevision(L, n, tipos, est) {
 
 // Test: agrega «__volcar(n, L)» después de cada instrucción (desde que L existe) y en la condición
 // de cada for/while (con -n). n es el número de línea del test (desde 1).
+// Sin variable (Lab 1: varias listas y pilas, que el test nombra con nombrar()), desde la primera línea y con 0.
 export function instrumentar(codigo, variable) {
   const lineas = codigo.split('\n'), m = enmascarar(codigo).split('\n');
   const decl = new RegExp(`\\b[A-Za-z_]\\w*\\s*\\*\\s*${variable}\\b`);
-  let existe = false;
+  let existe = !variable;
+  if (!variable) variable = '0';
   return lineas.map((l, i) => {
     // __voy(n): «ahora se ejecuta la línea n» (si el programa se cae, la última marca dice dónde)
     if (!existe && decl.test(m[i])) { existe = true; return conVolcado(l, m[i], `__volcar(${i + 1}, ${variable});`, `__voy(${i + 1});`) ?? l; }
@@ -359,7 +361,8 @@ export function instrumentarFuncion(texto, nombre, ej, revisar = true, soloRevis
   const l0 = lineaDe(fn.cuerpo), l1 = lineaDe(fn.fin);
   // variables visibles: [{nombre, tipo, prof, clase}]; clase: lista, nodo, dato (void *), int, double
   const extra = v.clases ?? {};   // otros punteros que se vuelcan con su propio código (Pair * en el árbol: 5)
-  const clase = (base, ptr) => ptr === 1 ? (base === v.tipo ? 'lista' : base === nodo ? 'nodo' : extra[base] != null ? `extra:${base}` : base === 'void' ? 'dato' : base === 'char' && v.textos ? 'texto' : null)
+  // (si visual.clases trae el tipo de la estructura, sus variables se vuelcan como las demás, con su nombre)
+  const clase = (base, ptr) => ptr === 1 ? (base === v.tipo && extra[base] == null ? 'lista' : base === nodo ? 'nodo' : extra[base] != null ? `extra:${base}` : base === 'void' ? 'dato' : base === 'char' && v.textos ? 'texto' : null)
     : ptr === 0 ? (/^(int|long|short|char|unsigned|signed)$/.test(base) ? 'int' : /^(double|float)$/.test(base) ? 'double' : null) : null;
   let vars = fn.params.map(q => ({ nombre: q.nombre, tipo: q.base, prof: 0, clase: clase(q.base, q.ptr) })).filter(x => x.clase);
   const CODIGO = { nodo: 0, dato: 1, int: 2, double: 3, texto: 4 };
@@ -430,7 +433,7 @@ export function armarVisual(ej, archivos, ocultos, test, detalle = null) {
   prog.files['__vis.c'] = ocultos[v.archivo];
   const h = ej.archivos.find(a => a.nombre.endsWith('.h'))?.nombre;
   // malloc/calloc/free pasan por __vis.c, para saber qué nodos se liberaron
-  prog.files['__programa.c'] = (h ? `#include "${h}"\n` : '') + `int __volcarv(int, ${v.tipo} *, int, ...);\n`
+  prog.files['__programa.c'] = '#define IDE_VISUAL 1\n' + (h ? `#include "${h}"\n` : '') + `int __volcarv(int, ${v.tipo} *, int, ...);\n`
     + 'int __voy(int);\nint __voyf(int);\nvoid * __ck(void *, int);\n'
     + 'void __liberar(void *);\nvoid * __reservar(unsigned long);\nvoid * __reservarc(unsigned long, unsigned long);\n'
     + '#define free(p) __liberar(p)\n#define malloc(n) __reservar(n)\n#define calloc(a, b) __reservarc(a, b)\n'
