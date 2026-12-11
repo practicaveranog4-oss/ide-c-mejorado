@@ -122,12 +122,19 @@ function plantillas(est, ctors, retorno, nombres = {}, llamadas = [], comandos =
       armar: v => [`if (${v[0].texto} > 0.7 * ${v[1].texto}) {`, '', '}'], dentro: 1 });
   }
   // comandos propios del ejercicio (ejercicio.json → comandos): «if (is_equal(⟨TreeMap *⟩, ⟨void *⟩, ⟨void *⟩)) {»
-  // cada ⟨tipo⟩ es un hueco de ese tipo; con bloque, se cierra con }
+  // cada ⟨tipo⟩ es un hueco de ese tipo; ⟨*⟩ acepta cualquier puntero (lo que se guarda en un TDA genérico);
+  // ⟨=dato|d⟩ es un nombre nuevo (con esas sugerencias). Con bloque, se cierra con }
   for (const c of comandos) {
     const partes = c.texto.split(/⟨([^⟩]*)⟩/), tipos = partes.filter((_, i) => i % 2);
-    const huecos = tipos.map(t => { const tp = tipoCampo(t, est) ?? T(t); return { k: 'expr', tipo: () => tp }; });
+    // NULL no se ofrece donde no tiene sentido: tras * (desreferenciar) ni como el TDA de una llamada (first(NULL))
+    const sinNull = i => /\*\s*$/.test(partes[2 * i]) || /\(\s*$/.test(partes[2 * i]) && /^(List|Stack)\b/.test(tipos[i]);
+    const huecos = tipos.map((t, i) => {
+      if (t.startsWith('=')) return { k: 'nombre', sug: juntar(t.slice(1).split('|'), nombres.void ?? []).slice(0, 8) };
+      if (t === '*') return { k: 'expr', tipo: () => null, punteros: true, sinNull: true };
+      const tp = tipoCampo(t, est) ?? T(t); return { k: 'expr', tipo: () => tp, sinNull: sinNull(i) };
+    });
     const llenar = v => partes.map((p, i) => i % 2 ? v[(i - 1) / 2].texto : p).join('');
-    out.push({ cat: c.cat ?? 'Control', etiqueta: partes.map((p, i) => i % 2 ? '_' : p).join('') + (c.bloque ? ' … }' : ''), huecos,
+    out.push({ cat: c.cat ?? 'Control', etiqueta: c.etiqueta ?? partes.map((p, i) => i % 2 ? '_' : p).join('') + (c.bloque ? ' … }' : ''), huecos,
       armar: v => c.bloque ? [llenar(v), '', '}'] : [llenar(v)], ...(c.bloque ? { dentro: 1 } : {}) });
   }
   // llamadas a otras funciones del ejercicio (enlarge(map), insertMap(map, k, v), searchMap…)
@@ -220,7 +227,7 @@ function parecidasA(actual, piezas) {
 }
 // Rol de un tipo, para darle color (el mismo en las piezas y en las variables de arriba):
 // contenedor (List *, HashMap *, TreeMap *), nodo (Node *, Pair *, TreeNode *…), dato (void *, char *) y número.
-const CONTENEDORES = /^(List|HashMap|TreeMap)$/;
+const CONTENEDORES = /^(List|Stack|HashMap|TreeMap)$/;
 function rolDe(t) {
   if (!t?.base) return '';
   if (esNum(t)) return 'num';
@@ -363,7 +370,7 @@ export class Asistente {
     }
     if (hueco.k === 'lval') return exprs.filter(e => hueco.num ? esNum(e) : hueco.tipo ? mismo(e, hueco.tipo(valores)) : true).map(e => ({ ...e }));
     const deseado = hueco.k === 'ret' ? fn.retorno : hueco.tipo(valores);
-    let lista = exprs.filter(e => deseado ? mismo(e, deseado) : (!hueco.soloStructs || ctx.est[e.base]));
+    let lista = exprs.filter(e => deseado ? mismo(e, deseado) : hueco.punteros ? e.ptr >= 1 : (!hueco.soloStructs || ctx.est[e.base]));
     if (esNum(deseado)) lista = [...lista, ...['0', '1', '-1'].map(t => ({ texto: t, ...T('long', 0) }))];
     // a la derecha de «x = _» (x entero): también cálculos con x (x + 1, x - 1, x * 2, (x + 1) % capacidad)
     if (hueco.calculos && esNum(deseado) && valores[0]) {

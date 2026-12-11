@@ -98,6 +98,50 @@ const ej = {
   // List * (8), Stack * (5), int * (6) y char * (7) con su nombre (ver oculto/vis.c)
   visual: { archivo: 'oculto/vis.c', variable: null, tipo: 'List', clases: { List: 8, Stack: 5, int: 6, char: 7 } },
   funciones: ['crea_lista', 'sumaLista', 'eliminaElementos', 'copia_pila', 'parentesisBalanceados'],
+  // asistente: las operaciones del TDA (arraylist.h y stack.h) y lo que piden los ejercicios.
+  // ⟨tipo⟩ es un hueco de ese tipo; ⟨*⟩, cualquier puntero; ⟨=a|b⟩, un nombre nuevo (ver js/asistente.js)
+  comandos: [
+    // la lista
+    { cat: 'Lista', texto: 'List * ⟨=L|lista|aux⟩ = create_list();' },
+    { cat: 'Lista', texto: 'int * ⟨=dato|d⟩ = (int *)first(⟨List *⟩);' },
+    { cat: 'Lista', texto: '⟨int *⟩ = (int *)first(⟨List *⟩);' },
+    { cat: 'Lista', texto: '⟨int *⟩ = (int *)next(⟨List *⟩);' },
+    { cat: 'Lista', texto: 'pushBack(⟨List *⟩, ⟨*⟩);' },
+    { cat: 'Lista', texto: 'pushFront(⟨List *⟩, ⟨*⟩);' },
+    { cat: 'Lista', texto: 'pushCurrent(⟨List *⟩, ⟨*⟩);' },
+    { cat: 'Lista', texto: 'popCurrent(⟨List *⟩);' },
+    { cat: 'Lista', texto: 'popFront(⟨List *⟩);' },
+    { cat: 'Lista', texto: 'popBack(⟨List *⟩);' },
+    { cat: 'Lista', texto: 'int ⟨=n|tam⟩ = get_size(⟨List *⟩);' },
+    // la pila
+    { cat: 'Pila', texto: 'Stack * ⟨=aux|P|pila⟩ = create_stack();' },
+    { cat: 'Pila', texto: 'push(⟨Stack *⟩, ⟨*⟩);' },
+    { cat: 'Pila', texto: 'void * ⟨=dato|d⟩ = pop(⟨Stack *⟩);' },
+    { cat: 'Pila', texto: 'void * ⟨=dato|d⟩ = top(⟨Stack *⟩);' },
+    { cat: 'Pila', texto: 'char * ⟨=tope|t⟩ = (char *)pop(⟨Stack *⟩);' },
+    { cat: 'Pila', texto: 'while ((⟨*⟩ = pop(⟨Stack *⟩)) != NULL) {', bloque: true },
+    // memoria y enteros
+    { cat: 'Memoria', texto: 'int * ⟨=dato|d⟩ = (int *)malloc(sizeof(int));' },
+    { cat: 'Memoria', texto: 'char * ⟨=abre|c⟩ = (char *)malloc(sizeof(char));' },
+    { cat: 'Variables', texto: 'int ⟨=suma|cont⟩ = 0;' },
+    { cat: 'Variables', texto: 'void * ⟨=dato|d⟩ = NULL;' },
+    { cat: 'Variables', texto: 'char ⟨=c⟩ = ⟨char *⟩[i];' },
+    { cat: 'Asignar', texto: '*⟨int *⟩ = ⟨int⟩;', etiqueta: '*_ = _; (int)' },
+    { cat: 'Asignar', texto: '*⟨char *⟩ = ⟨char⟩;', etiqueta: '*_ = _; (char)' },
+    { cat: 'Asignar', texto: '⟨int⟩ += *⟨int *⟩;' },
+    // control
+    { cat: 'Control', texto: 'for (int i = 1; i <= 10; i++) {', bloque: true },
+    { cat: 'Control', texto: 'for (int i = 0; ⟨char *⟩[i] != \'\\0\'; i++) {', bloque: true },
+    { cat: 'Control', texto: 'while (⟨*⟩ != NULL) {', bloque: true },
+    { cat: 'Control', texto: 'if (*⟨int *⟩ == ⟨int⟩) {', bloque: true },
+    { cat: 'Control', texto: "if (c == '(' || c == '[' || c == '{') {", bloque: true },
+    { cat: 'Control', texto: "else if (c == ')' || c == ']' || c == '}') {", bloque: true },
+    { cat: 'Control', texto: 'if (⟨*⟩ == NULL) return ⟨int⟩;' },
+    { cat: 'Control', texto: "if (c == ')' && *⟨char *⟩ != '(') return 0;" },
+    { cat: 'Control', texto: "if (c == ']' && *⟨char *⟩ != '[') return 0;" },
+    { cat: 'Control', texto: "if (c == '}' && *⟨char *⟩ != '{') return 0;" },
+    { cat: 'Retorno', texto: 'return top(⟨Stack *⟩) == NULL;' },
+  ],
   pasos,
 };
 writeFileSync(process.argv[2] ?? new URL('../ejercicios/lab1-tda/ejercicio.json', import.meta.url), JSON.stringify(describir(ej, 'lab1-tda'), null, 2) + '\n');
