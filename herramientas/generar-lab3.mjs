@@ -4,15 +4,22 @@
 import { writeFileSync } from 'node:fs';
 import { describir } from './describir.mjs';
 const h = (k, c) => { let x = 0n; for (const ch of k) x = (x * 33n + BigInt(ch.toLowerCase().charCodeAt(0))) & ((1n << 64n) - 1n); return Number(x % BigInt(c)); };
-// simulación de la referencia sobre {t: claves ('~' inválido, null), size, current}
+// El valor (un int) de cada clave en las tablas de entrada; al insertar, el valor es el que se pasa.
+const VALOR = { casa: 1, carro: 2, saco: 3, olla: 4, cesa: 5, case: 6, gato: 7, mano: 8, pato: 9, uva: 10, sol: 11, lago: 12, holo: 13 };
+const valorDe = k => VALOR[String(k).replace(/^~/, '')] ?? 0;
+// simulación de la referencia sobre {t: claves ('~' inválido, null), v: valores, size, current}
 const valido = k => k != null && k !== '~' && !k.startsWith('~');
-function insert(m, k) {
+function insert(m, k, v) {
   let p = h(k, m.t.length);
-  while (valido(m.t[p])) { if (m.t[p] === k) return; p = (p + 1) % m.t.length; }
-  m.t[p] = k; m.size++; m.current = p;
+  while (valido(m.t[p])) { if (m.t[p] === k) return; p = (p + 1) % m.t.length; }   // repetida: no cambia ni el valor
+  m.t[p] = k; m.v[p] = v; m.size++; m.current = p;
   if (m.size > 0.7 * m.t.length) enlarge(m);
 }
-function enlarge(m) { const old = m.t; m.t = Array(old.length * 2).fill(null); m.size = 0; for (const k of old) if (valido(k)) insert(m, k); }
+function enlarge(m) {
+  const old = m.t, oldV = m.v;
+  m.t = Array(old.length * 2).fill(null); m.v = Array(old.length * 2).fill(null); m.size = 0;
+  old.forEach((k, i) => { if (valido(k)) insert(m, k, oldV[i]); });   // cada par se lleva su valor
+}
 function search(m, k) { let p = h(k, m.t.length), n = 0; while (m.t[p] != null && n < m.t.length) { if (m.t[p] === k) { m.current = p; return k; } p = (p + 1) % m.t.length; n++; } return null; }
 function erase(m, k) { if (search(m, k) == null) return; const p = m.current; m.t[p] = '~' + k; m.size--; }
 function first(m) { for (let i = 0; i < m.t.length; i++) if (valido(m.t[i])) { m.current = i; return m.t[i]; } return null; }
@@ -23,13 +30,14 @@ const B = () => ['olla', null, 'case', null, 'cesa', null, 'saco', 'carro', 'cas
 const con = (cambios) => { const t = B(); for (const [i, k] of Object.entries(cambios)) t[i] = k; return t; };
 // test(nombre, entrada {tabla, current}, llamada [f, ...args], opciones {current: revisar current})
 function T(nombre, tabla, llamada, { current, revisarCurrent = true } = {}) {
-  const entrada = { tabla };
+  const entrada = { tabla, valores: tabla.map(k => k == null ? null : valorDe(k)) };
   if (current != null) entrada.current = current;
-  const m = { t: [...tabla], size: tabla.filter(valido).length, current: current ?? -1 };
-  const r = F[llamada[0]](m, llamada[1]);
+  const m = { t: [...tabla], v: [...entrada.valores], size: tabla.filter(valido).length, current: current ?? -1 };
+  const r = F[llamada[0]](m, llamada[1], llamada[2]);
   const salida = {};
   if (['searchMap', 'firstMap', 'nextMap'].includes(llamada[0])) salida.retornos = [r];
   salida.tabla = m.t.map(k => k && k.startsWith('~') ? '~' : k);
+  salida.valores = m.t.map((k, i) => valido(k) ? m.v[i] : null);   // el valor de cada par válido
   salida.size = m.size;
   if (revisarCurrent) salida.current = m.current;
   return { nombre, entrada, llamadas: [llamada], salida };

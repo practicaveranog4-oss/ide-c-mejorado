@@ -173,6 +173,18 @@
               "carro",
               "casa",
               null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
             ]
           },
           "llamadas": [
@@ -195,6 +207,18 @@
               "casa",
               null
             ],
+            "valores": [
+              4,
+              null,
+              6,
+              7,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
             "size": 7,
             "current": 3
           },
@@ -213,6 +237,18 @@
               "saco",
               "carro",
               "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
               null
             ]
           },
@@ -236,6 +272,18 @@
               "casa",
               "mano"
             ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              7
+            ],
             "size": 7,
             "current": 9
           },
@@ -254,6 +302,18 @@
               "saco",
               "carro",
               "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
               null
             ]
           },
@@ -277,6 +337,18 @@
               "casa",
               "pato"
             ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              7
+            ],
             "size": 7,
             "current": 9
           },
@@ -295,6 +367,18 @@
               "saco",
               "carro",
               "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
               null
             ]
           },
@@ -318,6 +402,18 @@
               "casa",
               null
             ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
             "size": 6
           },
           "descripcion": "Entra: la tabla de la figura y «case», que ya está. Se espera: no insertar nada; la tabla y size quedan iguales."
@@ -335,6 +431,18 @@
               "saco",
               "carro",
               "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
               null
             ]
           },
@@ -356,6 +464,18 @@
               "saco",
               "carro",
               "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              7,
+              null,
+              3,
+              2,
+              1,
               null
             ],
             "size": 6,
@@ -377,6 +497,18 @@
               "carro",
               "casa",
               "lago"
+            ],
+            "valores": [
+              4,
+              null,
+              null,
+              null,
+              null,
+              null,
+              3,
+              2,
+              1,
+              12
             ]
           },
           "llamadas": [
@@ -399,6 +531,18 @@
               "casa",
               "lago"
             ],
+            "valores": [
+              4,
+              7,
+              null,
+              null,
+              null,
+              null,
+              3,
+              2,
+              1,
+              12
+            ],
             "size": 6,
             "current": 1
           },
@@ -417,6 +561,18 @@
               "saco",
               "carro",
               "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              7,
+              5,
+              null,
+              3,
+              2,
+              1,
               null
             ]
           },
@@ -442,6 +598,28 @@
               null,
               null,
               "case",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              null,
+              7,
+              5,
+              null,
+              3,
+              2,
+              1,
+              8,
+              null,
+              null,
+              6,
               null,
               null,
               null,
@@ -480,6 +658,18 @@
               "carro",
               "casa",
               null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
             ]
           },
           "llamadas": [
@@ -504,6 +694,18 @@
               "casa",
               null
             ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
             "size": 6,
             "current": 7
           },
@@ -523,6 +725,18 @@
               "carro",
               "casa",
               "mano"
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              8
             ]
           },
           "llamadas": [
@@ -547,6 +761,18 @@
               "casa",
               "mano"
             ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              8
+            ],
             "size": 7,
             "current": 9
           },
@@ -565,6 +791,18 @@
               "saco",
               "carro",
               "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
               null
             ]
           },
@@ -590,6 +828,18 @@
               "casa",
               null
             ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
             "size": 6
           },
           "descripcion": "Entra: la tabla de la figura y «holo» (hash 2). Se espera: revisar la 2, detenerse en la 3 vacía y retornar NULL."
@@ -608,6 +858,18 @@
               "carro",
               "~casa",
               "mano"
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              8
             ]
           },
           "llamadas": [
@@ -632,6 +894,18 @@
               "~",
               "mano"
             ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              null,
+              8
+            ],
             "size": 6,
             "current": 9
           },
@@ -650,6 +924,18 @@
               "saco",
               "carro",
               "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              7,
+              null,
+              3,
+              2,
+              1,
               null
             ]
           },
@@ -675,6 +961,18 @@
               "casa",
               null
             ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              7,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
             "size": 6
           },
           "descripcion": "Entra: la tabla de la figura, con «gato» en la 4 aunque su hash es 3 (vacía). Se espera: detenerse en la casilla 3 porque es NULL y retornar NULL, sin seguir avanzando."
@@ -693,6 +991,18 @@
               "carro",
               "casa",
               "lago"
+            ],
+            "valores": [
+              4,
+              11,
+              null,
+              null,
+              null,
+              null,
+              3,
+              2,
+              1,
+              12
             ]
           },
           "llamadas": [
@@ -716,6 +1026,18 @@
               "carro",
               "casa",
               "lago"
+            ],
+            "valores": [
+              4,
+              11,
+              null,
+              null,
+              null,
+              null,
+              3,
+              2,
+              1,
+              12
             ],
             "size": 6,
             "current": 1
@@ -748,6 +1070,18 @@
               "carro",
               "casa",
               null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
             ]
           },
           "llamadas": [
@@ -769,6 +1103,18 @@
               "casa",
               null
             ],
+            "valores": [
+              null,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
             "size": 5
           },
           "descripcion": "Entra: la tabla de la figura y «olla». Se espera: marcar su par como inválido (key en NULL) sin vaciar la casilla, y bajar size a 5."
@@ -787,6 +1133,18 @@
               "carro",
               "casa",
               "mano"
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              8
             ]
           },
           "llamadas": [
@@ -808,6 +1166,18 @@
               "casa",
               "~"
             ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
             "size": 6
           },
           "descripcion": "Entra: la tabla de la figura y «mano» (hash 7, guardada en la 9). Se espera: encontrarla, invalidar su par y bajar size."
@@ -826,6 +1196,18 @@
               "carro",
               "~casa",
               "mano"
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              8
             ]
           },
           "llamadas": [
@@ -847,6 +1229,18 @@
               "~",
               "~"
             ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              null,
+              null
+            ],
             "size": 5
           },
           "descripcion": "Entra: la tabla de la figura, con un par inválido en la 8, y «mano». Se espera: buscarla pasando sobre la 8, marcar su par como inválido en la 9 y bajar size a 5."
@@ -864,6 +1258,18 @@
               "saco",
               "carro",
               "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
               null
             ]
           },
@@ -884,6 +1290,18 @@
               "saco",
               "carro",
               "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
               null
             ],
             "size": 6
@@ -916,6 +1334,18 @@
               "carro",
               "casa",
               null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
             ]
           },
           "llamadas": [
@@ -939,6 +1369,18 @@
               "casa",
               null
             ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
             "size": 6,
             "current": 0
           },
@@ -957,6 +1399,18 @@
               "saco",
               "carro",
               "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
               null
             ]
           },
@@ -981,6 +1435,18 @@
               "casa",
               null
             ],
+            "valores": [
+              null,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
             "size": 5,
             "current": 2
           },
@@ -990,6 +1456,18 @@
           "nombre": "en una tabla vacía retorna NULL",
           "entrada": {
             "tabla": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "valores": [
               null,
               null,
               null,
@@ -1012,6 +1490,18 @@
               null
             ],
             "tabla": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "valores": [
               null,
               null,
               null,
@@ -1055,6 +1545,18 @@
               "casa",
               null
             ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
             "current": 0
           },
           "llamadas": [
@@ -1078,6 +1580,18 @@
               "casa",
               null
             ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
             "size": 6,
             "current": 2
           },
@@ -1096,6 +1610,18 @@
               "saco",
               "carro",
               "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
               null
             ],
             "current": 7
@@ -1121,6 +1647,18 @@
               "casa",
               null
             ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
             "size": 6,
             "current": 8
           },
@@ -1139,6 +1677,18 @@
               "saco",
               "carro",
               "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
               null
             ],
             "current": 2
@@ -1164,6 +1714,18 @@
               "casa",
               null
             ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              null,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
             "size": 5,
             "current": 6
           },
@@ -1182,6 +1744,18 @@
               "saco",
               "carro",
               "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
               null
             ],
             "current": 8
@@ -1205,6 +1779,18 @@
               "saco",
               "carro",
               "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
               null
             ],
             "size": 6,
@@ -1238,6 +1824,18 @@
               "carro",
               "casa",
               null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
             ]
           },
           "llamadas": [
@@ -1268,6 +1866,28 @@
               null,
               null
             ],
+            "valores": [
+              4,
+              null,
+              null,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null,
+              null,
+              null,
+              6,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
             "size": 6
           },
           "descripcion": "Entra: la tabla de la figura. Se espera: un arreglo de 20 casillas donde cada par se reinserta según su hash nuevo (por ejemplo «case» pasa a la 12)."
@@ -1285,6 +1905,18 @@
               "saco",
               "carro",
               "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
               null
             ]
           },
@@ -1308,6 +1940,28 @@
               null,
               null,
               "case",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              null,
+              null,
+              null,
+              null,
+              3,
+              2,
+              1,
+              null,
+              null,
+              null,
+              6,
               null,
               null,
               null,

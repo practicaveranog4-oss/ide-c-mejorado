@@ -26,6 +26,15 @@ export function arbolDesde(claves) {
   }
   return raiz;
 }
+// «1273 reto, 5239 auto, …»: cada clave con su valor, en orden (la línea «valores:» de resultado())
+export function textoValores(n) {
+  const ks = [];
+  const ir = x => { if (!x) return; ir(x.l); ks.push(x.k); ir(x.r); };
+  ir(n);
+  return ks.length ? ks.map(k => `${k} ${palabraDe(k)}`).join(', ') : '(ninguno)';
+}
+// «retorna: 6980, valor hoja» (o «retorna: NULL»): como lo imprimen retorno() y retornoNodo()
+const textoRetorno = r => r === null || r === undefined ? 'NULL' : `${r}, valor ${palabraDe(r)}`;
 // «5239(1273, 8213(6980, -))»: como lo imprime resultado() de ayudas.c
 export function textoArbol(n) {
   if (!n) return '-';
@@ -60,13 +69,13 @@ export function generarTestArbol(t, retornos, variable = 'tree') {
     else if (tipo === 'void') lineas.push(`${llamada};`);
     else {
       lineas.push(`${/TreeNode/.test(tipo) ? 'retornoNodo' : 'retorno'}(${llamada});`);
-      esperado.push(`retorna: ${valorTexto(s.retornos?.[k++])}`);
+      esperado.push(`retorna: ${textoRetorno(s.retornos?.[k++])}`);
     }
   }
   const conCurrent = 'current' in s;
   lineas.push(`resultado(${variable}, ${conCurrent ? 1 : 0});`);
   const raiz = arbolDesde(s.arbol);
-  esperado.push(`arbol: ${raiz ? textoArbol(raiz) : '(vacío)'}`, 'padres: bien', 'lower_than: bien');
+  esperado.push(`arbol: ${raiz ? textoArbol(raiz) : '(vacío)'}`, `valores: ${textoValores(raiz)}`, 'padres: bien', 'lower_than: bien');
   if (conCurrent) esperado.push(`current: ${valorTexto(s.current)}`);
   return { codigo: lineas.join('\n'), esperado: esperado.join('\n') };
 }
@@ -110,7 +119,7 @@ export function estadoSalidaArbol(t) {
 export const vacioArbol = estado => !estado?.arbol && !(estado?.nodos ?? []).length;
 export function textoEsperadoArbol(t) {
   const s = t.salida ?? {};
-  const partes = (s.retornos ?? []).map(r => r === null ? '↩ retorna NULL' : `↩ retorna ${/minimum/.test(t.llamadas?.[0]?.[0] ?? '') ? 'el nodo' : 'el par'} ${esc(r)}`);
+  const partes = (s.retornos ?? []).map(r => r === null ? '↩ retorna NULL' : `↩ retorna ${/minimum/.test(t.llamadas?.[0]?.[0] ?? '') ? 'el nodo' : 'el par'} ${esc(r)} (${esc(palabraDe(r))})`);
   if ('current' in s) partes.push(`current = ${esc(valorTexto(s.current))}`);
   return partes.map(p => `<span class="ret">${p}</span>`).join(' ');
 }
@@ -127,21 +136,25 @@ export function compararArbol(estado, salida) {
   const A = estado?.arbol, ns = estado?.nodos ?? [];
   const marcas = { nodos: new Map(), padres: new Set() }, fallas = [];
   if (!A || typeof A !== 'object') return { marcas, fallas: ['arbol'] };
-  let malas = 0;
+  let malas = 0, valoresMalos = 0;
   const visitar = (i, esp, padre, prof) => {
     if (prof > 40) return;
     if (i === null || i === undefined) { if (esp) malas++; return; }
     if (!Number.isInteger(i)) { malas++; return; }
     const n = ns[i];
-    const ok = !!esp && n.clave === esp.k;
-    marcas.nodos.set(i, ok ? 'ok' : 'mal');
-    if (!ok) malas++;
+    const enSuLugar = !!esp && n.clave === esp.k;
+    // cada clave guarda su palabra: si se perdió o se cambió (p. ej. al copiar solo la clave en removeNode)
+    const valorOk = !enSuLugar || (n.valor && typeof n.valor === 'object' && n.valor.t === palabraDe(n.clave));
+    marcas.nodos.set(i, enSuLugar && valorOk ? 'ok' : 'mal');
+    if (!enSuLugar) malas++;
+    else if (!valorOk) valoresMalos++;
     if (n.parent !== padre) marcas.padres.add(i);
     visitar(n.left, esp?.l, i, prof + 1);
     visitar(n.right, esp?.r, i, prof + 1);
   };
   visitar(A.root, arbolDesde(salida.arbol), null, 0);
   if (malas) fallas.push('nodos');
+  if (valoresMalos) fallas.push('valores');
   if (marcas.padres.size) fallas.push('padres');
   marcas.root = (A.root === null) === !(salida.arbol ?? []).length ? 'ok' : 'mal';
   if ('current' in salida) {
@@ -152,7 +165,7 @@ export function compararArbol(estado, salida) {
   if (A.lt !== 1) { marcas.lt = 'mal'; fallas.push('lower_than'); }
   return { marcas, fallas };
 }
-export const nombresFallasArbol = { nodos: 'los nodos del árbol', padres: 'los parent', current: 'current', lower_than: 'lower_than', arbol: 'el árbol' };
+export const nombresFallasArbol = { nodos: 'los nodos del árbol', valores: 'los valores (value) de los nodos', padres: 'los parent', current: 'current', lower_than: 'lower_than', arbol: 'el árbol' };
 
 // Lo que se espera al final, como anotaciones sobre el dibujo de la entrada.
 export function esperadoArbol(estado, salida) {
@@ -170,7 +183,10 @@ export function esperadoArbol(estado, salida) {
     return raiz >= 0 ? conv(raiz, 0) : null;
   })();
   const final = arbolDesde(salida.arbol);
-  const texto = textoArbol(raizActual) !== textoArbol(final) ? `→ queda ${final ? textoArbol(final) : '(vacío)'}` : '';
+  // si la forma está bien pero alguna clave perdió su palabra: «→ 6980 debe tener «hoja»»
+  const valoresMalos = ns.filter(n => Number.isInteger(n.clave) && n.valor !== undefined && !(n.valor && typeof n.valor === 'object' && n.valor.t === palabraDe(n.clave)));
+  const texto = textoArbol(raizActual) !== textoArbol(final) ? `→ queda ${final ? textoArbol(final) : '(vacío)'}`
+    : valoresMalos.length && A && typeof A === 'object' ? `→ ${valoresMalos.map(n => `${n.clave} debe tener «${palabraDe(n.clave)}»`).join(', ')}` : '';
   const r = salida.retornos?.[0];
   const retorno = Number.isInteger(r) ? ns.findIndex(n => n.clave === r) : -1;
   return { campos, texto, retorno, retornoNulo: (salida.retornos ?? []).length > 0 && r === null };
