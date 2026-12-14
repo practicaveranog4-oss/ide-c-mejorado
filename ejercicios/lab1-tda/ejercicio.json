@@ -53,6 +53,7 @@
     "copia_pila",
     "parentesisBalanceados"
   ],
+  "solucion": "oculto/solucion.enc",
   "comandos": [
     {
       "cat": "Lista",

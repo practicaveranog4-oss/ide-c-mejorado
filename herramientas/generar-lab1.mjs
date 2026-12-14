@@ -98,6 +98,7 @@ const ej = {
   // List * (8), Stack * (5), int * (6) y char * (7) con su nombre (ver oculto/vis.c)
   visual: { archivo: 'oculto/vis.c', variable: null, tipo: 'List', clases: { List: 8, Stack: 5, int: 6, char: 7 } },
   funciones: ['crea_lista', 'sumaLista', 'eliminaElementos', 'copia_pila', 'parentesisBalanceados'],
+  solucion: 'oculto/solucion.enc',   // modo profesor (?profesor): la solución con comentarios, cifrada con la contraseña del profesor
   // asistente: las operaciones del TDA (arraylist.h y stack.h) y lo que piden los ejercicios.
   // ⟨tipo⟩ es un hueco de ese tipo; ⟨*⟩, cualquier puntero; ⟨=a|b⟩, un nombre nuevo (ver js/asistente.js)
   comandos: [
