@@ -159,6 +159,17 @@ void * __ck(void * p, int linea) {
     }
     return p;
 }
+// Antes de cada «*p» (p puntero de un tipo conocido): solo NULL. (No «basura»: un char * válido puede
+// apuntar a cualquier letra de una cadena, sin alinear.)
+void * __ckn(void * p, int linea) {
+    if (p == NULL) {
+        fflush(stdout);
+        printf("@@FALLA %d NULL\\n", linea);
+        fflush(stdout);
+        exit(1);
+    }
+    return p;
+}
 `;
 
 // Agrega la revisión de punteros a las funciones que escribió el estudiante.
@@ -189,14 +200,14 @@ function base(ej, archivos, ocultos) {
 // revision: con la revisión de punteros en las funciones del estudiante (si se puede compilar así).
 export function armarTests(ej, archivos, ocultos, tests, revision = false) {
   const files = base(ej, archivos, ocultos);
-  if (revision && ej.estructuras) {
+  if (revision && (ej.estructuras || ej.visual)) {   // (el Lab 1 no tiene estructuras propias, pero sí punteros: *p)
     files[ej.alumno] = conRevisionDePunteros(ej, files[ej.alumno] ?? '');
     files['__ck.c'] = CK;
   }
   const d = defines(ej, archivos);
   if (files[ej.alumno] != null) files[ej.alumno] = sinPlantillas(ej, files[ej.alumno]);
   files[TESTS] = tests.map((t, i) => `void __test_${i}(void) {\n${t.codigo}\n}\n`).join('\n');
-  files[PROGRAMA] = (files['__ck.c'] ? 'void * __ck(void *, int);\n' : '') + `${d.texto}#include "${ej.alumno}"\n` + (ej.compilar ?? []).map(c => `#include "${c}"\n`).join('') + `#include "${REF}"\n` + (files['__ck.c'] ? '#include "__ck.c"\n' : '') +
+  files[PROGRAMA] = (files['__ck.c'] ? 'void * __ck(void *, int);\nvoid * __ckn(void *, int);\n' : '') + `${d.texto}#include "${ej.alumno}"\n` + (ej.compilar ?? []).map(c => `#include "${c}"\n`).join('') + `#include "${REF}"\n` + (files['__ck.c'] ? '#include "__ck.c"\n' : '') +
     (ej.ayudas ? `#include "${AYUDAS}"\n` : '') + `#include "${TESTS}"\n`;
   return { files, propias: d.propias, prelude: `#include "${PROGRAMA}"`,
     calls: tests.map((t, i) => ({ id: i, code: `__test_${i}();` })) };
@@ -302,9 +313,20 @@ function condicionConVolcado(L, m, ex, soloIf = null) {
 // Revisión de punteros: en la línea, cada «a->campo» (con «a» de un tipo conocido: List *, Node *…)
 // pasa a «((Tipo *)__ck((void *)(a), n))->campo», que detiene el programa si «a» es NULL, basura o
 // un nodo liberado (el intérprete no siempre lo detecta). tipos: Map variable → tipo; est: los structs.
-export function conRevision(L, n, tipos, est) {
+// punteros (Map variable → tipo al que apunta): además, cada «*p» pasa a «(*(int *)__ckn((void *)(p), n))»,
+// que detiene el programa si p es NULL (#51: el intérprete lee la dirección 0 y sigue).
+export function conRevision(L, n, tipos, est, punteros = null) {
   const m = enmascarar(L);
   const cambios = [];
+  if (punteros?.size) for (const r of m.matchAll(/\*\s*([A-Za-z_]\w*)\b(?!\s*(?:->|\[|\.|\())/g)) {
+    const base = punteros.get(r[1]);
+    if (!base || base === 'void') continue;   // (void * no se puede desreferenciar)
+    // unario: al comienzo, después de un operador o de «return»; no en «int * p» (declaración) ni en «a * b»
+    const antes = m.slice(0, r.index).replace(/\s+$/, '');
+    if (antes && !/[=(,!&|+\-<>?:;{}\[~%^/]$/.test(antes) && !/\breturn$/.test(antes)) continue;
+    if (/[*]$/.test(antes)) continue;   // **p
+    cambios.push([r.index, r.index + r[0].length, `(*(${base} *)__ckn((void *)(${r[1]}), ${n}))`]);
+  }
   for (const r of m.matchAll(/\b([A-Za-z_]\w*)((?:\s*->\s*[A-Za-z_]\w*|\s*\[[^\[\]]*\])+)/g)) {
     if (/(->|\.)\s*$/.test(m.slice(0, r.index))) continue;   // es parte de otra expresión
     const t0 = tipos.get(r[1]);
@@ -325,7 +347,7 @@ export function conRevision(L, n, tipos, est) {
     }
     cambios.push([r.index, r.index + r[0].length, expr]);
   }
-  for (const [a, b, e] of cambios.reverse()) L = L.slice(0, a) + e + L.slice(b);
+  for (const [a, b, e] of cambios.sort((x, y) => y[0] - x[0])) L = L.slice(0, a) + e + L.slice(b);
   return L;
 }
 
@@ -347,6 +369,9 @@ export function instrumentar(codigo, variable) {
     return conVolcado(L, M, `__volcar(${i + 1}, ${variable});`, `__voy(${i + 1});`) ?? L;
   }).join('\n');
 }
+
+// Las variables puntero (no int ni double) con el tipo al que apuntan: para revisar «*p» (#51).
+const punterosDe = vars => new Map(vars.filter(x => x.clase && x.clase !== 'int' && x.clase !== 'double').map(x => [x.nombre, x.tipo]));
 
 // Agrega volcados dentro de la función `nombre` del estudiante: al entrar, después de cada
 // instrucción (antes de cada return) y en la condición de cada for/while, con la lista y las
@@ -381,7 +406,7 @@ export function instrumentarFuncion(texto, nombre, ej, revisar = true, soloRevis
     if (!revisar) return texto;
     const ini = fn.cuerpo - (texto.lastIndexOf('\n', fn.cuerpo - 1) + 1), fin = ini + (fn.fin - fn.cuerpo);
     const L = lineas[l0];
-    lineas[l0] = L.slice(0, ini) + conRevision(L.slice(ini, fin), l0 + 1, new Map(vars.map(x => [x.nombre, x.tipo])), ej.estructuras ?? {}) + L.slice(fin);
+    lineas[l0] = L.slice(0, ini) + conRevision(L.slice(ini, fin), l0 + 1, new Map(vars.map(x => [x.nombre, x.tipo])), ej.estructuras ?? {}, punterosDe(vars)) + L.slice(fin);
     return lineas.join('\n');
   }
   let prof = 1;
@@ -400,7 +425,7 @@ export function instrumentarFuncion(texto, nombre, ej, revisar = true, soloRevis
       vars.push(...nuevas);
       if (i === l0 && revisar && linea.trim()) {   // función en una sola línea: igual se revisan sus punteros
         const c = lineas[i].length - linea.length;
-        lineas[i] = lineas[i].slice(0, c) + conRevision(lineas[i].slice(c), i + 1, new Map(vars.map(x => [x.nombre, x.tipo])), ej.estructuras ?? {});
+        lineas[i] = lineas[i].slice(0, c) + conRevision(lineas[i].slice(c), i + 1, new Map(vars.map(x => [x.nombre, x.tipo])), ej.estructuras ?? {}, punterosDe(vars));
       }
       continue;
     }
@@ -416,7 +441,7 @@ export function instrumentarFuncion(texto, nombre, ej, revisar = true, soloRevis
     // después de una } que sigue con un else en la línea siguiente no se puede poner nada
     const sigueElse = /\}\s*$/.test(M) && /^\s*else\b/.test(m.slice(i + 1).find(x => x.trim()) ?? '');
     lineas[i] = soloRevision || sigueElse ? L : conVolcado(L, M, volcado(i + 1) + ';', `__voyf(${i + 1});`, ret) ?? L;
-    if (revisar) lineas[i] = conRevision(lineas[i], i + 1, new Map(vars.map(x => [x.nombre, x.tipo])), ej.estructuras ?? {});
+    if (revisar) lineas[i] = conRevision(lineas[i], i + 1, new Map(vars.map(x => [x.nombre, x.tipo])), ej.estructuras ?? {}, punterosDe(vars));
   }
   return lineas.join('\n');
 }
@@ -437,7 +462,7 @@ export function armarVisual(ej, archivos, ocultos, test, detalle = null) {
   // en la dirección de uno liberado se vería como «liberado» (#53). stdlib.h va antes, para que su
   // prototipo de malloc no pase por el #define.
   prog.files['__programa.c'] = '#define IDE_VISUAL 1\n#include <stdlib.h>\n#include <stdio.h>\n#include <string.h>\n'
-    + 'int __voy(int);\nint __voyf(int);\nvoid * __ck(void *, int);\n'
+    + 'int __voy(int);\nint __voyf(int);\nvoid * __ck(void *, int);\nvoid * __ckn(void *, int);\n'
     + 'void __liberar(void *);\nvoid * __reservar(unsigned long);\nvoid * __reservarc(unsigned long, unsigned long);\n'
     + '#define free(p) __liberar(p)\n#define malloc(n) __reservar(n)\n#define calloc(a, b) __reservarc(a, b)\n'
     + (h ? `#include "${h}"\n` : '') + `int __volcarv(int, ${v.tipo} *, int, ...);\n`

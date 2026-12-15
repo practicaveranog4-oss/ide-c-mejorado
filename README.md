@@ -60,6 +60,14 @@ Con varias personas y ramas:
 - **Al publicar:** correr `version.mjs` **una vez en `main`, después de hacer merge de los PR**, y subirlo en un commit propio (`git commit -am "Versión AAAAMMDDhhmm"`). No hay que correrlo dentro de cada PR: cambia `index.html` y todos los `js/`, y dos PR que lo hagan chocan entre sí.
 - **Mientras se desarrolla:** el número `?v=` no cambia al pasar de una rama a otra, así que con otro servidor Chrome puede seguir usando los JS de la rama anterior. Con `node herramientas/servir.mjs` no pasa. Con otro servidor, deja DevTools (F12) abierto con **Network → Disable cache** (*Inhabilitar caché*) y recarga con Ctrl+Shift+R.
 
+### Revisión de punteros
+
+En los tests y en 👁 Ver, las funciones del estudiante se compilan con una revisión que detiene el programa con «💥 El test se cae» (el intérprete del navegador no siempre lo hace solo):
+- `p->campo` con `p` NULL, basura o liberado (`__ck`).
+- `*p` con `p` NULL (`__ckn`, #51): solo para variables puntero de un tipo conocido y cuando el `*` es unario (no en `int *p` ni en `a * b`). En el Lab 1, la nota dice cuál variable es NULL (por ejemplo, `pop` de una pila vacía).
+
+Si el código del estudiante no compila con la revisión, se prueba sin ella.
+
 ### Enlaces a un lab o a una función
 
 - `?ej=lab2-lista` abre ese lab.

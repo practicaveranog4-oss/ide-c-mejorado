@@ -4,7 +4,7 @@
 import { svgLista, esperadoLista, estadoDeLista, compararConEsperado, lugaresDe, diagnosticar, htmlVariables } from './visual.js?v=202612151509';
 import { svgTabla, estadoEntradaTabla, estadoSalidaTabla, textoEsperadoTabla, esperadoTabla, compararTabla, nombresFallasTabla, diagnosticarTabla, htmlVariablesTabla, vaciaTabla } from './tabla.js?v=202612151509';
 
-import { svgArreglo, estadoEntradaArreglo, estadoSalidaArreglo, textoEsperadoArreglo, vacioArreglo, esperadoArreglo, compararArreglo, nombresFallasArreglo, htmlVariablesArreglo } from './arreglo.js?v=202612151509';
+import { svgArreglo, estadoEntradaArreglo, estadoSalidaArreglo, textoEsperadoArreglo, vacioArreglo, esperadoArreglo, compararArreglo, nombresFallasArreglo, htmlVariablesArreglo, diagnosticarArreglo } from './arreglo.js?v=202612151509';
 import { palabraDe, svgArbol, estadoEntradaArbol, estadoSalidaArbol, textoEsperadoArbol, esperadoArbol, compararArbol, nombresFallasArbol, lugaresArbol, diagnosticarArbol, htmlVariablesArbol, vacioArbol } from './arbol.js?v=202612151509';
 
 const esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -64,7 +64,7 @@ const ARREGLO = {
   comparar: compararArreglo,
   nombresFallas: nombresFallasArreglo,
   lugares: () => new Map(),
-  diagnosticar: () => null,
+  diagnosticar: diagnosticarArreglo,
   htmlVariables: htmlVariablesArreglo,
   vacio: vacioArreglo,
   opcionesMini: { escala: 0.75 },
