@@ -457,11 +457,15 @@ export function armarVisual(ej, archivos, ocultos, test, detalle = null) {
   const prog = armarTests(ej, conDetalle, ocultos, [t]);
   prog.files['__vis.c'] = ocultos[v.archivo];
   const h = ej.archivos.find(a => a.nombre.endsWith('.h'))?.nombre;
-  // malloc/calloc/free pasan por __vis.c, para saber qué nodos se liberaron
-  prog.files['__programa.c'] = '#define IDE_VISUAL 1\n' + (h ? `#include "${h}"\n` : '') + `int __volcarv(int, ${v.tipo} *, int, ...);\n`
+  // malloc/calloc/free pasan por __vis.c, para saber qué nodos se liberaron. Los #define van ANTES del .h:
+  // si no, lo que el .h define (createPair en hashmap.h) usaría el malloc de siempre y un par nuevo que cae
+  // en la dirección de uno liberado se vería como «liberado» (#53). stdlib.h va antes, para que su
+  // prototipo de malloc no pase por el #define.
+  prog.files['__programa.c'] = '#define IDE_VISUAL 1\n#include <stdlib.h>\n#include <stdio.h>\n#include <string.h>\n'
     + 'int __voy(int);\nint __voyf(int);\nvoid * __ck(void *, int);\nvoid * __ckn(void *, int);\n'
     + 'void __liberar(void *);\nvoid * __reservar(unsigned long);\nvoid * __reservarc(unsigned long, unsigned long);\n'
     + '#define free(p) __liberar(p)\n#define malloc(n) __reservar(n)\n#define calloc(a, b) __reservarc(a, b)\n'
+    + (h ? `#include "${h}"\n` : '') + `int __volcarv(int, ${v.tipo} *, int, ...);\n`
     + prog.files['__programa.c'] + '#include "__vis.c"\n';
   return prog;
 }
