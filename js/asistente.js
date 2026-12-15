@@ -468,6 +468,9 @@ export class Asistente {
       // (map->buckets[i]) y las que cambian solo el índice (map->buckets[pos]->key)
       const actual = editando != null && editando >= 0 ? valores[editando]?.texto : null;
       const parecidas = actual ? parecidasA(actual, piezas) : [];
+      // #34: las piezas que usa la solución del curso en esta función (las que existen aquí y sirven en este hueco)
+      const sugeridas = editando == null && plantilla.huecos[actualI].k !== 'nombre' ? this.sugeridas(this.armando.ctxLinea ?? ctx, piezas) : [];
+      if (sugeridas.length) html += `<div class="chips sugeridas"><span class="nota">Sugeridas:</span>${sugeridas.map(i => chipPieza(piezas[i], i)).join('')}</div>`;
       if (parecidas.length) html += `<div class="chips parecidas"><span class="nota">Parecidas:</span>${parecidas.map(i => chipPieza(piezas[i], i)).join('')}</div>`;
       html += `<div class="chips">${htmlPiezas(piezas, this.navPrefijo, new Set(parecidas))}`
         + (piezas.length ? '' : `<span class="nota">No hay ${plantilla.huecos[actualI].k === 'nombre' ? 'nombres libres' : 'piezas de ese tipo'} aquí.</span>`) + '</div>';
@@ -527,6 +530,55 @@ export class Asistente {
     const c = this.caja.querySelector('.cancelar'); if (c) c.onclick = () => { if (this.armando?.editando != null) this.sinAuto = this.armando.linea; this.armando = null; this.dibujar(); };
     // los botones no le quitan el foco al editor
     this.caja.querySelectorAll('button').forEach(b => b.addEventListener('mousedown', e => e.preventDefault()));
+  }
+
+  // Piezas sugeridas (#34): las expresiones de la solución del curso para esta función, por frecuencia (a igual
+  // frecuencia, la más larga). Las variables locales de la solución se traducen a las del estudiante del mismo tipo
+  // (si hay una sola posible: «new» → «nuevo»). Solo quedan las que están en `piezas` (existen aquí y calzan con
+  // el tipo del hueco). → índices en `piezas`, máximo 4.
+  sugeridas(ctx, piezas) {
+    if (!ctx?.fn || !piezas.length) return [];
+    const { ej, ocultos = {} } = this.obtener();
+    const ref = ocultos[ej.referencia];
+    if (!ref) return [];
+    if (this.refFnsDe !== ej.id) { this.refFnsDe = ej.id; this.refFns = new Map(); }
+    let usos = this.refFns.get(ctx.fn.nombre);
+    if (usos === undefined) {
+      usos = null;
+      const rf = funcionesDelArchivo(ref).find(f => f.nombre === ctx.fn.nombre);
+      if (rf) {
+        const cuerpo = enmascarar(ref).slice(rf.cuerpo, rf.fin);
+        const locales = variablesEn(ref, rf, rf.fin).filter(v => !rf.params.some(p => p.nombre === v.nombre));
+        const cuenta = new Map();
+        for (const m of cuerpo.matchAll(/(?<![\w.>])[A-Za-z_]\w*(?:\s*(?:->|\.)\s*[A-Za-z_]\w*|\[[^\[\]]+\])*/g)) {
+          const t = m[0].replace(/\s+/g, '');
+          if (/^(NULL|return|if|while|for|else|sizeof|int|long|void|char|const|struct)$/.test(t)) continue;
+          if (cuerpo[m.index + m[0].length] === '(' && !/->|\./.test(t)) continue;   // una llamada: createNode(…)
+          cuenta.set(t, (cuenta.get(t) ?? 0) + 1);
+          // las partes de una cadena también se usan: list->head->next cuenta para list->head
+          const ts = t.split(/(?=->|\.|\[)/);
+          for (let k = ts.length - 1; k > 1; k--) { const pre = ts.slice(0, k).join(''); cuenta.set(pre, (cuenta.get(pre) ?? 0) + 0.5); }
+        }
+        usos = { cuenta, locales };
+      }
+      this.refFns.set(ctx.fn.nombre, usos);
+    }
+    if (!usos) return [];
+    // nombres de la solución → los del estudiante (mismo tipo, uno solo posible)
+    const mapa = new Map();
+    for (const v of usos.locales) {
+      if (ctx.vars.some(x => x.nombre === v.nombre)) continue;
+      const mismos = ctx.vars.filter(x => x.base === v.base && (x.ptr ?? 0) === (v.ptr ?? 0) && !ctx.fn.params?.some(p => p.nombre === x.nombre));
+      if (mismos.length === 1) mapa.set(v.nombre, mismos[0].nombre);
+    }
+    const traducir = t => t.replace(/^[A-Za-z_]\w*/, n => mapa.get(n) ?? n).replace(/\[([A-Za-z_]\w*)\]/g, (m, n) => `[${mapa.get(n) ?? n}]`);
+    const indice = new Map(piezas.map((p, i) => [p.texto.replace(/\s+/g, ''), i]));
+    const out = new Map();
+    for (const [t, n] of usos.cuenta) {
+      const i = indice.get(traducir(t));
+      if (i != null) out.set(i, Math.max(out.get(i) ?? 0, n));
+    }
+    return [...out].sort((a, b) => b[1] - a[1] || piezas[b[0]].texto.length - piezas[a[0]].texto.length).slice(0, 4).map(([i]) => i);
   }
 
   empezar(plantilla) {

@@ -662,3 +662,5 @@ details.test.indice[open] .detalle-test { background: color-mix(in srgb, var(--a
 .menu-dibujo [data-decl] { border-color: var(--acento); }
 .vivo-vars tr.toque-var { cursor: pointer; }
 .vivo-vars tr.toque-var:hover { border-color: var(--acento); }
+/* #34: piezas sugeridas (las que usa la solución en esta función) */
+.asistente .chips.sugeridas { border-left: 3px solid var(--acento); padding-left: 6px; }
