@@ -655,3 +655,10 @@ details.test.indice[open] .detalle-test { background: color-mix(in srgb, var(--a
 .vivo-vars table.tabla-vars td:last-child code { font-weight: 700; }
 .vivo-vars table.tabla-vars tr.cambio { border-color: #d4730f; background: color-mix(in srgb, #f5c400 28%, var(--panel)); }
 @media (max-width: 1000px) { .vivo-vars { font-size: 11px; gap: 3px; } }
+/* #49: el menú de acciones al tocar el dibujo, agrupado por categoría */
+.menu-dibujo.acciones { max-height: 70vh; overflow-y: auto; flex-wrap: nowrap; min-width: 220px; }
+.menu-dibujo.acciones > * { flex-shrink: 0; }
+.menu-dibujo .cat-menu { font-size: 11px; color: var(--suave); padding: 4px 4px 0; text-transform: none; }
+.menu-dibujo [data-decl] { border-color: var(--acento); }
+.vivo-vars tr.toque-var { cursor: pointer; }
+.vivo-vars tr.toque-var:hover { border-color: var(--acento); }

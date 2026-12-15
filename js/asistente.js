@@ -488,7 +488,7 @@ export class Asistente {
       html += '<div class="chips">' + (this.grupoAbierto != null
         ? '<button class="chip nav" data-grupo="">‹</button>' + grupos.get(this.grupoAbierto).map(chipP).join('')
         : [...grupos].map(([g, is]) => is.length === 1 ? chipP(is[0]) : `<button class="chip nav grupo" data-grupo="${esc(g)}">${esc(g)} …</button>`).join('')) + '</div>';
-      if (ctx.linea && !ctx.linea.texto.trim()) html += '<p class="atajo">👆 <b>Más rápido: toca el dibujo.</b> Lo primero que toques crea una variable con eso; tocar dos cosas arma «primero = segundo».</p>';
+      if (ctx.linea && !ctx.linea.texto.trim()) html += '<p class="atajo">👆 <b>Más rápido: toca el dibujo.</b> Toca una parte (una lista, un nodo, una variable) y elige qué hacer con ella: se escribe la línea con esa parte puesta.</p>';
       }
     }
     this.caja.innerHTML = html;
@@ -676,6 +676,56 @@ export class Asistente {
     this.borrador = { tipo: 'var', linea: this.editor.cm.getCursor().line, primero: e };
     this.dibujar();
     return 'ok';
+  }
+
+  // Tocar el dibujo sin un comando abierto (#49): qué se puede hacer con lo tocado. Cada comando cuyo primer
+  // hueco (después de los nombres nuevos, que se completan con la primera sugerencia) acepta lo tocado, con
+  // ese hueco ya puesto: «pushBack(L, _)», «L->current = _», «while (aux != NULL) { … }».
+  // → null (no se puede: el cursor no está en una función, o lo tocado no se usa ahí) | {expr, acciones: [...]}
+  acciones(cands) {
+    const ctx = this.contexto();
+    if (ctx.fuera || !ctx.fn) return null;
+    const alias = primerGrupo(cands, c => ctx.exprs.find(x => x.texto === c));
+    if (!alias.length) return null;
+    const e = alias[0];
+    const { ej } = this.obtener();
+    const todas = plantillas(ctx.est, ej.constructores ?? [], ctx.fn.retorno, this.nombres ?? {}, (ej.llamadas ?? []).filter(f => f.nombre !== ctx.fn.nombre), ej.comandos ?? []);
+    const hueco = /(?<![A-Za-z0-9])_(?![A-Za-z0-9])/g;
+    const out = [], vistas = new Set();
+    for (const p of todas) {
+      if (!p.huecos.length || p.condicion) continue;
+      const valores = [];
+      let j = 0;
+      for (; j < p.huecos.length && p.huecos[j].k === 'nombre'; j++) {   // nombres nuevos: la primera sugerencia
+        const sug = this.piezas(ctx, p.huecos[j], valores)[0];
+        if (!sug) break;
+        valores.push(sug);
+      }
+      if (j >= p.huecos.length || valores.length < j) continue;
+      let pieza;
+      try { pieza = this.piezas(ctx, p.huecos[j], valores).find(x => x.texto === e.texto); } catch { continue; }
+      if (!pieza) continue;
+      // lo tocado como destino («L = _», «x->next = _») solo en Asignar, al final: lo usual es usarlo, no pisarlo
+      const tras = p.etiqueta.split(/(?<![A-Za-z0-9])_(?![A-Za-z0-9])/)[j + 1] ?? '';
+      if ((p.huecos[j].k === 'lval' || /^\s*=(?!=)/.test(tras)) && p.cat !== 'Asignar') continue;
+      valores.push(pieza);
+      let k = 0;
+      const etiqueta = p.etiqueta.replace(hueco, m => k < valores.length ? valores[k++].texto : (k++, m));
+      if (vistas.has(etiqueta)) continue;
+      vistas.add(etiqueta);
+      out.push({ plantilla: p, valores, etiqueta, cat: p.cat });
+    }
+    const ultimo = a => (a.cat === 'Asignar' ? 1 : 0);
+    out.sort((a, b) => ultimo(a) - ultimo(b));   // estable: el resto, en el orden del asistente
+    return { expr: e.texto, acciones: out };
+  }
+
+  // Empieza el comando elegido con sus primeros huecos ya puestos; los que faltan se eligen abajo (o tocando el dibujo).
+  hacerAccion(a) {
+    this.borrador = null;
+    this.armando = { plantilla: a.plantilla, valores: [...a.valores] };
+    if (this.armando.valores.length >= a.plantilla.huecos.length) return this.terminar();
+    this.dibujar();
   }
 
   // Abre la línea actual como plantilla con sus partes ya puestas; se toca la que se quiere cambiar.
