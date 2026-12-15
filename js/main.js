@@ -5,10 +5,10 @@ import { listaEjercicios, cargarEjercicio, archivosGuardados, guardar, borrarGua
 import { traducirMensaje } from './mensajes.js?v=202612151514';
 import { modeloDe } from './modelos.js?v=202612151514';
 const MOD = () => modeloDe(E?.ej);   // cómo se dibuja y compara la estructura del ejercicio
-import { prepararTests, describirTest, armarTests, mismaSalida, solucionCompleta, agregarPlantilla, funcionesDefinidas, funcionesPropias, funcionesDelArchivo, armarVisual, leerVolcados, mensajes as mensajesCompilador } from './proyecto.js?v=202612151514';
+import { prepararTests, describirTest, armarTests, mismaSalida, solucionCompleta, agregarPlantilla, funcionesDefinidas, funcionesPropias, funcionesDelArchivo, armarVisual, leerVolcados, normalizar, mensajes as mensajesCompilador } from './proyecto.js?v=202612151514';
 import { Asistente, NOMBRES_SUGERIDOS } from './asistente.js?v=202612151514';
 import { activarDivisores } from './divisores.js?v=202612151514';
-import { correrTests, htmlResultados, htmlTest } from './tests.js?v=202612151514';
+import { correrTests, htmlResultados, htmlTest, lineasMarcadas } from './tests.js?v=202612151514';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -469,6 +469,7 @@ let visElegido = null;
 // 👁 Ver desde la lista de resultados: si el test falla (sin caerse), se abre en el último paso,
 // donde se ve en rojo lo que no coincide; con ◀ se recorre la ejecución hacia atrás.
 let alFinalSiFalla = false;
+let llevarEditor = false;
 // Vista en vivo: el panel derecho ejecuta un test con el código actual y se para en la última línea
 // que alcanzó a correr la función del ejercicio (o en la que falló). Se vuelve a ejecutar sola al
 // escribir. posicion: 'auto' (eso), 'mantener' (el paso en que estaba) o 'inicio'.
@@ -478,6 +479,7 @@ function abrirVisual(clave, posicion = avanceAuto ? 'auto' : 'inicio', ejecutar 
   if (visElegido?.split('.')[0] !== String(k) || !$('vis-test-sel').options.length)
     $('vis-test-sel').innerHTML = E.ej.pasos[k].tests.map((t, i) => `<option value="${k}.${i}">${esc(t.nombre)}</option>`).join('');
   visElegido = clave;
+  llevarEditor = true;   // al terminar de dibujar, el editor va a tu función (o a la línea donde se cayó)
   $('vis-test-sel').value = clave;
   $('vista-tests').hidden = true;
   $('vis-panel').hidden = false;
@@ -494,7 +496,10 @@ function cerrarVisual() { $('vis-panel').hidden = true; $('vista-tests').hidden 
 $('vis-volver').onclick = () => { cerrarVisual(); if (testsMostrados !== paso) mostrarTestsSinCorrer(); };
 $('vis-dibujar').onclick = () => dibujarVisual(false, avanceAuto ? 'auto' : 'inicio');
 $('resultados').addEventListener('click', e => {
-  const b = e.target.closest('.ver-vis');
+  const det = e.target.closest('.detalle-test');
+  if (det) { e.preventDefault(); e.stopPropagation(); const d = det.closest('details'); d.open = !d.open; return; }
+  // 👁 Ver o la fila del test (en los labs con visualización, la lista es un índice)
+  const b = e.target.closest('.ver-vis') ?? e.target.closest('summary[data-vis]');
   if (b) { e.preventDefault(); e.stopPropagation(); alFinalSiFalla = true; abrirVisual(b.dataset.vis); }
 });
 
@@ -521,7 +526,7 @@ async function dibujarVisual(soloSiCambio = false, posicion = 'auto') {
   const detalle = fns.length ? fns.map(f => f.nombre) : null;
   const delPaso = E.ej.pasos[k].funciones.filter(f => propias.has(f));
   ocupar(true);
-  resultadoVivo('<span class="nota">Ejecutando…</span>');
+  $('vivo-veredicto').classList.add('ejecutando');   // (no se borra el veredicto anterior: al escribir se vuelve a ejecutar seguido)
   const caja = $('vis-cuadros');
   try {
     let r = await runner.ejecutar(armarVisual(E.ej, archivos, E.ocultos, test, detalle));
@@ -542,10 +547,14 @@ async function dibujarVisual(soloSiCambio = false, posicion = 'auto') {
       const m1 = mensajesDe(r).find(x => x.archivo === E.ej.alumno) ?? mensajesDe(r)[0];
       const t1 = m1 ? (traducirMensaje(m1.texto).texto ?? m1.texto) : '';
       const previo = $('vivo-zoom').querySelector('.vivo-fila');
-      $('vivo-zoom').innerHTML = `<div class="vivo-error">⚠ No compila${m1?.linea ? ` (línea ${m1.linea})` : ''}: ${esc(t1)}</div>` + (previo ? `<div class="desactualizado">${previo.outerHTML}</div>` : '');
+      $('vivo-zoom').innerHTML = previo ? `<div class="desactualizado">${previo.outerHTML}</div>` : '';
       $('vivo').classList.remove('pasa'); $('vivo').classList.add('falla'); $('vivo-nota').innerHTML = '';
       vivoMensaje = true; mostrarVivo();
-      resultadoVivo('<span class="res-mal">⚠ No compila: revisa el mensaje.</span>');
+      const enAlumno = m1?.archivo === E.ej.alumno && m1.linea;
+      resultadoVivo(`<div class="v-titulo v-mal">⚠ No compila${m1?.linea ? ` (línea ${m1.linea})` : ''}</div><p class="v-texto">${esc(t1)}</p>`
+        + (enAlumno ? `<p class="v-lugar">${enlaceLinea(m1.linea, `Ir a la línea ${m1.linea} de ${esc(E.ej.alumno)} ›`)}</p>` : '')
+        + `<details class="v-detalle"><summary>Mensaje completo del compilador</summary>${htmlCompilacion(mensajesDe(r), '')}</details>`);
+      $('vivo-paso').textContent = 'El dibujo (atenuado) es de la última vez que compiló.'; $('vivo-barra').hidden = true;
       visDibujado = { test: visElegido, codigo: codigoAlumno };
     } else {
       $('vis-compilacion').innerHTML = '';
@@ -573,7 +582,11 @@ async function dibujarVisual(soloSiCambio = false, posicion = 'auto') {
       vis = { cuadros, i: Math.min(antes, cuadros.length - 1), test, lineasTest, lineasAlumno, aviso, fns, paso: k,
         error: textoFalla ?? (seCayo ? traducir(d.error ?? d.stderr ?? 'No se pudo ejecutar') : null) };
       vis.salidaFinal = salida;
+      vis.seCayo = seCayo;
       vis.sinEscribir = !delPaso.length;
+      // al final del test: lo obtenido comparado con lo esperado (para el veredicto y el dibujo de lo esperado)
+      const cf = cuadros.at(-1);
+      vis.comparacionFinal = cf && !cf.error && !cf.dentro && test.salida ? MOD().comparar(cf.estado, test.salida) : null;
       vis.lugares = MOD().lugares(cuadros.map(c => c.estado));   // cada nodo en un lugar fijo durante toda la ejecución
       if (posicion === 'auto') vis.i = pasoAuto();
       if (posicion === 'cursor') vis.i = pasoCursor() ?? pasoAuto();
@@ -590,14 +603,15 @@ async function dibujarVisual(soloSiCambio = false, posicion = 'auto') {
       vis.pasa = pasa;   // antes de dibujar: la ventana se tiñe verde o roja según esto
       mostrarPaso();
       visDibujado = { test: visElegido, codigo: codigoAlumno };
-      if (vis.sinEscribir) resultadoVivo(`<span class="nota">✎ Escribe tu ${esc(E.ej.pasos[k].funciones.join(', '))}: arriba, la entrada y cómo debe quedar</span>`);
-      else resultadoVivo(seCayo ? '<span class="res-mal">💥 El test se cae (ver la línea marcada)</span>'
-        : pasa ? '<span class="res-bien">✅ Este test pasa</span>' : alFinal ? '<span class="res-mal">❌ Todavía no: en rojo, lo que no coincide (◀ para ver la ejecución)</span>' : (test.salida ? '<span class="res-mal">❌ Todavía no: toca ⏭ para ver al final lo que no coincide (en rojo)</span>' : '<span class="res-mal">❌ Todavía no: compara Esperado y Obtenido</span>'));
+      resultadoVivo(htmlVeredicto());
+      // abierto desde la interfaz (👁 Ver, otro test): el editor va a tu función, o a la línea donde se cayó
+      if (llevarEditor) { llevarEditor = false; llevarEditorA(); }
     }
   } catch (e) {
     estado('No se pudo ejecutar: ' + e.message, true);
     resultadoVivo('');
   }
+  $('vivo-veredicto').classList.remove('ejecutando');
   ocupar(false);
   if (visPendiente) { const p = visPendiente; visPendiente = null; if (p[0] === 'vivo') ejecutarEnVivo(); else dibujarVisual(...p); }
 }
@@ -663,16 +677,74 @@ function pintarTestsVivo() {
   if (!estadosVivo || estadosVivo.paso !== pasoVisto()) { caja.innerHTML = ''; return; }
   const { estados, paso: k } = estadosVivo, actual = visElegido ? +visElegido.split('.')[1] : -1;
   const ok = estados.filter(e => e === 'ok').length;
-  caja.innerHTML = `<b class="${ok === estados.length ? 'res-bien' : ''}">${ok}/${estados.length}</b>`
-    + estados.map((e, i) => `<button class="punto-test ${e === 'ok' ? 'ok' : 'mal'}${i === actual ? ' actual' : ''}" data-t="${i}" title="Test ${i + 1}${e === 'ok' ? ' (pasa)' : ' (no pasa)'}: ${esc(E.ej.pasos[k].tests[i]?.nombre ?? '').replace(/"/g, '&quot;')}"></button>`).join('');
+  // «Tests ✓1 ✗2 ✗3»: cada test de la función, con su número; el que se ve, marcado
+  caja.innerHTML = `<span class="rot-tests" title="${ok} de ${estados.length} pasan">Tests</span>`
+    + estados.map((e, i) => `<button class="chip-test ${e === 'ok' ? 'ok' : 'mal'}${i === actual ? ' actual' : ''}" data-t="${i}" title="Test ${i + 1}${e === 'ok' ? ' (pasa)' : ' (no pasa)'}: ${esc(E.ej.pasos[k].tests[i]?.nombre ?? '').replace(/"/g, '&quot;')}">${e === 'ok' ? '✓' : '✗'}${i + 1}</button>`).join('');
   caja.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { irAEntrada = true; abrirVisual(`${k}.${b.dataset.t}`); });
 }
-// El resultado del test, en el panel y en la ventana sobre el editor.
+// El veredicto del test, arriba de la ventana de ejecución.
 function resultadoVivo(html) {
-  const resumen = resumenVivo && estadosVivo?.paso === pasoVisto() ? ` <span class="nota">· ${esc(resumenVivo)}</span>` : '';
-  $('vis-resultado').innerHTML = html + resumen;
-  $('vivo-res').innerHTML = html + resumen;
+  $('vivo-veredicto').innerHTML = html;
+  $('vivo-veredicto').classList.toggle('v-vacio', !html);
 }
+// La función del paso que se probó: {nombre, cabecera, fin} (si el estudiante la escribió).
+const fnDelPaso = () => vis?.fns?.find(f => E.ej.pasos[vis.paso].funciones.includes(f.nombre)) ?? null;
+const enlaceLinea = (linea, texto) => `<a href="#" class="ir-linea" data-linea="${linea}">${texto}</a>`;
+const lugarFn = fn => fn ? enlaceLinea(fn.cabecera, `Tu <code>${esc(fn.nombre)}</code> · líneas ${fn.cabecera} a ${fn.fin} ›`) : '';
+// La primera línea de la salida que no coincide con lo esperado (y cuántas más hay).
+function primeraDiferencia(esperado, obtenido) {
+  const a = normalizar(esperado ?? '').split('\n'), b = normalizar(obtenido ?? '').split('\n');
+  const dif = [];
+  for (let k = 0; k < Math.max(a.length, b.length); k++) if ((a[k] ?? '') !== (b[k] ?? '')) dif.push(k);
+  return dif.length ? { esperado: a[dif[0]] ?? '', obtenido: b[dif[0]] ?? '', mas: dif.length - 1 } : null;
+}
+// Pasa, falla (la primera línea que no coincide y qué revisar), se cae (dónde y por qué) o aún no está
+// escrita; y un enlace a tu función. (No compila se arma en dibujarVisual.)
+function htmlVeredicto() {
+  const resumen = resumenVivo && estadosVivo?.paso === pasoVisto() ? `<span class="v-resumen">${esc(resumenVivo)}</span>` : '';
+  const fn = fnDelPaso(), u = vis.cuadros.at(-1);
+  if (vis.sinEscribir) return `<div class="v-titulo">✎ Aún no escribes tu <code>${esc(E.ej.pasos[vis.paso].funciones.join(', '))}</code>${resumen}</div><p class="v-texto">Abajo: la entrada y cómo debe quedar al final.</p>`;
+  if (vis.seCayo) {
+    const dentro = !!(u?.error && u.dentro);
+    const donde = !u?.error ? '' : dentro ? ` en la línea ${u.linea} de tu <code>${esc(u.fn?.nombre ?? '')}</code>` : ` en la línea ${u.linea} del test`;
+    return `<div class="v-titulo v-mal">💥 Tu programa se cae${donde}${resumen}</div>${u?.error ? htmlDiagnostico(u, dentro) : ''}`
+      + (vis.error && !u?.error ? `<p class="v-texto">${esc(vis.error)}</p>` : '')
+      + `<p class="v-lugar">${dentro ? enlaceLinea(u.linea, `Ir a la línea ${u.linea} de ${esc(E.ej.alumno)} ›`) : lugarFn(fn)}</p>`;
+  }
+  if (vis.pasa) return `<div class="v-titulo v-bien">✅ Este test pasa${resumen}</div><p class="v-lugar">${lugarFn(fn)}</p>`;
+  const d = primeraDiferencia(vis.test.esperado, vis.salidaFinal);
+  const fallas = vis.comparacionFinal?.fallas ?? [];
+  return `<div class="v-titulo v-mal">❌ Este test falla${resumen}</div>`
+    + (d ? `<div class="v-dif"><span>Se esperaba</span><code>${esc(d.esperado) || '(nada)'}</code><span>Quedó</span><code class="mal">${esc(d.obtenido) || '(nada)'}</code></div>`
+      + (d.mas ? `<p class="v-texto">Y ${d.mas} línea${d.mas > 1 ? 's' : ''} más distinta${d.mas > 1 ? 's' : ''} (en «Ver la salida en texto», al final).</p>` : '') : '')
+    + (fallas.length ? `<p class="v-texto">Revisa: ${fallas.map(f => esc(MOD().nombresFallas[f])).join(', ')}.</p>` : '')
+    + `<p class="v-lugar">${lugarFn(fn)}</p>`;
+}
+// El editor muestra tu función (o la línea donde se cayó) y la destaca un momento, sin mover tu cursor.
+let llevarAlMostrar = false;   // celular: el editor está en otra pestaña; se lleva al volver a Código
+function llevarEditorA(linea = null) {
+  if (!vis || editor.actual !== E.ej.alumno) return;
+  if (!editor.cm.getWrapperElement().offsetParent) { llevarAlMostrar = true; return; }
+  const u = vis.cuadros.at(-1), fn = fnDelPaso();
+  const [desde, hasta] = linea ? [linea, linea] : u?.error && u.dentro ? [u.linea, u.linea] : fn ? [fn.cabecera, fn.fin] : [0, 0];
+  if (!desde) return;
+  editor.cm.scrollIntoView({ from: { line: desde - 1, ch: 0 }, to: { line: Math.min(hasta, desde + 12) - 1, ch: 0 } }, 60);
+  destellar(desde, hasta);
+}
+function destellar(desde, hasta) {
+  const cm = editor.cm, ls = [];
+  for (let l = desde - 1; l < hasta && l < cm.lineCount(); l++) { cm.addLineClass(l, 'background', 'destello'); ls.push(l); }
+  setTimeout(() => ls.forEach(l => cm.removeLineClass(l, 'background', 'destello')), 1800);
+}
+$('vivo-veredicto').addEventListener('click', e => {
+  const a = e.target.closest('a.ir-linea');
+  if (!a) return;
+  e.preventDefault();
+  const l = +a.dataset.linea;
+  irACodigo(l);
+  const fn = fnDelPaso();
+  if (fn && l === fn.cabecera) destellar(fn.cabecera, fn.fin); else destellar(l, l);
+});
 // Vuelve a poner (o quitar) la marca amarilla según si la ejecución se ve.
 function remarcarEjecucion() {
   if (!vis || !E) return;
@@ -705,14 +777,14 @@ const pasoVivo = d => {
 $('vivo-atras').onclick = () => pasoVivo(-1);
 $('vivo-sig').onclick = () => pasoVivo(1);
 $('vivo-inicio').onclick = () => vis && pasoVivo(-vis.i);
-// ⏭ hasta el final de la llamada a tu función (su return); si ya está ahí, hasta el final del test
-$('vivo-fin').onclick = () => {
-  if (!vis) return;
-  const C = vis.cuadros, fnsPaso = E.ej.pasos[vis.paso].funciones;
-  let j = C[vis.i]?.dentro ? finDeLlamada(vis.i) : -1;
-  if (j <= vis.i) { const k = C.findIndex((c, k) => k > vis.i && c.dentro && fnsPaso.includes(c.fn?.nombre)); j = k >= 0 ? finDeLlamada(k) : -1; }
-  if (j <= vis.i) j = C.length - 1;
-  pasoVivo(j - vis.i);
+// Final: al último paso del test (donde se compara con lo esperado)
+$('vivo-fin').onclick = () => { if (vis) pasoVivo(vis.cuadros.length - 1 - vis.i); };
+// la barra de la línea de tiempo: el paso n (de 1 a la cantidad de pasos)
+$('vivo-barra').oninput = e => {
+  if (!vis || vivoMensaje) return;
+  vis.i = Math.max(0, Math.min(vis.cuadros.length - 1, +e.target.value - 1)); mostrarPaso();
+  const c = vis.cuadros[vis.i];
+  if (c?.dentro) editor.cm.scrollIntoView({ line: c.linea - 1, ch: 0 }, 60);
 };
 // hasta la línea donde está el cursor: el próximo momento en que la ejecución pasa por ella
 $('vivo-hasta').onclick = () => {
@@ -821,7 +893,7 @@ function htmlDiagnostico(c, dentro) {
     const llamada = vis.fns.find(f => new RegExp(`\\b${f.nombre}\\s*\\(`).test(codigoLinea ?? ''));
     if (llamada) diag = `el error ocurrió dentro de tu <code>${esc(llamada.nombre)}</code>, llamada desde esta línea (revisa los punteros que sigue con <code>-></code>).`;
   }
-  return `<p class="diagnostico">💥 En <code>${esc((codigoLinea ?? '').trim().replace(/;$/, ''))}</code>${diag ? ': ' + diag : '.'}</p>`;
+  return `<p class="diagnostico">En <code>${esc((codigoLinea ?? '').trim().replace(/;$/, ''))}</code>${diag ? ': ' + diag : '.'}</p>`;
 }
 
 // ---------- Paso a paso ----------
@@ -880,7 +952,7 @@ function mostrarPaso() {
       : c.linea === c.fn.cabecera ? `Al entrar a ${esc(c.fn.nombre)}.`
       : c.estado?.vars?.some(v => v.nombre === 'return') ? `Retorna (línea ${c.linea} de ${esc(E.ej.alumno)}).`
       : `Después de la línea ${c.linea} de ${esc(E.ej.alumno)}.`)
-      + (finDeLlamada(i) === i ? (cuadros[i + 1]?.dentro ? ' La llamada terminó; Siguiente ▶ entra a la próxima.' : ' La llamada terminó.') : '')
+      + (finDeLlamada(i) === i ? (cuadros[i + 1]?.dentro ? ' La llamada terminó; Adelante entra a la próxima.' : ` Terminó tu ${esc(c.fn.nombre)}.`) : '')
     : c.condicion ? `Al evaluar la condición de la línea ${c.linea} del test.` : `Después de la línea ${c.linea} del test.`;
   const dibujo = i < 0 ? '<p class="nota">Toca Siguiente ▶ para ejecutar la primera línea' + (cuadros[0]?.dentro ? ', o ⤵ Entrar para verla por dentro' : '') + '.</p>'
     : null;
@@ -952,20 +1024,30 @@ function mostrarPaso() {
     $('vivo-zoom').innerHTML = !ent ? sinEntradaHtml() : `<div class="vivo-fila">${MOD().anotado(ent, sal, E.ej.visual.variable, { sinDirecciones: true })}</div>`;
     $('vivo').classList.remove('pasa', 'falla');
     $('vivo-nota').innerHTML = '';
+    $('vivo-barra').hidden = true; $('vivo-paso').textContent = '';
     pintarTestsVivo();
     mostrarVivo();
     return;
   }
+  // al final de un test que falla: tu resultado (lo distinto en rojo) y, al lado, lo que se esperaba
+  const lado = (rot, svg, cls = '') => `<div class="lado-res${cls}"><span class="rot-lado">${rot}</span><div class="vivo-fila">${svg}</div></div>`;
   if (esEntrada && sal) {
     $('vivo-zoom').innerHTML = MOD().vacio(c.estado) ? sinEntradaHtml()
       : `<div class="vivo-fila">${MOD().anotado(c.estado, sal, c.fn.lista, { lugares: vis.lugares, sinEstructura: c.fn.sinEstructura })}</div>`;
+  } else if (comparacion && !vis.pasa) {
+    const esp = MOD().svg(MOD().estadoSalida(vis.test), E.ej.visual.variable, { sinDirecciones: true });
+    $('vivo-zoom').innerHTML = `<div class="comparar-res">${lado('Tu resultado', dibujoFinal, ' tuyo')}${lado('Se esperaba', esp, ' esperado')}</div>`;
   } else $('vivo-zoom').innerHTML = `<div class="vivo-fila">${dibujoFinal}</div>`;
   $('vivo').classList.toggle('pasa', !!vis.pasa);
   $('vivo').classList.toggle('falla', !vis.pasa);
-  // bajo el dibujo: por qué se cayó (la línea y el puntero), o el error de ejecución al final
-  // o, al final de un test, lo que retornó y qué no coincide (lo que el dibujo solo no dice: un retorno, punteros copiados)
-  $('vivo-nota').innerHTML = c?.error ? htmlDiagnostico(c, dentro) : ultimo && vis.error ? `<p class="error-ej">${esc(vis.error)}</p>`
-    : comparacion ? htmlComparacion(comparacion) : '';
+  // al final: la salida en texto (Esperado y Obtenido, con las líneas distintas marcadas), plegada
+  $('vivo-nota').innerHTML = ultimo && !c?.error ? `<details class="salida-texto"><summary>Ver la salida en texto</summary><div class="salidas">`
+    + `<div><h4>Esperado</h4><pre>${lineasMarcadas(vis.test.esperado, vis.salidaFinal ?? '')}</pre></div>`
+    + `<div><h4>Obtenido</h4><pre>${vis.salidaFinal?.trim() ? lineasMarcadas(vis.salidaFinal, vis.test.esperado) : '<span class="vacio">(nada)</span>'}</pre></div></div></details>` : '';
+  // la línea de tiempo: paso n de m y qué pasó en él
+  $('vivo-barra').hidden = false;
+  $('vivo-barra').max = cuadros.length; $('vivo-barra').min = 1; $('vivo-barra').value = Math.max(1, i + 1);
+  $('vivo-paso').innerHTML = i < 0 ? 'Antes de empezar.' : `<b>Paso ${i + 1} de ${cuadros.length}</b> · ${quePaso}`;
   pintarTestsVivo();
   mostrarVivo();
 }
@@ -1033,7 +1115,7 @@ function irPestana(p) {
   $('codigo').dataset.movil = p;
   document.querySelectorAll('#pestanas-movil button').forEach(b => b.classList.toggle('activa', b.dataset.p === p));
   try { localStorage.setItem('ide-c:pestana', p); } catch { /* sin almacenamiento */ }
-  if (p === 'centro') setTimeout(() => editor.refrescar(), 0);
+  if (p === 'centro') setTimeout(() => { editor.refrescar(); if (llevarAlMostrar) { llevarAlMostrar = false; llevarEditorA(); } }, 0);
 }
 document.querySelectorAll('#pestanas-movil button').forEach(b => b.onclick = () => irPestana(b.dataset.p));
 let pestanaInicial = 'pasos';

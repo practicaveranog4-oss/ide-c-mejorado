@@ -62,11 +62,15 @@
     <div id="vivo" class="vivo" hidden>
       <span id="vivo-res" hidden></span><span id="vivo-info" hidden></span>
       <div id="vivo-desc" class="vivo-desc" title="Tocar: ver completa"></div>
+      <!-- el veredicto del test, en palabras: pasa, falla (qué línea no coincide), se cae (dónde y por qué) o no compila; y dónde está tu función -->
+      <div id="vivo-veredicto" class="veredicto"></div>
       <div id="vivo-cuerpo" class="vivo-cuerpo"><div id="vivo-zoom" class="vivo-zoom"></div></div>
       <div id="vivo-nota" class="vivo-nota"></div>
+      <!-- línea de tiempo: en qué paso de la ejecución estás -->
+      <div id="vivo-linea" class="vivo-linea"><span id="vivo-paso" class="vivo-paso"></span><input id="vivo-barra" type="range" min="0" max="0" step="1" value="0" aria-label="Paso de la ejecución"></div>
       <div class="vivo-controles">
         <span id="vivo-tests" class="vivo-tests"></span>
-        <span class="vivo-pasos"><span class="casete"><button id="vivo-inicio" title="Desde el comienzo"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M2 2h2.2v12H2zM15 2v12L9.5 8zM9.5 2v12L4 8z"/></svg></button><button id="vivo-atras" title="Retroceder un paso (←)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3 2h2.2v12H3zM14 2v12L6 8z"/></svg></button><button id="vivo-sig" title="Avanzar un paso (→)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M2 2v12l8-6zM10.8 2H13v12h-2.2z"/></svg></button><button id="vivo-fin" title="Avanzar hasta el final"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M1 2v12l5.5-6zM6.5 2v12L12 8zM12 2h2.2v12H12z"/></svg></button><button id="vivo-hasta" title="Avanzar hasta la línea del cursor (si pasa por ahí)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M1 3v10l6.5-5z"/><path d="M10 2h5M10 14h5M12.5 2v12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></span><button id="vivo-menu" title="Mostrar u ocultar las barras de arriba">☰</button><button id="vivo-cerrar" title="Cerrar">✕</button></span>
+        <span class="vivo-pasos"><span class="casete"><button id="vivo-inicio" title="Al comienzo del test (tecla Inicio)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M2 2h2.2v12H2zM15 2v12L9.5 8zM9.5 2v12L4 8z"/></svg><span class="rot-btn">Inicio</span></button><button id="vivo-atras" title="Un paso atrás (←)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3 2h2.2v12H3zM14 2v12L6 8z"/></svg><span class="rot-btn">Atrás</span></button><button id="vivo-sig" title="Un paso adelante (→)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M2 2v12l8-6zM10.8 2H13v12h-2.2z"/></svg><span class="rot-btn">Adelante</span></button><button id="vivo-fin" title="Al final del test (tecla Fin)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M1 2v12l5.5-6zM6.5 2v12L12 8zM12 2h2.2v12H12z"/></svg><span class="rot-btn">Final</span></button><button id="vivo-hasta" title="Avanzar hasta la línea donde está tu cursor en el código (si la ejecución pasa por ahí)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M1 3v10l6.5-5z"/><path d="M10 2h5M10 14h5M12.5 2v12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="rot-btn"><span class="largo">Hasta mi </span>cursor</span></button></span></span><button id="vivo-menu" title="Mostrar u ocultar las barras de arriba">☰</button><button id="vivo-cerrar" title="Cerrar">✕</button>
       </div>
     </div>
     <div id="editor" class="editor"></div>
@@ -89,9 +93,9 @@
       <div id="vis-panel" hidden>
         <div class="vis-cabecera">
           <select id="vis-test-sel" title="Test que se ejecuta"></select>
-          <button id="vis-siguiente-test" title="Siguiente test">»</button>
+          <button id="vis-siguiente-test" title="Siguiente test de esta función">›</button>
           <button id="vis-dibujar" title="Volver a ejecutar">↻</button>
-          <button id="vis-volver" title="Lista de tests (probar todos, ver resultados)">📋 Tests</button>
+          <button id="vis-volver" title="La lista de tests: probar todos y ver sus resultados">📋 Todos los tests</button>
         </div>
         <div id="vis-resultado" class="vis-resultado"></div>
         <div id="vis-test-desc"></div>
