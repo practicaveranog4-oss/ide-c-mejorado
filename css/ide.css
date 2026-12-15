@@ -540,3 +540,118 @@ svg.memoria .par-nodo.retornado { fill: color-mix(in srgb, #8250df 38%, var(--pa
   .vivo-tests { gap: 3px; }
   .vivo-controles { flex-wrap: wrap; row-gap: 4px; }
 }
+
+/* ---------- Ventana de ejecución (#47): veredicto, comparación, línea de tiempo, controles con texto ---------- */
+/* el veredicto, arriba: qué pasó en palabras y dónde está tu función */
+.veredicto { flex: none; border: 1px solid var(--borde); border-radius: 8px; background: var(--panel); padding: 6px 9px; margin: 0 0 6px; font-size: 13px; line-height: 1.4; }
+.veredicto.v-vacio { display: none; }
+.veredicto.ejecutando { opacity: .55; }
+.vivo.falla .veredicto { border-color: color-mix(in srgb, var(--mal) 45%, var(--borde)); }
+.vivo.pasa .veredicto { border-color: color-mix(in srgb, var(--ok) 45%, var(--borde)); }
+.v-titulo { font-weight: 600; font-size: 14px; }
+.v-titulo.v-mal { color: var(--mal); } .v-titulo.v-bien { color: var(--ok); }
+.v-resumen { float: right; font-weight: 400; font-size: 12px; color: var(--suave); margin-left: 8px; }
+.v-texto, .veredicto .diagnostico { margin: 3px 0 0; }
+.v-dif { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; margin: 4px 0 0; align-items: baseline; }
+.v-dif > span { color: var(--suave); font-size: 12px; }
+.v-dif code { font-family: var(--mono); font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+.v-dif code.mal { color: var(--mal); font-weight: 600; }
+.v-lugar { margin: 4px 0 0; }
+.v-lugar:empty { display: none; }
+.v-lugar a { color: var(--acento); text-decoration: none; }
+.v-lugar a:hover { text-decoration: underline; }
+.v-detalle { margin-top: 4px; } .v-detalle summary { cursor: pointer; color: var(--suave); font-size: 12px; }
+.v-detalle .compilacion h4:empty { display: none; }
+/* al final de un test que falla: tu resultado y lo esperado, uno sobre otro */
+.comparar-res { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.lado-res { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; border-radius: 6px; padding: 2px 4px; }
+.lado-res.esperado { background: color-mix(in srgb, var(--ok) 7%, transparent); }
+.rot-lado { flex: none; font-size: 12px; font-weight: 600; color: var(--suave); }
+.lado-res.esperado .rot-lado { color: var(--ok); }
+.lado-res .vivo-fila { flex: 1; min-height: 0; }
+.lado-res .vivo-fila > svg.memoria { width: 100%; height: 100%; max-width: none !important; max-height: none; }
+/* la línea de tiempo */
+.vivo-linea { flex: none; display: flex; flex-direction: column; gap: 1px; padding: 4px 0 0; }
+.vivo-paso { font-size: 12px; color: var(--suave); line-height: 1.3; }
+.vivo-paso b { color: var(--texto); font-weight: 600; }
+.vivo-paso:empty { display: none; }
+#vivo-barra { width: 100%; margin: 2px 0 0; accent-color: var(--acento); }
+#vivo-barra[hidden] { display: none; }
+/* controles con su nombre debajo del ícono */
+.vivo .casete button { flex-direction: column; width: auto; min-width: 50px; height: 40px; padding: 2px 6px; gap: 1px; }
+.rot-btn { font-size: 11px; line-height: 1; white-space: nowrap; }
+#vivo-hasta .rot-btn { color: #0b5cad; }
+.vivo-controles { flex-wrap: wrap; row-gap: 4px; }
+/* los tests de la función: ✓1 ✗2 ✗3 (el que se ve, marcado) */
+.rot-tests { font-size: 12px; color: var(--suave); margin-right: 2px; }
+.chip-test { min-width: 0; padding: 0 6px; height: 22px; font-size: 12px; border-radius: 11px; border: 1.5px solid transparent; font-weight: 600; }
+.chip-test.ok { background: var(--ok-bg); color: var(--ok); } .chip-test.mal { background: var(--mal-bg); color: var(--mal); }
+.chip-test.actual { border-color: currentColor; }
+.vivo-tests { flex-wrap: wrap; gap: 3px; }
+/* la salida en texto, plegada al final */
+.vivo-nota .salida-texto summary { cursor: pointer; color: var(--suave); font-size: 12px; }
+.vivo-nota .salidas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.vivo-nota .salidas h4 { margin: 2px 0; font-size: 12px; }
+.vivo-nota .salidas pre { margin: 0; font-size: 11px; white-space: pre-wrap; }
+.vivo-nota:has(details[open]) { max-height: 16em; }
+/* el editor destaca un momento tu función (o la línea) al abrir un test */
+.destello { background: color-mix(in srgb, #f5c400 30%, transparent); transition: background .3s; }
+/* la selección del asistente: una marca al costado, para no confundirla con la línea que se ejecuta */
+.sel-bloque { background: color-mix(in srgb, var(--acento) 5%, transparent); box-shadow: inset 3px 0 0 color-mix(in srgb, var(--acento) 55%, transparent); }
+/* el veredicto reemplaza la línea de resultado y el cuadro de compilación de arriba */
+#vis-resultado { display: none; }
+@media (min-width: 1001px) { #vis-compilacion { display: none; } }
+/* la lista de tests como índice: tocar la fila abre el test en la ventana; «detalle» lo despliega aquí */
+details.test.indice > summary { cursor: pointer; }
+details.test.indice > summary:hover { background: color-mix(in srgb, var(--acento) 6%, transparent); }
+.test summary .detalle-test { float: right; padding: 1px 6px; font-size: 11px; margin-left: 4px; color: var(--suave); }
+@media (max-width: 1000px) {
+  .veredicto { padding: 4px 7px; font-size: 12px; max-height: 32%; overflow: auto; }
+  .v-titulo { font-size: 13px; }
+  .vivo .casete button { min-width: 44px; height: 38px; padding: 2px 4px; }
+  .rot-btn { font-size: 10px; }
+}
+details.test > summary { display: flex; align-items: center; gap: 6px; }
+details.test > summary::-webkit-details-marker { display: none; }
+.test summary .detalle-test, .test summary .ver-vis { float: none; margin: 0; flex: none; }
+.test summary .detalle-test { margin-left: auto; }
+details.test:not(.indice) > summary::before { content: '▸'; color: var(--suave); }
+details.test:not(.indice)[open] > summary::before { content: '▾'; }
+details.test.indice[open] .detalle-test { background: color-mix(in srgb, var(--acento) 12%, transparent); }
+/* Celular (#47): la ventana tiene más cosas (veredicto, línea de tiempo): más alto y todo más compacto */
+@media (max-width: 1000px) {
+  .vivo:not([hidden]) { flex: 5 1 0; }
+  .centro > .editor { flex: 4 1 0; }
+  .vivo-desc > span { display: none; }
+  .vivo-desc.completa > span { display: block; }
+  .veredicto { max-height: 30%; margin-bottom: 3px; }
+  .veredicto .v-texto, .veredicto .v-detalle, .veredicto .diagnostico { font-size: 11px; }
+  .vivo-nota { display: none; }
+  .vivo-paso { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+  .vivo-linea { padding-top: 2px; }
+  #vivo-barra { margin: 0; height: 16px; }
+  .vivo-controles { flex-wrap: nowrap; }
+  .vivo-tests { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1 1 auto; }
+  .rot-tests { display: none; }
+  .chip-test { height: 20px; padding: 0 4px; font-size: 11px; flex: none; }
+  .vivo .casete button { min-width: 0; width: 40px; height: 34px; padding: 1px 2px; }
+  .rot-btn { font-size: 9px; }
+  #vivo-hasta .rot-btn::after { content: ''; }
+  .comparar-res { flex-direction: row; }
+}
+@media (max-width: 1000px) {
+  .vivo .casete button { width: auto; min-width: 36px; padding: 1px 4px; }
+  .rot-btn .largo { display: none; }
+}
+/* las variables de tu función como fichas: «suma 6», «i 2»; la que cambió, destacada; lo que retorna, en morado */
+.vivo-vars { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 0 0 4px; font-size: 13px; }
+.vivo-vars:empty { display: none; }
+.vivo-vars .retorno { margin: 0; padding: 1px 8px; border: 1.5px solid #8250df; border-radius: 12px; font-size: 13px; }
+.vivo-vars table.tabla-vars, .vivo-vars table.tabla-vars tbody { display: contents; }
+.vivo-vars table.tabla-vars tr:first-child { display: none; }
+.vivo-vars table.tabla-vars tr { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--borde); border-radius: 12px; padding: 1px 8px; background: var(--panel); }
+.vivo-vars table.tabla-vars td { padding: 0; border: 0; }
+.vivo-vars table.tabla-vars td:first-child code { color: var(--suave); }
+.vivo-vars table.tabla-vars td:last-child code { font-weight: 700; }
+.vivo-vars table.tabla-vars tr.cambio { border-color: #d4730f; background: color-mix(in srgb, #f5c400 28%, var(--panel)); }
+@media (max-width: 1000px) { .vivo-vars { font-size: 11px; gap: 3px; } }

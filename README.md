@@ -60,6 +60,19 @@ Con varias personas y ramas:
 - **Al publicar:** correr `version.mjs` **una vez en `main`, después de hacer merge de los PR**, y subirlo en un commit propio (`git commit -am "Versión AAAAMMDDhhmm"`). No hay que correrlo dentro de cada PR: cambia `index.html` y todos los `js/`, y dos PR que lo hagan chocan entre sí.
 - **Mientras se desarrolla:** el número `?v=` no cambia al pasar de una rama a otra, así que con otro servidor Chrome puede seguir usando los JS de la rama anterior. Con `node herramientas/servir.mjs` no pasa. Con otro servidor, deja DevTools (F12) abierto con **Network → Disable cache** (*Inhabilitar caché*) y recarga con Ctrl+Shift+R.
 
+### Qué necesita un lab nuevo (para que la ventana de ejecución funcione igual que en los Labs 1 a 4)
+
+La ventana es una sola (`js/main.js`); cada lab aporta su **modelo** en `js/modelos.js` (como `lista`, `tabla`, `arbol` o `arreglo`). Para que un lab nuevo tenga el mismo veredicto, dibujos y retroalimentación, su modelo y sus tests deben traer:
+
+1. **Una salida de test legible.** El veredicto muestra la primera línea distinta tal cual («Se esperaba / Quedó»): cada línea con su nombre y en palabras (`valores: 1273 reto, 5239 auto`, `enlaces: problema: el prev del 1 no apunta al 0`), no números sueltos. Lo que retorna, con su valor (`retorna: 6980, valor hoja`).
+2. **`comparar(estado, salida)`**, que marca en rojo lo que no coincide, y **`nombresFallas`** con nombres claros para el «Revisa: …» (`los prev`, `los valores (value) de los nodos`).
+3. **`estadoSalida(test)` y `svg(estado, nombre, opciones)`**, para dibujar «Se esperaba» al lado de tu resultado, y **`esperado`**, para anotar sobre tu dibujo el valor que se esperaba (`→ 6980 debe tener «hoja»`).
+4. **`htmlVariables(estado)`**, con las variables de la función que no están en el dibujo (enteros, datos, lo que retorna): salen como fichas sobre el dibujo (`suma 6`, `↩ retorna 6`) y la que cambió se destaca.
+5. **`diagnosticar(linea, estado)`** (opcional), para explicar una caída en palabras (`tope es NULL…`).
+6. Un **`oculto/vis.c`** que vuelque la estructura y las variables (`@@VIS`), con `__ck` y `__ckn`.
+
+Y, como en los otros labs: los tests se generan con su `herramientas/generar-labN.mjs`, se validan con `probar-nativo.mjs` (solución y errores típicos) y se prueba la ventana con un test que pasa, uno que falla, una caída y uno que no compila.
+
 ### Revisión de punteros
 
 En los tests y en 👁 Ver, las funciones del estudiante se compilan con una revisión que detiene el programa con «💥 El test se cae» (el intérprete del navegador no siempre lo hace solo):
@@ -126,6 +139,8 @@ El árbol se da por sus claves en preorden (insertarlas en ese orden arma el mis
 `null` es una casilla vacía y `"~cesa"` (en la entrada) o `"~"` (en la salida) un par inválido (key NULL). Se arma con `tablaCon` de `ayudas.c` y se revisan las claves de cada casilla, **el valor de cada par** (línea `valores: olla 4, case 6, …`), `size`, `capacity` y `current` (si viene); lo que retorna una función sale con su valor (`retorna: carro, valor 2`). El generador agrega `entrada.valores` y `salida.valores` (un número por casilla, `null` si no hay par válido): en la entrada cada clave tiene un valor fijo (`VALOR` en `generar-lab3.mjs`), al insertar se usa el que se pasa, una clave repetida no cambia su valor y `enlarge` reubica cada par con el suyo. Los tests del Lab 3 se generan con `node herramientas/generar-lab3.mjs` (calcula la salida simulando la referencia) y se validan con `probar-nativo.mjs`. La función `hash` usa `unsigned long long`, para dar lo mismo en gcc y en el navegador.
 
 ## Visualización
+
+**Ventana de ejecución (#47):** de arriba hacia abajo: el test (qué entra y qué se espera); el **veredicto** en palabras (✅ pasa; ❌ falla, con la primera línea de la salida que no coincide —«Se esperaba / Quedó»— y qué revisar; 💥 se cae, en qué línea y por qué; ⚠ no compila, con el mensaje en castellano) y un enlace a tu función o a la línea; el dibujo (al final de un test que falla, **tu resultado y lo que se esperaba**, uno sobre otro); «Ver la salida en texto»; la **línea de tiempo** («Paso n de m» y una barra); las variables de tu función como fichas sobre el dibujo (`suma 6`, `↩ retorna 6`; la que cambió, destacada); los tests de la función (✓1 ✗2…) y los controles con su nombre: Inicio, Atrás, Adelante, Final (el último paso del test) y Hasta mi cursor. Al abrir un test (👁 Ver, la fila de la lista, otro test) el editor va a tu función, o a la línea donde se cayó, y la destaca un momento. En los labs con dibujo, la lista de tests es un índice: tocar un test lo abre en la ventana y «detalle» lo despliega ahí mismo.
 
 **Ventana de ejecución en el celular:** (no hay pestaña de ejecución: solo Función y Código) en la pestaña Código, arriba del editor, una ventana chica muestra solo el dibujo de la ejecución, con el fondo verde tenue si el test pasa y rojo tenue si no (se cierra con ✕ y se vuelve a abrir con 👁). Se acerca con dos dedos (doble toque: tamaño normal) y deslizando hacia el lado se cambia de test: queda en la línea de definición de la función, con la entrada del test y, al lado, la salida esperada. Con avance automático se corren todos los tests de la función y se muestra el **primero que falla**. **Tocar una línea** de la función lleva la ejecución a ese momento (la cabecera: al entrar a la función).
 

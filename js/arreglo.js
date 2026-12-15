@@ -140,7 +140,7 @@ export function htmlVariablesArreglo(estado) {
     : 'cadena' in v ? `→ ${estado?.cadena?.nombre ?? 'cadena'}`
     : 'dato' in v ? (v.dato === null ? 'NULL' : `→ ${elemTexto(v.dato)}`) : '';
   const ret = vars.find(v => v.nombre === 'return');
-  const otras = vars.filter(v => v.nombre !== 'return');
+  const otras = vars.filter(v => v.nombre !== 'return' && !('lista' in v));   // (las listas y pilas ya están en el dibujo)
   let h = '';
   if (ret) h += `<p class="retorno">↩ retorna <b>${esc(valor(ret))}</b></p>`;
   if (otras.length) h += `<table class="tabla-vars"><tr><th>variable</th><th>valor</th></tr>${otras.map(v =>

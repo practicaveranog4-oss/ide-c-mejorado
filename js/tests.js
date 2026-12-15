@@ -63,7 +63,7 @@ const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 
 // Cada línea de «texto» en su propio bloque; las que no coinciden con la misma línea de «otro»
 // (comparadas como en mismaSalida) se marcan, para ver de un vistazo qué cambió.
-function lineasMarcadas(texto, otro) {
+export function lineasMarcadas(texto, otro) {
   const a = normalizar(texto).split('\n'), b = normalizar(otro).split('\n');
   return a.map((l, k) => `<span class="${l === b[k] ? 'linea' : 'linea distinta'}">${esc(l) || ' '}</span>`).join('');
 }
@@ -74,9 +74,12 @@ export function htmlResultados(tests, resultados) {
   const icono = { ok: '✅', falla: '❌', error: '💥', pendiente: '⏳', 'sin-compilar': '⚪', 'sin-correr': '○' };
   return tests.map((t, i) => {
     const r = resultados[i];
-    const abierto = r.estado === 'falla' || r.estado === 'error';
-    return `<details class="test ${r.estado}" ${abierto ? 'open' : ''}>
-      <summary>${icono[r.estado]} ${esc(t.nombre)}${t.idx != null ? `<button class="ver-vis" data-vis="${t.paso}.${t.idx}" title="Ejecutar este test paso a paso y ver la memoria">👁 Ver</button>` : ''}</summary>
+    // con visualización (t.idx), la lista es un índice: tocar el test lo abre en la ventana de ejecución,
+    // y «detalle» despliega aquí la entrada, lo esperado y la salida en texto
+    const conVer = t.idx != null;
+    const abierto = !conVer && (r.estado === 'falla' || r.estado === 'error');
+    return `<details class="test ${r.estado}${conVer ? ' indice' : ''}" ${abierto ? 'open' : ''}>
+      <summary${conVer ? ` data-vis="${t.paso}.${t.idx}" title="Abrir este test en la ventana de ejecución"` : ''}>${icono[r.estado]} ${esc(t.nombre)}${conVer ? `<button class="detalle-test" title="Ver aquí la entrada, lo esperado y la salida en texto">detalle</button><button class="ver-vis" data-vis="${t.paso}.${t.idx}" title="Abrir este test en la ventana de ejecución: paso a paso, con la memoria">👁 Ver</button>` : ''}</summary>
       ${htmlTest(t)}
       ${r.estado === 'pendiente' || r.estado === 'sin-compilar' || r.estado === 'sin-correr' ? '' : `
       <div class="salidas">
