@@ -643,3 +643,15 @@ details.test.indice[open] .detalle-test { background: color-mix(in srgb, var(--a
   .vivo .casete button { width: auto; min-width: 36px; padding: 1px 4px; }
   .rot-btn .largo { display: none; }
 }
+/* las variables de tu función como fichas: «suma 6», «i 2»; la que cambió, destacada; lo que retorna, en morado */
+.vivo-vars { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 0 0 4px; font-size: 13px; }
+.vivo-vars:empty { display: none; }
+.vivo-vars .retorno { margin: 0; padding: 1px 8px; border: 1.5px solid #8250df; border-radius: 12px; font-size: 13px; }
+.vivo-vars table.tabla-vars, .vivo-vars table.tabla-vars tbody { display: contents; }
+.vivo-vars table.tabla-vars tr:first-child { display: none; }
+.vivo-vars table.tabla-vars tr { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--borde); border-radius: 12px; padding: 1px 8px; background: var(--panel); }
+.vivo-vars table.tabla-vars td { padding: 0; border: 0; }
+.vivo-vars table.tabla-vars td:first-child code { color: var(--suave); }
+.vivo-vars table.tabla-vars td:last-child code { font-weight: 700; }
+.vivo-vars table.tabla-vars tr.cambio { border-color: #d4730f; background: color-mix(in srgb, #f5c400 28%, var(--panel)); }
+@media (max-width: 1000px) { .vivo-vars { font-size: 11px; gap: 3px; } }

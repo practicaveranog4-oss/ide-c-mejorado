@@ -876,6 +876,20 @@ async function ejecutarEnVivo() {
 }
 
 // Resultado de la comparación con lo esperado: lo que retornó (verde/rojo) y qué no coincide.
+// Las variables de la función en el paso que se ve (int, double, punteros a datos…) y lo que retorna,
+// como fichas bajo el dibujo; la que cambió desde el paso anterior se destaca (así se ve crecer una suma).
+let varsAntes = null;   // {i, valores: Map nombre → texto} del paso anterior que se mostró
+function pintarVariables(estado, i) {
+  const caja = $('vivo-vars');
+  const html = estado ? MOD().htmlVariables(estado) : '';
+  caja.innerHTML = html;
+  const valores = new Map([...caja.querySelectorAll('tr')].slice(1).map(tr => [tr.cells[0]?.textContent, tr.cells[1]?.textContent]));
+  // solo se compara con el paso inmediatamente anterior o siguiente (al saltar lejos no tiene sentido)
+  if (varsAntes && Math.abs(varsAntes.i - i) === 1)
+    caja.querySelectorAll('tr').forEach((tr, k) => { if (k && varsAntes.valores.get(tr.cells[0]?.textContent) !== tr.cells[1]?.textContent) tr.classList.add('cambio'); });
+  varsAntes = estado ? { i, valores } : null;
+}
+
 function htmlComparacion(cmp) {
   const rets = cmp.retornos.map(r => r.obtenido === r.esperado ? `<span class="ret ok">↩ ${esc(r.obtenido)}</span>`
     : `<span class="ret mal">↩ ${esc(r.obtenido)} <small>(se espera ${esc(r.esperado)})</small></span>`).join(' ');
@@ -1025,6 +1039,7 @@ function mostrarPaso() {
     $('vivo').classList.remove('pasa', 'falla');
     $('vivo-nota').innerHTML = '';
     $('vivo-barra').hidden = true; $('vivo-paso').textContent = '';
+    pintarVariables(null, -1);
     pintarTestsVivo();
     mostrarVivo();
     return;
@@ -1044,6 +1059,8 @@ function mostrarPaso() {
   $('vivo-nota').innerHTML = ultimo && !c?.error ? `<details class="salida-texto"><summary>Ver la salida en texto</summary><div class="salidas">`
     + `<div><h4>Esperado</h4><pre>${lineasMarcadas(vis.test.esperado, vis.salidaFinal ?? '')}</pre></div>`
     + `<div><h4>Obtenido</h4><pre>${vis.salidaFinal?.trim() ? lineasMarcadas(vis.salidaFinal, vis.test.esperado) : '<span class="vacio">(nada)</span>'}</pre></div></div></details>` : '';
+  // las variables de tu función en este paso (como fichas: suma = 6) y lo que retorna
+  pintarVariables(c && !c.error && dentro ? c.estado : null, i);
   // la línea de tiempo: paso n de m y qué pasó en él
   $('vivo-barra').hidden = false;
   $('vivo-barra').max = cuadros.length; $('vivo-barra').min = 1; $('vivo-barra').value = Math.max(1, i + 1);
