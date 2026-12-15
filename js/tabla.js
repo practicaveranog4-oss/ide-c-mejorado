@@ -22,7 +22,8 @@ export function generarTestTabla(t, retornos, variable = 'map') {
   if (!creada) lineas.push('ensuciarMemoria();   // memoria con basura: se nota si algo no se inicializa');
   else {
     lineas.push(`char * t[] = {${e.tabla.map(k => k == null ? 'NULL' : cadena(k)).join(', ')}};`);
-    lineas.push(`HashMap * ${variable} = tablaCon(${e.tabla.length}, t);`);
+    if (e.valores) lineas.push(`int valores[] = {${e.valores.map(x => x ?? 0).join(', ')}};`);
+    lineas.push(`HashMap * ${variable} = tablaCon(${e.tabla.length}, t, ${e.valores ? 'valores' : 'NULL'});`);
     if (Number.isInteger(e.current)) lineas.push(`${variable}->current = ${e.current};`);
   }
   const esperado = [];
@@ -33,14 +34,29 @@ export function generarTestTabla(t, retornos, variable = 'map') {
     const lista = [creada ? variable : null, ...as].filter(Boolean).join(', ');
     if (/^HashMap \*$/.test(tipo)) lineas.push(`HashMap * ${variable} = ${f}(${as.join(', ')});`);
     else if (tipo === 'void') lineas.push(`${f}(${lista});`);
-    else { lineas.push(`retorno(${f}(${lista}));`); esperado.push(`retorna: ${valorTexto(s.retornos?.[k++])}`); }
+    else { lineas.push(`retorno(${f}(${lista}));`); esperado.push(`retorna: ${textoRetornoTabla(s, s.retornos?.[k++])}`); }
   }
   const conCurrent = 'current' in s;
   lineas.push(`resultado(${variable}, ${conCurrent ? 1 : 0});`);
   const tabla = s.tabla ?? [];
-  esperado.push(`tabla: [${tabla.map(x => x == null ? '-' : valida(x) ? x : '~').join(', ')}]`,
+  esperado.push(`tabla: [${tabla.map(x => x == null ? '-' : valida(x) ? x : '~').join(', ')}]`, `valores: ${textoValoresTabla(s)}`,
     `size: ${s.size ?? tabla.filter(valida).length}, capacity: ${tabla.length}` + (conCurrent ? `, current: ${s.current}` : ''));
   return { codigo: lineas.join('\n'), esperado: esperado.join('\n') };
+}
+
+// El valor que se espera para cada par válido de la tabla final (salida.valores; si no viene, sin revisar: «?»).
+const valorEsperado = (s, i) => s.valores?.[i] ?? '?';
+// «olla 4, case 6, …»: la línea «valores:» de resultado()
+function textoValoresTabla(s) {
+  const t = s.tabla ?? [];
+  const ps = t.map((k, i) => valida(k) ? `${k} ${valorEsperado(s, i)}` : null).filter(Boolean);
+  return ps.length ? ps.join(', ') : '(ninguno)';
+}
+// «carro, valor 2» (o NULL): como lo imprime retorno()
+function textoRetornoTabla(s, r) {
+  if (r === null || r === undefined) return 'NULL';
+  const i = (s.tabla ?? []).indexOf(r);
+  return i >= 0 ? `${r}, valor ${valorEsperado(s, i)}` : String(r);
 }
 
 export function describirTestTabla(t) {
@@ -55,23 +71,24 @@ export function describirTestTabla(t) {
 
 // ---------- Estado (como el del volcado) de una tabla dada por sus claves ----------
 // tabla: claves (null vacía, "~…" inválido); current: índice o undefined (no se revisa).
-export function estadoDeTabla(tabla, current, size) {
+export function estadoDeTabla(tabla, current, size, valores) {
   const pares = [], buckets = [];
   let v = 1;
-  for (const k of tabla ?? []) {
-    if (k == null) { buckets.push(null); continue; }
+  (tabla ?? []).forEach((k, i) => {
+    if (k == null) { buckets.push(null); return; }
     buckets.push(pares.length);
-    pares.push({ dir: pares.length + 1, key: valida(k) ? { t: k } : null, valor: v++ });
-  }
+    const valor = valores ? valores[i] ?? '?' : v++;
+    pares.push({ dir: pares.length + 1, key: valida(k) ? { t: k } : null, valor });
+  });
   return { mapa: { dir: 0, size: size ?? (tabla ?? []).filter(valida).length, capacity: (tabla ?? []).length, current, buckets }, pares, vars: [] };
 }
 export function estadoEntradaTabla(t) {
   const e = t.entrada ?? {};
-  return Array.isArray(e.tabla) ? estadoDeTabla(e.tabla, Number.isInteger(e.current) ? e.current : -1) : null;
+  return Array.isArray(e.tabla) ? estadoDeTabla(e.tabla, Number.isInteger(e.current) ? e.current : -1, undefined, e.valores) : null;
 }
 export function estadoSalidaTabla(t) {
   const s = t.salida ?? {};
-  const e = estadoDeTabla(s.tabla, 'current' in s ? s.current : undefined, s.size);
+  const e = estadoDeTabla(s.tabla, 'current' in s ? s.current : undefined, s.size, s.valores);
   // el par que se espera que retorne, marcado en el dibujo
   const r = s.retornos?.[0];
   if (typeof r === 'string') {
@@ -83,7 +100,11 @@ export function estadoSalidaTabla(t) {
 // Lo que se espera, dicho explícitamente: qué retorna (un par, no un texto) y dónde queda current.
 export function textoEsperadoTabla(t) {
   const s = t.salida ?? {};
-  const partes = (s.retornos ?? []).map(r => r === null ? '↩ retorna NULL' : `↩ retorna el par «${esc(r)}»`);
+  const partes = (s.retornos ?? []).map(r => {
+    if (r === null) return '↩ retorna NULL';
+    const i = (s.tabla ?? []).indexOf(r);
+    return `↩ retorna el par «${esc(r)}»` + (i >= 0 && s.valores?.[i] != null ? ` (valor ${esc(s.valores[i])})` : '');
+  });
   if ('current' in s) partes.push(`current = ${esc(s.current)}`);
   return partes.map(p => `<span class="ret">${p}</span>`).join(' ');
 }
@@ -97,16 +118,20 @@ export function compararTabla(estado, salida) {
   const marcas = { casillas: new Map() }, fallas = [];
   if (!M || typeof M !== 'object') return { marcas, fallas: ['tabla'] };
   const b = Array.isArray(M.buckets) ? M.buckets : [];
-  let malas = 0;
+  let malas = 0, valoresMalos = 0;
   for (let i = 0; i < Math.max(b.length, esp.length); i++) {
     const p = b[i], x = esp[i];
     const obt = p === undefined ? undefined : p === null ? null : p === '?' ? '?' : (pares[p]?.key == null ? '~' : claveDe(pares[p]));
     const quiere = x == null ? null : valida(x) ? x : '~';
     const ok = obt === quiere;
-    if (i < b.length) marcas.casillas.set(i, ok ? 'ok' : 'mal');
+    // la clave está bien, pero ¿con su valor? (p. ej. enlarge que pierde los valores, o insert que pisa el de una clave repetida)
+    const valorOk = !ok || !valida(x) || salida.valores?.[i] == null || pares[p]?.valor === salida.valores[i];
+    if (i < b.length) marcas.casillas.set(i, ok && valorOk ? 'ok' : 'mal');
     if (!ok) malas++;
+    else if (!valorOk) valoresMalos++;
   }
   if (malas) fallas.push('casillas');
+  if (valoresMalos) fallas.push('valores');
   marcas.capacity = M.capacity === esp.length ? 'ok' : 'mal';
   if (marcas.capacity === 'mal') fallas.push('capacity');
   const size = salida.size ?? esp.filter(valida).length;
@@ -115,7 +140,7 @@ export function compararTabla(estado, salida) {
   if ('current' in salida) { marcas.current = M.current === salida.current ? 'ok' : 'mal'; if (marcas.current === 'mal') fallas.push('current'); }
   return { marcas, fallas };
 }
-export const nombresFallasTabla = { casillas: 'las casillas', size: 'size', capacity: 'capacity', current: 'current', tabla: 'la tabla' };
+export const nombresFallasTabla = { casillas: 'las casillas', valores: 'los valores (value) de los pares', size: 'size', capacity: 'capacity', current: 'current', tabla: 'la tabla' };
 
 // ---------- Dibujo ----------
 const CL = 74, AH = 40;                 // campos del HashMap
@@ -352,6 +377,8 @@ export function esperadoTabla(estado, salida) {
     const ahora = p === null ? null : Number.isInteger(p) ? (pares[p]?.key == null ? '~' : claveDe(pares[p])) : '?';
     const quiere = esp[i] == null ? null : valida(esp[i]) ? esp[i] : '~';
     if (ahora !== quiere) casillas.set(i, quiere === null ? '-' : quiere === '~' ? 'key NULL' : quiere);
+    // la clave está bien pero su valor no: el valor que se espera
+    else if (valida(quiere) && salida.valores?.[i] != null && pares[p]?.valor !== salida.valores[i]) casillas.set(i, String(salida.valores[i]));   // (un número: el valor; las claves son palabras)
   });
   const r = salida.retornos?.[0];
   const retorno = typeof r === 'string' ? pares.findIndex(p => claveDe(p) === r) : -1;

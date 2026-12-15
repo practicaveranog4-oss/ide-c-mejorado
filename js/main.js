@@ -890,7 +890,9 @@ function mostrarPaso() {
   if (ultimo && c && !c.error && !dentro && vis.test.salida) {
     comparacion = MOD().comparar(c.estado, vis.test.salida);
     const obtenidos = [...(vis.salidaFinal ?? '').matchAll(/^retorna: (.*)$/gm)].map(m => m[1].trim());
-    comparacion.retornos = (vis.test.salida.retornos ?? []).map((r, k) => ({ esperado: r === null ? 'NULL' : String(r), obtenido: obtenidos[k] ?? '—' }));
+    // lo esperado, tal como lo imprime el test (en hash y árbol, con su valor: «6980, valor hoja»)
+    const esperados = [...(vis.test.esperado ?? '').matchAll(/^retorna: (.*)$/gm)].map(m => m[1].trim());
+    comparacion.retornos = (vis.test.salida.retornos ?? []).map((r, k) => ({ esperado: esperados[k] ?? (r === null ? 'NULL' : String(r)), obtenido: obtenidos[k] ?? '—' }));
   }
   const indices = dentro ? new Set([...vis.lineasAlumno.slice(c.fn.cabecera - 1, c.fn.fin).join('\n').matchAll(/\[\s*([A-Za-z_]\w*)\s*\]/g)].map(m => m[1])) : null;   // variables que se usan como índice
   // al final, junto a lo marcado en rojo: el valor que se esperaba («size 6 →5», «→ queda …»)

@@ -76,21 +76,32 @@ static void clave(void * k) {
     else printf("%d", *(int *)k);
 }
 
-// Lo que retornó una función que retorna un Pair *: su clave (o NULL).
+// El valor (value) de un par: una palabra (o NULL, o basura).
+static void valor(void * v) {
+    if (v == NULL) printf("NULL");
+    else if (!valido(v)) printf("basura");
+    else {   // hasta 20 letras; lo que no es una letra imprimible (p. ej. si value apunta a un int) sale como ?
+        unsigned char * c = (unsigned char *)v;
+        for (int i = 0; i < 20 && c[i] && valido(c + i - (uintptr_t)(c + i) % sizeof(int)); i++) putchar(c[i] >= 32 && c[i] < 127 ? c[i] : '?');
+    }
+}
+
+// Lo que retornó una función que retorna un Pair *: su clave y su valor (o NULL).
+//   retorna: 6980, valor hoja
 void retorno(Pair * p) {
     printf("retorna: ");
     if (p == NULL) printf("NULL");
     else if (!valido(p)) printf("basura");
-    else clave(p->key);
+    else { clave(p->key); printf(", valor "); valor(p->value); }
     printf("\n");
 }
 
-// Lo que retornó una función que retorna un TreeNode *: la clave del nodo (o NULL).
+// Lo que retornó una función que retorna un TreeNode *: la clave y el valor del nodo (o NULL).
 void retornoNodo(TreeNode * n) {
     printf("retorna: ");
     if (n == NULL) printf("NULL");
     else if (!valido(n) || !valido(n->pair)) printf("basura");
-    else clave(n->pair->key);
+    else { clave(n->pair->key); printf(", valor "); valor(n->pair->value); }
     printf("\n");
 }
 
@@ -108,6 +119,15 @@ static void sub(TreeNode * n, int prof) {
     printf(")");
 }
 
+// Los pares en orden (inorden): «1273 reto, 5239 auto, …». Retorna cuántos imprimió.
+static int enOrden(TreeNode * n, int prof, int k) {
+    if (n == NULL || !valido(n) || !valido(n->pair) || prof > 30) return k;
+    k = enOrden(n->left, prof + 1, k);
+    if (k) printf(", ");
+    clave(n->pair->key); printf(" "); valor(n->pair->value);
+    return enOrden(n->right, prof + 1, k + 1);
+}
+
 // El primer nodo cuyo parent no apunta a su padre de verdad (o NULL si todos bien).
 static TreeNode * padreMalo(TreeNode * n, TreeNode * padre, int prof) {
     if (n == NULL || !valido(n) || prof > 30) return NULL;
@@ -118,6 +138,7 @@ static TreeNode * padreMalo(TreeNode * n, TreeNode * padre, int prof) {
 
 // Cómo quedó el árbol:
 //   arbol: 5239(1273, 8213(6980, -))
+//   valores: 1273 reto, 5239 auto, 6980 hoja, 8213 rayo   (cada clave con su valor, en orden)
 //   padres: bien                    (o el primer nodo con el parent equivocado)
 //   lower_than: bien
 //   current: 6980                   (solo si conCurrent)
@@ -128,6 +149,10 @@ void resultado(TreeMap * tree, int conCurrent) {
     printf("arbol: ");
     if (tree->root == NULL) printf("(vacío)");
     else sub(tree->root, 0);
+    printf("\n");
+    printf("valores: ");
+    if (malos) printf("(no se pueden leer)");
+    else if (enOrden(tree->root, 0, 0) == 0) printf("(ninguno)");
     printf("\n");
     TreeNode * m = malos ? NULL : padreMalo(tree->root, NULL, 0);
     if (m == NULL) printf("padres: bien\n");
