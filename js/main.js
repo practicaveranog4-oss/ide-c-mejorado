@@ -139,9 +139,34 @@ function escoger(opciones, x, y, alElegir) {
   menuDibujo.style.top = `${Math.min(y + 12, innerHeight - menuDibujo.offsetHeight - 8)}px`;
   menuDibujo.querySelectorAll('[data-k]').forEach(b => b.onclick = ev => { ev.stopPropagation(); menuDibujo.hidden = true; alElegir(opciones[+b.dataset.k]); });
 }
+// Tocar el dibujo sin un comando abierto (#49): un menú con lo que se puede hacer con lo tocado, agrupado
+// como en el asistente (Lista, Pila, Control…). Elegir uno empieza ese comando con lo tocado ya puesto.
+function menuAcciones(expr, acciones, x, y, declarar, renombrar) {
+  const porCat = new Map();
+  for (const a of acciones) { if (!porCat.has(a.cat)) porCat.set(a.cat, []); porCat.get(a.cat).push(a); }
+  const MAX = 14;
+  let n = 0, html = `<div class="nota">Con <code>${esc(expr)}</code>:</div>`;
+  if (declarar) html += `<button data-decl="1">Nueva variable con <code>${esc(expr)}</code></button>`;
+  if (renombrar) html += `<button data-ren="1">✎ Cambiarle el nombre a <code>${esc(expr)}</code></button>`;
+  for (const [cat, as] of porCat) {
+    if (n >= MAX) break;
+    html += `<div class="cat-menu">${esc(cat ?? '')}</div>` + as.slice(0, MAX - n).map(a => `<button data-k="${acciones.indexOf(a)}"><code>${esc(a.etiqueta)}</code></button>`).join('');
+    n += as.length;
+  }
+  menuDibujo.innerHTML = html;
+  menuDibujo.classList.add('acciones');
+  menuDibujo.hidden = false;
+  menuDibujo.style.left = `${Math.max(8, Math.min(x - 20, innerWidth - menuDibujo.offsetWidth - 8))}px`;
+  menuDibujo.style.top = `${Math.max(8, Math.min(y + 12, innerHeight - menuDibujo.offsetHeight - 8))}px`;
+  menuDibujo.querySelectorAll('[data-k]').forEach(b => b.onclick = ev => { ev.stopPropagation(); menuDibujo.hidden = true; menuDibujo.classList.remove('acciones'); asistente.hacerAccion(acciones[+b.dataset.k]); });
+  const d = menuDibujo.querySelector('[data-decl]');
+  if (d) d.onclick = ev => { ev.stopPropagation(); menuDibujo.hidden = true; menuDibujo.classList.remove('acciones'); declarar(); };
+  const rn = menuDibujo.querySelector('[data-ren]');
+  if (rn) rn.onclick = ev => { ev.stopPropagation(); menuDibujo.classList.remove('acciones'); renombrar(); };
+}
 document.addEventListener('click', e => {
-  if (!menuDibujo.hidden && !e.target.closest('.menu-dibujo')) menuDibujo.hidden = true;
-  const t = e.target.closest?.('#vivo-zoom .toque, #vis-cuadros .toque');
+  if (!menuDibujo.hidden && !e.target.closest('.menu-dibujo')) { menuDibujo.hidden = true; menuDibujo.classList.remove('acciones'); }
+  const t = e.target.closest?.('#vivo-zoom .toque, #vis-cuadros .toque, #vivo-vars [data-expr]');
   if (!t) return;
   ocultarCamino();
   const cands = enLaFuncion(t.dataset.expr.split('|'));
@@ -150,7 +175,7 @@ document.addEventListener('click', e => {
   const variable = ctx.fn && cands.find(c => /^[A-Za-z_]\w*$/.test(c) && ctx.vars.some(v => v.nombre === c));
   const esperando = asistente.armando && asistente.armando.editando !== -1 && asistente.piezasActuales?.length;
   const enBorrador = asistente.borrador && editor.cm.getCursor().line === asistente.borrador.linea;
-  if (variable && cands.every(c => /^[A-Za-z_]\w*$/.test(c)) && !esperando && !enBorrador) {
+  const renombrarVar = () => {
     const usados = new Set(ctx.texto.slice(ctx.fn.cuerpo, ctx.fn.fin).match(/\b[A-Za-z_]\w*\b/g) ?? []);   // los nombres que ya usa la función
     const opciones = [...NOMBRES_SUGERIDOS.filter(n => !usados.has(n)).slice(0, 6), '✎ otro…'];
     escoger(opciones, e.clientX, e.clientY, n => {
@@ -160,12 +185,26 @@ document.addEventListener('click', e => {
       else estado(`«${variable}» ahora se llama «${nuevo}».`);
     });
     menuDibujo.querySelector('.nota').textContent = `Renombrar «${variable}» a:`;
-    return;
+  };
+  const puedeRenombrar = variable && cands.every(c => /^[A-Za-z_]\w*$/.test(c)) && !esperando && !enBorrador;
+  // sin un comando abierto (ni un borrador en esta línea): qué se puede hacer con lo tocado
+  if (!asistente.armando && !enBorrador) {
+    const ac = asistente.acciones(cands);
+    if (ac?.acciones.length) {
+      const vacia = ctx.linea && !ctx.linea.texto.trim();
+      menuAcciones(ac.expr, ac.acciones, e.clientX, e.clientY, vacia ? () => {
+        const r = asistente.tocar([ac.expr], true);
+        if (r?.elegir) escoger(r.elegir, e.clientX, e.clientY, texto => asistente.tocar([texto], true));
+      } : null, puedeRenombrar && ac.expr === variable ? renombrarVar : null);
+      return;
+    }
+    if (puedeRenombrar) { renombrarVar(); return; }
+    if (!ctx.fn) { estado(`Pon el cursor dentro de tu función en ${E.ej.alumno} para usar lo que tocas en el dibujo.`); }
   }
   const r = asistente.tocar(cands);
   if (r?.elegir) { escoger(r.elegir, e.clientX, e.clientY, texto => asistente.tocar([texto], true)); return; }
   t.classList.add('tocado'); setTimeout(() => t.classList.remove('tocado'), 400);
-  if (r === 'sin-hueco') {   // sin comando abierto: se muestra cómo se llega ahí (un rato)
+  if (r === 'sin-hueco' && t.closest('svg')) {   // sin comando abierto: se muestra cómo se llega ahí (un rato)
     mostrarCamino(t, e.clientX, e.clientY);
     clearTimeout(tRotulo); tRotulo = setTimeout(ocultarCamino, 2500);
   }
@@ -884,6 +923,8 @@ function pintarVariables(estado, i) {
   const html = estado ? MOD().htmlVariables(estado) : '';
   caja.innerHTML = html;
   const valores = new Map([...caja.querySelectorAll('tr')].slice(1).map(tr => [tr.cells[0]?.textContent, tr.cells[1]?.textContent]));
+  // cada ficha se puede tocar como una parte del dibujo (#49): «suma» → qué hacer con suma
+  caja.querySelectorAll('tr').forEach((tr, k) => { if (k && tr.cells[0]) { tr.dataset.expr = tr.cells[0].textContent.trim(); tr.classList.add('toque-var'); } });
   // solo se compara con el paso inmediatamente anterior o siguiente (al saltar lejos no tiene sentido)
   if (varsAntes && Math.abs(varsAntes.i - i) === 1)
     caja.querySelectorAll('tr').forEach((tr, k) => { if (k && varsAntes.valores.get(tr.cells[0]?.textContent) !== tr.cells[1]?.textContent) tr.classList.add('cambio'); });

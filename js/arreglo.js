@@ -161,8 +161,9 @@ export function svgArreglo(estado, nombre, opciones = {}) {
     if (l && l.nombre !== v.nombre) { if (!etiquetas.has(l)) etiquetas.set(l, []); etiquetas.get(l).push(v.nombre); }
   }
   const indiceCadena = vars.find(v => 'valor' in v && /^(i|j|k|pos)$/.test(v.nombre))?.valor;
-  const s = [];
+  const s = [], toques = [];   // zonas para tocar (#49): cada lista o pila, con los nombres que la nombran
   let y = 8, ancho = 180;
+  const zona = (l, x, yy, w, h) => toques.push(`<rect x="${x}" y="${yy}" width="${w}" height="${h}" class="toque" data-expr="${esc([...(etiquetas.get(l) ?? []), l.nombre].filter(Boolean).join('|'))}"/>`);
   const celda = (x, y, w, txt, clase = '', marca = '') => {
     s.push(`<rect x="${x}" y="${y}" width="${w}" height="${CH}" class="nodo ${clase}"/>`);
     if (marca) s.push(`<rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${CH - 2}" class="celda ${marca}"/>`);
@@ -187,6 +188,7 @@ export function svgArreglo(estado, nombre, opciones = {}) {
       if (!d.length) s.push(`<rect x="${X0}" y="${y}" width="${CW}" height="${CH}" class="nodo fuera"/>`);
       if (!d.length && marca) s.push(`<rect x="${X0 + 1}" y="${y + 1}" width="${CW - 2}" height="${CH - 2}" class="celda ${marca}"/>`);
       s.push(`<line x1="${X0 - 4}" y1="${y + Math.max(d.length, 1) * CH + 2}" x2="${X0 + CW + 4}" y2="${y + Math.max(d.length, 1) * CH + 2}" class="div"/>`);
+      zona(l, 0, y, X0 + CW + 4, Math.max(d.length, 1) * CH + 4);
       y += Math.max(d.length, 1) * CH + GAP;
       ancho = Math.max(ancho, X0 + CW + 76);
     } else {   // la lista, horizontal, con el índice encima y current marcado
@@ -199,6 +201,7 @@ export function svgArreglo(estado, nombre, opciones = {}) {
       if (cur !== null && cur >= 0 && cur < d.length) s.push(`<rect x="${X0 + cur * CW + 2}" y="${y + 16}" width="${CW - 4}" height="${CH - 4}" fill="none" class="flecha current" stroke-width="2.5"/>`);
       if (!d.length) s.push(`<rect x="${X0}" y="${y + 14}" width="${CW}" height="${CH}" class="nodo fuera"/>`);
       if (!d.length && marca) s.push(`<rect x="${X0 + 1}" y="${y + 15}" width="${CW - 2}" height="${CH - 2}" class="celda ${marca}"/>`);
+      zona(l, 0, y + 10, X0 + Math.max(d.length, 1) * CW + 2, CH + 8);
       const nota = [d.length ? `size ${l.size ?? d.length}` : 'vacía', cur !== null ? `current ${cur}` : ''].filter(Boolean).join(' · ');
       // con muchos elementos, size y current van debajo (a la derecha el dibujo queda muy ancho y se achica)
       const abajo = d.length > 6;
@@ -223,11 +226,12 @@ export function svgArreglo(estado, nombre, opciones = {}) {
         s.push(`<rect x="${X0 + indiceCadena * w + 2}" y="${y + 16}" width="${w - 4}" height="${CH - 4}" fill="none" class="flecha current" stroke-width="2.5"/>`);
         s.push(`<text x="${X0 + indiceCadena * w + w / 2}" y="${y + 14 + CH + 14}" class="var" style="fill:var(--c-current)">${esc(nom)}</text>`);
       }
+      toques.push(`<rect x="0" y="${y + 10}" width="${X0 + (txt.length + 1) * w}" height="${CH + 8}" class="toque" data-expr="${esc(cad.nombre)}"/>`);
       y += 14 + CH + GAP + 6;
       ancho = Math.max(ancho, X0 + (txt.length + 1) * w + 20);
     }
   }
   if (opciones.esperado?.texto) { s.push(`<text x="4" y="${y}" class="nota-svg" style="fill:var(--ok)">${esc(opciones.esperado.texto)}</text>`); y += 18; ancho = Math.max(ancho, opciones.esperado.texto.length * 7 + 10); }
   const alto = y - GAP + 14;
-  return `<svg class="memoria arreglo" viewBox="0 0 ${ancho} ${alto}" style="max-width:${Math.round(ancho * (opciones.escala ?? 0.8))}px" role="img" aria-label="Listas y pilas">${s.join('')}</svg>`;
+  return `<svg class="memoria arreglo" viewBox="0 0 ${ancho} ${alto}" style="max-width:${Math.round(ancho * (opciones.escala ?? 0.8))}px" role="img" aria-label="Listas y pilas">${s.join('')}${toques.join('')}</svg>`;
 }

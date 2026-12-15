@@ -150,6 +150,8 @@ Se recorre **paso a paso**, como un depurador: **Siguiente ▶** ejecuta una lí
 
 Cómo funciona: `js/proyecto.js` (`instrumentar`) agrega `__volcar(línea, L);` después de cada instrucción del test; `oculto/vis.c` imprime una línea `@@VIS` con la lista en JSON (revisa cada puntero antes de seguirlo); `js/visual.js` la dibuja en SVG. En `ejercicio.json`, la clave `visual` indica el archivo del volcado, la variable y su tipo.
 
+**Tocar el dibujo para escribir (#49):** con el cursor en tu función y sin un comando a medio armar, tocar una parte del dibujo (una lista o pila, un nodo, un campo, la tabla, una variable de las fichas) abre un menú con **lo que se puede hacer con ella**, agrupado como en el asistente: `pushBack(L, _)`, `while (aux != NULL) { … }`, `free(x)`, `return suma;`… Elegir uno escribe esa línea con la parte tocada ya puesta; los huecos que faltan se llenan abajo o tocando otra parte del dibujo. Lo tocado no se ofrece como destino de una asignación (salvo en «Asignar», al final del menú). El menú también trae «Nueva variable con …» (en una línea vacía) y «Cambiarle el nombre». Si hay un hueco esperando, tocar el dibujo lo llena, como antes. En Lab 1 se pueden tocar las listas, las pilas y la cadena.
+
 En el asistente, tocar una línea la **selecciona** (si abre un bloque, el bloque completo con su else); ＋/− agregan o quitan la instrucción siguiente; **↑ ↓** mueven la selección (al chocar con un bloque entran en él, al llegar al borde de su bloque salen, ajustando la sangría) y 🗑 la borra. En un `if`/`while` se puede **agregar a la condición** con `&&` o `||`.
 
 El asistente sugiere nombres de variables sacados del código base (los `.h` y el código del curso: `nuevo`, `aux`, `siguiente`…), y después algunos genéricos.
