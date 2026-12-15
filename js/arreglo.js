@@ -123,6 +123,16 @@ export function compararArreglo(estado, salida) {
 export const nombresFallasArreglo = new Proxy({}, { get: (_, k) => String(k).startsWith('punteros:') ? `los punteros de ${String(k).slice(9)} (deben ser los mismos, no copias)` : k === 'L' ? 'la lista L' : `la pila ${String(k)}` });
 
 // Variables de la función: enteros, datos (el entero o carácter al que apunta) y a qué estructura apunta cada puntero.
+// El programa se cayó en esta línea: ¿usa *p con un p que vale NULL? (#51: p. ej. pop de una pila vacía)
+export function diagnosticarArreglo(linea, estado) {
+  const vars = estado?.vars ?? [];
+  const nulos = [...new Set([...(linea ?? '').matchAll(/(?:^|[^\w)\]\s]|\breturn)\s*\*\s*([A-Za-z_]\w*)/g)].map(m => m[1]))]
+    .filter(n => vars.some(v => v.nombre === n && (v.dato === null || v.lista === null)));
+  if (!nulos.length) return null;
+  const n = nulos[0];
+  return `<code>${esc(n)}</code> es NULL, y <code>*${esc(n)}</code> lee lo que hay en esa dirección: el programa se cae. ¿De dónde viene <code>${esc(n)}</code>? (<code>pop</code> y <code>top</code> de una pila vacía, y <code>first</code>/<code>next</code> al final, retornan NULL): revisa que no sea NULL antes de usarlo.`;
+}
+
 export function htmlVariablesArreglo(estado) {
   const vars = estado?.vars ?? [], listas = estado?.listas ?? [];
   const valor = v => 'valor' in v ? String(v.valor)

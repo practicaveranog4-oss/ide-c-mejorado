@@ -161,6 +161,17 @@ void * __ck(void * p, int linea) {
     return p;
 }
 
+// Antes de cada «*p» en las funciones del estudiante: solo NULL (#51).
+void * __ckn(void * p, int linea) {
+    if (p == NULL) {
+        fflush(stdout);
+        printf("@@FALLA %d NULL\n", linea);
+        fflush(stdout);
+        exit(1);
+    }
+    return p;
+}
+
 // Después de cada línea del test.
 int __volcar(int linea, List * L) { __volcarCon("VIS", linea, L, 0, 0, 0, 0, 0, 0); return 0; }
 
