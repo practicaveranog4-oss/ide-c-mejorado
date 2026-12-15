@@ -274,7 +274,7 @@ let tEstado = null;
 function estado(texto, error = false) {
   const e = $('estado');
   e.textContent = texto;
-  e.style.color = error ? 'var(--mal)' : '';
+  e.style.color = error ? 'var(--mal-texto)' : '';
   // en el celular es un aviso flotante que se esconde solo (los errores duran más)
   e.classList.add('visible');
   clearTimeout(tEstado);

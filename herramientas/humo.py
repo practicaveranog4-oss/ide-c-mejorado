@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Prueba de humo de la interfaz (#61): recorre lo que no se puede perder en los 4 labs,
+en escritorio (1440 px) y en celular (390 px). Se corre antes y después de cada fase del rediseño.
+
+Uso (con el servidor andando en otra terminal: node herramientas/servir.mjs 8010):
+    pip install playwright && python -m playwright install chromium     # una vez
+    python herramientas/humo.py [http://localhost:8010] [carpeta-capturas]
+
+Imprime ✔/✘ por punto y termina con código 1 si algo falló. Deja capturas en la carpeta (por defecto /tmp/humo).
+"""
+import asyncio, os, sys
+from playwright.async_api import async_playwright
+
+BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8010'
+CAPS = sys.argv[2] if len(sys.argv) > 2 else '/tmp/humo'
+LABS = {'lab1-tda': 'sumaLista', 'lab2-lista': 'pushFront', 'lab3-hash': 'insertMap', 'lab4-arbol': 'insertTreeMap'}
+CHROME = '/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None
+fallas = []
+
+
+def ok(cond, que):
+    print(('  ✔ ' if cond else '  ✘ ') + que)
+    if not cond: fallas.append(que)
+
+
+async def visible(pg, sel):
+    loc = pg.locator(sel)
+    return await loc.count() > 0 and await loc.first.is_visible()
+
+
+async def abrir(b, url, ancho, alto, errores):
+    ctx = await b.new_context(viewport={'width': ancho, 'height': alto}, has_touch=ancho < 600, is_mobile=ancho < 600)
+    pg = await ctx.new_page()
+    pg.on('pageerror', lambda e: errores.append(str(e)))
+    await pg.goto(url)
+    await pg.wait_for_function("/listo/i.test(document.querySelector('#estado')?.textContent ?? '')", timeout=90000)
+    await pg.wait_for_timeout(1500)
+    return pg
+
+
+async def escritorio(b, lab, fn):
+    print(f'{lab} · escritorio')
+    errores = []
+    pg = await abrir(b, f'{BASE}/?ej={lab}&funcion={fn}', 1440, 900, errores)
+    for sel, que in [('#ejercicio', 'selector de lab'), ('#estado', 'estado del compilador'), ('#titulo-ejercicio', 'título del lab'),
+                     ('#descripcion', 'descripción'), ('#enunciado', 'enunciado'), ('#restaurar', 'Restaurar archivos'),
+                     ('#pestanas .archivo', 'pestañas de archivo'), ('#letra-menos', 'A−'), ('#letra-mas', 'A+'), ('#ajustar', 'ajuste de líneas'),
+                     ('#editor .CodeMirror', 'editor'), ('#asistente', 'asistente'), ('#pie', 'pie con la versión')]:
+        ok(await visible(pg, sel), que)
+    ok(await pg.locator('#dataarcade').count() > 0, 'enlace a DataArcade')
+    ok(fn in (await pg.evaluate("(document.querySelector('#funcion')?.selectedOptions?.[0]?.textContent ?? document.querySelector('#funcion')?.textContent ?? '')")), '&funcion= elige la función')
+    ok(await pg.locator('#pestanas .archivo', has_text='🔒').count() > 0, 'archivos de solo lectura con 🔒')
+    # ventana de ejecución
+    ok(await visible(pg, '#vivo'), 'ventana de ejecución')
+    for sel, que in [('#vivo-veredicto', 'veredicto'), ('#vivo-zoom', 'dibujo'), ('#vivo-barra', 'línea de tiempo'),
+                     ('#vivo-inicio', 'Inicio'), ('#vivo-atras', 'Atrás'), ('#vivo-sig', 'Adelante'), ('#vivo-fin', 'Final'),
+                     ('#vivo-hasta', 'Hasta mi cursor'), ('#vivo-cerrar', 'cerrar ventana')]:
+        ok(await pg.locator(sel).count() > 0, f'ventana: {que}')
+    ok(await pg.locator('#vivo-zoom svg').count() > 0, 'ventana: hay un dibujo')
+    ok(await pg.locator('#vivo-zoom .toque').count() > 0, 'dibujo tocable')
+    # asistente: categorías
+    ok(await pg.locator('#asistente .cat').count() > 2 or await pg.locator('#asistente').inner_text() != '', 'asistente con contenido')
+    # tests (en los labs con dibujo, la lista se abre con «📋 Todos los tests»)
+    if await visible(pg, '#vis-volver'): await pg.click('#vis-volver'); await pg.wait_for_timeout(500)
+    for sel, que in [('#probar-paso', '▶ probar función'), ('#probar-todo', '▶▶ probar todas')]:
+        ok(await visible(pg, sel), que)
+    await pg.click('#probar-todo')
+    await pg.wait_for_function("!/probando|compilando/i.test(document.querySelector('#estado').textContent)", timeout=120000)
+    await pg.wait_for_timeout(1000)
+    ok('Aún no has escrito' in await pg.inner_text('#estado') or await pg.locator('#resultados details, #resultados .test').count() > 0, '▶▶ responde (lista de tests, o aviso si no hay funciones escritas)')
+    sinFunciones = 'Aún no has escrito' in await pg.inner_text('#estado')
+    ok(sinFunciones or await visible(pg, '#copiar-reporte'), 'copiar reporte (aparece tras probar)')
+    # guardado en localStorage
+    await pg.evaluate("(() => { const cm = document.querySelector('.CodeMirror').CodeMirror; cm.replaceRange('// humo\\n', {line: 0, ch: 0}); })()")
+    await pg.wait_for_timeout(1500)
+    await pg.reload()
+    await pg.wait_for_function("/listo/i.test(document.querySelector('#estado')?.textContent ?? '')", timeout=90000)
+    await pg.wait_for_timeout(1500)
+    ok('// humo' in await pg.evaluate("document.querySelector('.CodeMirror').CodeMirror.getValue()"), 'lo escrito se guarda al recargar')
+    await pg.screenshot(path=f'{CAPS}/{lab}-escritorio.png')
+    await pg.evaluate("localStorage.clear()")
+    ok(not errores, 'sin errores de JavaScript' + (f': {errores[:2]}' if errores else ''))
+    await pg.context.close()
+
+
+async def celular(b, lab, fn):
+    print(f'{lab} · celular')
+    errores = []
+    pg = await abrir(b, f'{BASE}/?ej={lab}&funcion={fn}', 390, 844, errores)
+    ok(await visible(pg, '#pestanas-movil'), 'pestañas del celular')
+    botones = [t.strip() for t in await pg.locator('#pestanas-movil button').all_inner_texts()]
+    ok(any('Funci' in t for t in botones) and any('Código' in t for t in botones), 'pestañas Función y Código')
+    await pg.get_by_role('button', name='Código').first.click()
+    await pg.wait_for_timeout(800)
+    ok(await visible(pg, '#editor .CodeMirror'), 'editor en Código')
+    ok(await visible(pg, '#vivo') or await visible(pg, '#vivo-abrir'), 'ventana de ejecución (o 👁 para abrirla)')
+    await pg.screenshot(path=f'{CAPS}/{lab}-celular.png')
+    if await visible(pg, '#vivo-cerrar'): await pg.click('#vivo-cerrar'); await pg.wait_for_timeout(500)
+    ok(await visible(pg, '#teclado'), '⌨ teclado (con la ventana cerrada)')
+    ok(await visible(pg, '#vivo-abrir'), '👁 para volver a abrir la ventana')
+    ok(not errores, 'sin errores de JavaScript' + (f': {errores[:2]}' if errores else ''))
+    await pg.context.close()
+
+
+async def profesor(b):
+    print('modo profesor')
+    errores = []
+    ctx = await b.new_context(viewport={'width': 1440, 'height': 900})
+    pg = await ctx.new_page()
+    pg.on('pageerror', lambda e: errores.append(str(e)))
+    await pg.goto(f'{BASE}/?ej=lab2-lista&profesor')
+    await pg.wait_for_timeout(4000)
+    ok(await visible(pg, '#dialogo-clave') or await visible(pg, '#modo-profesor'), 'diálogo de contraseña o marca Profesor')
+    ok(not errores, 'sin errores de JavaScript')
+    await ctx.close()
+
+
+async def main():
+    os.makedirs(CAPS, exist_ok=True)
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+        for lab, fn in LABS.items():
+            await escritorio(b, lab, fn)
+            await celular(b, lab, fn)
+        await profesor(b)
+        await b.close()
+    print(f'\n{"TODO BIEN" if not fallas else f"{len(fallas)} FALLAS"} · capturas en {CAPS}')
+    sys.exit(1 if fallas else 0)
+
+asyncio.run(main())
