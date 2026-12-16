@@ -3,6 +3,11 @@
   "titulo": "Lab 2. Implementación de una lista enlazada",
   "descripcion": "Implementa una lista enlazada doble, una función a la vez en list.c (con los comandos o con el teclado). Las funciones que no escribas usan la implementación del curso, así puedes probar cada una por separado. Los tests usan las funciones auxiliares de ayudas.c.",
   "dataarcade": "https://practicaveranog4-oss.github.io/DataArcade/#/listas",
+  "dataarcadeFunciones": {
+    "pushFront": "https://practicaveranog4-oss.github.io/DataArcade/#/listas?nivel=1",
+    "pushCurrent": "https://practicaveranog4-oss.github.io/DataArcade/#/listas?nivel=2",
+    "popCurrent": "https://practicaveranog4-oss.github.io/DataArcade/#/listas?nivel=3"
+  },
   "archivos": [
     {
       "nombre": "list.c",

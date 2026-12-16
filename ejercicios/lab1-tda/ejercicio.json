@@ -35,6 +35,13 @@
   ],
   "ayudas": "ayudas.c",
   "modelo": "arreglo",
+  "dataarcade": "https://practicaveranog4-oss.github.io/DataArcade/#/pilas-colas",
+  "dataarcadeFunciones": {
+    "crea_lista": "https://practicaveranog4-oss.github.io/DataArcade/#/listas",
+    "sumaLista": "https://practicaveranog4-oss.github.io/DataArcade/#/listas",
+    "eliminaElementos": "https://practicaveranog4-oss.github.io/DataArcade/#/listas",
+    "parentesisBalanceados": "https://practicaveranog4-oss.github.io/DataArcade/#/pilas-colas?nivel=3"
+  },
   "visual": {
     "archivo": "oculto/vis.c",
     "variable": null,
