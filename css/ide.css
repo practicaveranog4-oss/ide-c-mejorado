@@ -76,7 +76,7 @@ header select, #funcion { font: inherit; padding: 4px 8px; border-radius: 6px; b
 .vista { border: none; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 6px 12px; color: var(--suave); }
 .vista.activa { color: var(--texto); border-bottom-color: var(--acento); }
 
-main#codigo { flex: 1; min-height: 0; display: grid; --izq: 280px; --der: 420px;
+main#codigo { flex: 1; min-height: 0; display: grid; --izq: 280px; --der: clamp(420px, 34vw, 640px);
   grid-template-columns: var(--izq) 6px minmax(0, 1fr) 6px var(--der); }
 main#codigo.sin-izq .pasos, main#codigo.sin-der .panel { overflow: hidden; padding: 0; border: none; }
 .divisor { cursor: col-resize; background: var(--borde); opacity: .35; transition: opacity .15s; touch-action: none; }

@@ -37,6 +37,9 @@ const editor = new Editor($('editor'), $('pestanas'), {
     // vista en vivo: al dejar de escribir, se vuelve a ejecutar y avanza hasta donde llegue
     if (nombre === E.ej.alumno && !$('vis-panel').hidden && avanceAuto) { clearTimeout(tVisual); tVisual = setTimeout(ejecutarEnVivo, 900); }
     if (nombre === E.ej.alumno) { clearTimeout(tSelector); tSelector = setTimeout(dibujarPasos, 300); }
+    // sin la ventana a la vista, el resultado de arriba quedaría viejo: se avisa que hay que volver a probar
+    if (nombre === E.ej.alumno && $('vis-panel').hidden && !angosto.matches && /tests pasan|No compila/.test($('estado').textContent))
+      estado('Cambiaste el código: ▶ Probar para ver cuántos tests pasan.');
   },
 });
 const asistente = new Asistente($('asistente'), editor, () => ({ ej: E.ej, archivos, ocultos: E.ocultos }), {
@@ -1014,6 +1017,8 @@ async function ejecutarEnVivo() {
     estadoPasos[k] = !escrita ? undefined : ok === tests.length ? 'ok' : 'falla';
     okPasos[k] = escrita ? ok : null;
     textoProbado[k] = textoPaso(k);
+    // computador: el estado de arriba sigue a lo que se ve (antes quedaba el resultado del último ▶ Probar)
+    if (escrita && !angosto.matches) estado(`${E.ej.pasos[k].funciones.join(' y ')}: ${ok} de ${tests.length} tests pasan.`, ok < tests.length);
     if (!escrita) resumenVivo = '';
     dibujarPasos();
     // no se cambia de test solo (confunde): se queda en el que se está viendo; los puntos dicen cuáles pasan
