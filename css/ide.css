@@ -274,7 +274,7 @@ svg.memoria .flecha.current { stroke: var(--c-current); stroke-dasharray: 5 3; }
   .panel { overflow-y: auto; }
   header { display: none; }
   #titulo-ejercicio { display: none; }
-  #col-pasos > #ejercicio { font: inherit; width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--borde); background: var(--panel); color: var(--texto); margin-bottom: 8px; }
+  #col-pasos #ejercicio { font: inherit; width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--borde); background: var(--panel); color: var(--texto); margin-bottom: 8px; }
   body > #estado { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 20; margin: 0; padding: 8px 12px; border-radius: 8px;
     background: var(--panel); border: 1px solid var(--borde); box-shadow: 0 4px 16px rgb(0 0 0 / .18); font-size: 14px;
     opacity: 0; pointer-events: none; transition: opacity .25s; }
@@ -479,7 +479,7 @@ svg.memoria .clave-arbol { font-size: 17px; }
 /* Celular: con la ventana de ejecución abierta, las barras de arriba se ocultan (☰ las muestra). Solo en la pestaña
    Código, que es donde está la ventana (y su ☰): en Función o Tests, sin pestañas no habría cómo salir */
 @media (max-width: 1000px) {
-  body.con-vivo:not(.barras):has(#codigo[data-movil="centro"]) #pestanas-movil, body.con-vivo:not(.barras) .barra-editor { display: none; }
+  body.con-vivo:not(.barras) .barra-editor { display: none; }   /* las pestañas (abajo) se ven siempre: fase 5 */
 }
 @media (min-width: 1001px) { #vivo-menu { display: none; } }
 .asistente .nota.borrador { color: var(--acento); margin: 0; }
@@ -779,3 +779,38 @@ h3.rotulo-funcion { margin: 10px 0 4px; font-weight: 600; }
 :root[data-theme="dark"] .cm-string { color: #a5d6ff; } :root[data-theme="dark"] .cm-comment { color: #8b949e; }
 :root[data-theme="dark"] .cm-number { color: #79c0ff; } :root[data-theme="dark"] .cm-meta { color: #d2a8ff; }
 :root[data-theme="dark"] .cm-def { color: #d2a8ff; } :root[data-theme="dark"] .cm-variable { color: #e6e6e6; }
+
+/* ===== Fase 5 (#61): celular — pestañas abajo (Funciones · Código · Tests · Ver), botones de 44 px ===== */
+.cabecera-movil { display: none; }
+@media (max-width: 1000px) {
+  .pestanas-movil { order: 10; border-bottom: none; border-top: 1px solid var(--borde); padding-bottom: env(safe-area-inset-bottom); }
+  .pestanas-movil button { display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 52px; padding: 5px 2px 4px;
+    border-bottom: none; border-top: 3px solid transparent; font-size: 12px; }
+  .pestanas-movil button.activa { border-top-color: var(--acento); background: var(--sel); }
+  .pestanas-movil .ico { font-size: 16px; line-height: 1.2; font-family: var(--mono); font-weight: 700; }
+  body > #estado { bottom: calc(64px + env(safe-area-inset-bottom)); }
+  /* arriba de Funciones: el selector de lab y ⋯, y debajo el progreso */
+  .cabecera-movil { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .cabecera-movil > #ejercicio { flex: 1; min-width: 0; margin: 0 !important; min-height: 44px; }
+  .cabecera-movil .menu-mas > summary { min-height: 44px; display: flex; align-items: center; padding: 0 14px; }
+  .cabecera-movil .menu-mas-lista > * { min-height: 44px; }
+  #col-pasos > .progreso { width: 100%; margin: 0 0 10px; }
+  #col-pasos > .progreso .progreso-barra { flex: 1; width: auto; }
+  /* botones a la medida del dedo */
+  .barra-editor .ajustes button, .pestanas .archivo { min-height: 40px; }
+  #escribir, #restaurar, .enlace-dataarcade { min-height: 44px; }
+  details.test > summary { min-height: 44px; }
+}
+@media (max-width: 1000px) {
+  #vivo-abrir { display: none !important; }   /* lo reemplaza la pestaña Ver */
+  .vivo .casete button { height: 40px; min-width: 40px; }
+  #vivo-menu, #vivo-cerrar { min-width: 40px; min-height: 40px; }
+  .chip-test { height: 28px; padding: 0 6px; }
+  .asistente .fila button { min-height: 32px; min-width: 32px; }
+}
+@media (max-width: 1000px) {
+  .vivo:not([hidden]) { flex: 6 1 0; }   /* Ver: más alto para el dibujo; el código, debajo, sigue la línea */
+  body.con-vivo .centro > .editor { flex: 3 1 0; }
+}
+/* aviso que impide usar la app (p. ej. abierta por http://IP en el celular): fijo arriba, no se borra */
+.aviso-fatal { order: -1; flex: none; padding: 10px 14px; background: var(--mal-bg); color: var(--mal-texto); border-bottom: 2px solid var(--mal); font-size: 14px; line-height: 1.45; }

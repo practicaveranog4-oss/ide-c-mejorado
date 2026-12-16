@@ -170,6 +170,13 @@ Paleta 2 · Índigo, en variables al comienzo de `css/ide.css` (`--acento`, `--s
 
 **Panel derecho con pestañas (fase 4):** Enunciado · Tests · Ejecución (`.pestanas-der`, `#col-tests[data-tab]`). Tests y Ejecución son las dos vistas de siempre (`#vista-tests` y `#vis-panel` con la ventana `#vivo`): la pestaña solo dice cuál se ve, y `pestanaDer()` la cambia. Reglas: al elegir una función, Enunciado si aún no está escrita y Ejecución si ya lo está; ▶ / ▶▶ Probar van a Tests; tocar un test de la lista (o 👁) va a Ejecución; volver a una pestaña la deja como estaba (mismo test y paso). En el computador, el `#enunciado` vive en la pestaña; en el celular vuelve a la pestaña Función (`acomodar()`). «📋 Todos los tests», ✕, el selector de test y › se ocultan en el computador: los reemplazan las pestañas y los tests de abajo de la ventana (✓1 ✗2). Queda ↻ (volver a ejecutar).
 
+**Celular (fase 5):** pestañas abajo (`#pestanas-movil`, botones de 52 px): **Funciones** (selector de lab, ⋯, progreso, mapa y enunciado), **Código** (el editor solo, con ▶ Probar arriba), **Tests** (la lista, en todos los labs) y **Ver** (la ventana de ejecución sobre el editor; solo en labs con dibujo). Código y Ver son la misma pestaña (`data-movil="centro"`) con la ventana cerrada o abierta: `marcarPestanaMovil()` marca la que corresponde. ▶ Probar lleva a Tests; tocar un test de la lista lo abre en Ver. `acomodar()` mueve el selector de lab, ⋯ y el progreso a `#cabecera-movil` en el celular y los devuelve al encabezado en el computador.
+
+**Probar en el celular.** La app necesita una dirección segura (https o `localhost`): con `http://IP-del-PC:8000` el navegador no da `crypto.subtle`, no se pueden abrir los archivos cifrados del lab y la app muestra un aviso arriba. Formas de probar una rama en el celular:
+1. **Android + Chrome, por USB (recomendada):** depuración USB activada en el celular; en el PC, Chrome → `chrome://inspect/#devices` → *Port forwarding* → `8000` → `localhost:8000` (marcar *Enable*). En el celular, abrir `http://localhost:8000`.
+2. **Android + Chrome, por wifi:** en el celular, `chrome://flags/#unsafely-treat-insecure-origin-as-secure` → agregar `http://IP-del-PC:8000` → *Enabled* → *Relaunch*. Solo para probar.
+3. **iPhone u otro:** mergear y probar en la app publicada (https).
+
 **Prueba de humo:** `python herramientas/humo.py http://localhost:8010` (con el servidor en ese puerto; requiere `pip install playwright`). Recorre en los 4 labs, en escritorio y celular, lo que no se puede perder (selector, enunciado, pestañas, editor, asistente, ventana de ejecución, tests, guardado, modo profesor). Se corre antes y después de cada fase del rediseño.
 
 ## Errores

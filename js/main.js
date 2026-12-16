@@ -288,8 +288,14 @@ const angosto = matchMedia('(max-width: 1000px)');
 // La ventana de ejecución (solo el dibujo, los puntos de los tests y ◀ ▶) es la misma en los dos: en el
 // celular va sobre el editor; en el computador, en el panel derecho (en vez de la vista detallada).
 function acomodar() {
-  if (angosto.matches) { $('col-pasos').prepend($('ejercicio')); document.body.append($('estado')); $('editor').before($('vivo')); $('dataarcade').after($('enunciado')); }
-  else { document.querySelector('header h1').after($('ejercicio')); $('menu-mas').before($('estado')); $('vis-resultado').after($('vivo')); $('panel-enunciado').append($('enunciado')); }
+  if (angosto.matches) {
+    // celular: el selector de lab, el menú ⋯ y el progreso, arriba de la pestaña Funciones; las pestañas, abajo
+    $('cabecera-movil').append($('ejercicio'), $('menu-mas')); $('cabecera-movil').after($('progreso'));
+    document.body.append($('estado'), $('pestanas-movil')); $('editor').before($('vivo')); $('dataarcade').after($('enunciado'));
+  } else {
+    document.querySelector('header h1').after($('ejercicio'), $('progreso')); document.querySelector('header').append($('estado'), $('menu-mas'));
+    $('codigo').before($('pestanas-movil')); $('vis-resultado').after($('vivo')); $('panel-enunciado').append($('enunciado'));
+  }
 }
 // Pestañas del panel derecho (computador): Enunciado · Tests · Ejecución. Tests y Ejecución son la lista
 // (#vista-tests) y la ventana (#vis-panel) de siempre; la pestaña solo dice cuál se ve.
@@ -335,9 +341,8 @@ async function abrirEjercicio(id, fn = null) {
   // «Ver en DataArcade»: el minijuego de la misma estructura, si el ejercicio lo declara
   $('dataarcade').hidden = !E.ej.dataarcade;
   if (E.ej.dataarcade) { $('dataarcade').href = E.ej.dataarcade; $('dataarcade').title = 'Practica la estructura de forma visual en DataArcade (se abre en otra pestaña)'; }
-  // celular: sin visualización no hay ventana de ejecución, así que los tests van en su propia pestaña
-  $('pestana-tests').hidden = !!E.ej.visual;
-  if (E.ej.visual && $('codigo').dataset.movil === 'tests') irPestana('centro');
+  // celular: «Ver» (la ventana de ejecución) solo en los labs con dibujo
+  $('pestana-ver').hidden = !E.ej.visual;
   editor.cargar(E.ej.archivos.map(a => ({ nombre: a.nombre, texto: archivos[a.nombre], editable: a.editable })));
   // ?funcion=pushFront (p. ej. desde DataArcade): abre esa función, como si se hubiera elegido arriba
   const k = fn ? E.ej.pasos.findIndex(p => p.funciones.includes(fn)) : -1;
@@ -526,6 +531,7 @@ async function probar(todos) {
   if (ocupado) return;
   if ($('col-tests').classList.contains('visualizando')) cerrarVisual();   // los resultados van en la lista de tests
   pestanaDer('tests');
+  if (angosto.matches) irPestana('tests');   // celular: a la pestaña Tests
   ocupar(true);
   const curso = todos === 'curso';
   // «todos»: los pasos de las funciones que escribió el estudiante (no las plantillas vacías)
@@ -621,6 +627,8 @@ function abrirVisual(clave, posicion = avanceAuto ? 'auto' : 'inicio', ejecutar 
   $('vis-panel').hidden = false;
   $('col-tests').classList.add('visualizando');
   if (!quedarseEnEnunciado) pestanaDer('ejecucion');
+  // celular: tocar un test de la lista lo abre en «Ver»
+  if (angosto.matches && $('codigo').dataset.movil === 'tests') { vivoCerrado = false; irPestana('centro'); }
   if (ejecutar) dibujarVisual(!alFinalSiFalla, posicion);   // desde 👁 Ver se vuelve a dibujar siempre (para abrir en el final)
 }
 $('vis-test-sel').onchange = () => abrirVisual($('vis-test-sel').value);
@@ -896,6 +904,7 @@ function ejecucionVisible() {
 function mostrarVivo() {
   $('vivo').hidden = vivoCerrado || (!vis && !vivoMensaje) || $('vis-panel').hidden; $('vivo-abrir').hidden = !vivoCerrado;
   document.body.classList.toggle('con-vivo', !$('vivo').hidden);   // celular: sin las barras de arriba, el dibujo parte arriba
+  marcarPestanaMovil();
 }
 // ☰ en la ventana: muestra (u oculta) las barras de arriba (pestañas, archivos, letra, teclado)
 $('vivo-menu').onclick = () => document.body.classList.toggle('barras');
@@ -1271,11 +1280,26 @@ function pedirClave(error) {
 // En pantallas angostas se ve una sección a la vez: Función, Código o Tests.
 function irPestana(p) {
   $('codigo').dataset.movil = p;
-  document.querySelectorAll('#pestanas-movil button').forEach(b => b.classList.toggle('activa', b.dataset.p === p));
+  marcarPestanaMovil();
   try { localStorage.setItem('ide-c:pestana', p); } catch { /* sin almacenamiento */ }
   if (p === 'centro') setTimeout(() => { editor.refrescar(); if (llevarAlMostrar) { llevarAlMostrar = false; llevarEditorA(); } }, 0);
 }
-document.querySelectorAll('#pestanas-movil button').forEach(b => b.onclick = () => irPestana(b.dataset.p));
+// la pestaña marcada: «Ver» si en Código está abierta la ventana; si no, la que se ve
+function marcarPestanaMovil() {
+  const m = $('codigo').dataset.movil, activa = m === 'centro' && !$('vivo').hidden ? 'ver' : m;
+  document.querySelectorAll('#pestanas-movil button').forEach(b => b.classList.toggle('activa', b.dataset.p === activa));
+}
+document.querySelectorAll('#pestanas-movil button').forEach(b => b.onclick = () => {
+  const p = b.dataset.p, visualizando = $('col-tests').classList.contains('visualizando');
+  if (p === 'tests' && visualizando) $('vis-volver').onclick();   // la lista (la ventana se cierra)
+  if (p === 'centro') { vivoCerrado = true; mostrarVivo(); editor.marcarEjecucion(null, null); }   // Código: el editor solo
+  if (p === 'ver' && E) {   // Ver: la ventana sobre el editor, con el test de la función elegida
+    vivoCerrado = false;
+    if (!visualizando) abrirVisual(visElegido && +visElegido.split('.')[0] === paso ? visElegido : `${paso}.0`);
+    mostrarVivo(); if (vis) mostrarPaso();
+  }
+  irPestana(p === 'ver' ? 'centro' : p);
+});
 let pestanaInicial = 'pasos';
 try { pestanaInicial = localStorage.getItem('ide-c:pestana') || 'pasos'; } catch { /* sin almacenamiento */ }
 if (!['pasos', 'centro', 'tests'].includes(pestanaInicial)) pestanaInicial = 'centro';   // ya no hay pestaña de ejecución: está en la ventana (salvo en ejercicios sin visualización)
@@ -1306,14 +1330,30 @@ rotularTema();
 document.addEventListener('click', e => document.querySelectorAll('details.menu-mas[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('.menu-mas-lista button')) d.open = false; }));
 if (MODO_PROFESOR) document.title += ' · Profesor';
 
+// Un error que impide usar la app (no se pudo abrir el lab): un aviso fijo arriba, que no se borra solo
+// (el estado del celular es un aviso que desaparece, y «Compilador listo» lo taparía).
+function avisoFatal(texto) {
+  let a = document.querySelector('.aviso-fatal');
+  if (!a) { a = document.createElement('div'); a.className = 'aviso-fatal'; a.setAttribute('role', 'alert'); document.body.prepend(a); }
+  a.innerHTML = texto;
+}
+if (!globalThis.crypto?.subtle)
+  avisoFatal(`<b>IDE C no puede abrir los labs en esta dirección</b> (${esc(location.origin)}): el navegador solo lo permite en una dirección segura, `
+    + `<b>https</b> (la app publicada) o <b>localhost</b> (en el mismo computador). Si estás probando en el celular con la IP del computador, `
+    + `abre la app publicada o usa una de las formas del README («Probar en el celular»).`);
+
 const lista = await listaEjercicios();
 $('ejercicio').innerHTML = lista.map(e => `<option value="${esc(e.id)}">${esc(e.titulo)}</option>`).join('');
-$('ejercicio').onchange = () => abrirEjercicio($('ejercicio').value);
+$('ejercicio').onchange = () => abrirEjercicio($('ejercicio').value).catch(e => { if (globalThis.crypto?.subtle) avisoFatal(`<b>No se pudo abrir el lab</b>: ${esc(e.message)}.`); });
 const parametros = new URLSearchParams(location.search);
 let ejInicial = parametros.get('ej');
 try { ejInicial ??= localStorage.getItem('ide-c:ej'); } catch { /* sin almacenamiento */ }
 // ?funcion=… solo vale junto al ?ej= de la misma URL (no con el último lab guardado)
-await abrirEjercicio(lista.some(e => e.id === ejInicial) ? ejInicial : lista[0].id, parametros.get('ej') ? parametros.get('funcion') : null);
+try {
+  await abrirEjercicio(lista.some(e => e.id === ejInicial) ? ejInicial : lista[0].id, parametros.get('ej') ? parametros.get('funcion') : null);
+} catch (e) {
+  if (globalThis.crypto?.subtle) avisoFatal(`<b>No se pudo abrir el lab</b>: ${esc(e.message)}. Recarga la página; si sigue, avísale al profesor.`);
+}
 
 // ---------- Actualización ----------
 // El celular puede guardar la página vieja en caché. version.txt (lo escribe herramientas/version.mjs) dice
