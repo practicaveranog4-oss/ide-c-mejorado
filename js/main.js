@@ -1034,7 +1034,7 @@ $('vivo-abrir').onclick = () => { vivoCerrado = false; mostrarVivo(); if (vis) m
   const volver = document.createElement('button');
   volver.id = 'vivo-zoom-normal'; volver.className = 'zoom-normal'; volver.hidden = true;
   volver.title = 'Volver al tamaño normal (también: doble clic en el dibujo)';
-  caja.parentElement.insertBefore(volver, caja);
+  $('vivo-linea').append(volver);   // junto a «Paso n de m»: no tapa el veredicto ni el dibujo
   const pintarZoom = () => { volver.hidden = zoom <= 1; volver.textContent = `🔍 ${Math.round(zoom * 100)} % · normal`; caja.classList.toggle('acercado', zoom > 1); };
   volver.onclick = () => { zoom = 1; aplicarZoom(); caja.scrollLeft = caja.scrollTop = 0; pintarZoom(); };
   caja.addEventListener('pointerup', () => setTimeout(pintarZoom, 0));   // el doble clic y los dedos también cambian el zoom

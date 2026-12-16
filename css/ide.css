@@ -818,5 +818,6 @@ h3.rotulo-funcion { margin: 10px 0 4px; font-weight: 600; }
 #vivo-cuerpo.acercado { cursor: grab; }
 #vivo-cuerpo.arrastrando { cursor: grabbing; user-select: none; }
 .vivo { position: relative; }
-.zoom-normal { position: absolute; z-index: 3; right: 10px; margin-top: 4px; font-size: 12px; padding: 2px 8px; border-radius: 12px;
-  background: var(--panel); border: 1px solid var(--acento); color: var(--acento); box-shadow: 0 2px 6px rgb(0 0 0 / .12); }
+.vivo-linea { position: relative; }
+.zoom-normal { position: absolute; z-index: 3; right: 0; top: 0; font-size: 12px; padding: 1px 8px; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--acento); color: var(--acento); }
