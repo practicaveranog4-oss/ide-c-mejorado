@@ -814,3 +814,10 @@ h3.rotulo-funcion { margin: 10px 0 4px; font-weight: 600; }
 }
 /* aviso que impide usar la app (p. ej. abierta por http://IP en el celular): fijo arriba, no se borra */
 .aviso-fatal { order: -1; flex: none; padding: 10px 14px; background: var(--mal-bg); color: var(--mal-texto); border-bottom: 2px solid var(--mal); font-size: 14px; line-height: 1.45; }
+/* acercar y mover el dibujo (rueda del mouse y arrastrar; en el celular, dos dedos) */
+#vivo-cuerpo.acercado { cursor: grab; }
+#vivo-cuerpo.arrastrando { cursor: grabbing; user-select: none; }
+.vivo { position: relative; }
+.vivo-linea { position: relative; }
+.zoom-normal { position: absolute; z-index: 3; right: 0; top: 0; font-size: 12px; padding: 1px 8px; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--acento); color: var(--acento); }
