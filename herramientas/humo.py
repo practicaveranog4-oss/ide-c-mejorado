@@ -54,6 +54,12 @@ async def escritorio(b, lab, fn):
     await pg.click('#menu-mas > summary'); await pg.wait_for_timeout(200)
     ok(fn in await pg.inner_text('#probar-paso'), '▶ Probar dice la función elegida')
     ok(fn in (await pg.evaluate("(document.querySelector('#funcion')?.selectedOptions?.[0]?.textContent ?? document.querySelector('#funcion')?.textContent ?? '')")), '&funcion= elige la función')
+    ok(await pg.locator('#mapa .fn-mapa').count() >= 2, 'mapa del lab con las funciones')
+    ok(fn in await pg.inner_text('#mapa .fn-mapa.actual'), 'mapa: la función elegida destacada')
+    otra = pg.locator('#mapa .fn-mapa:not(.actual)').first
+    nombre = await otra.get_attribute('data-f'); await otra.click(); await pg.wait_for_timeout(600)
+    ok(nombre in await pg.inner_text('#probar-paso') and nombre in await pg.inner_text('#mapa .fn-mapa.actual'), 'mapa: tocar otra función la elige')
+    await pg.locator(f'#mapa .fn-mapa[data-f="{fn}"]').click(); await pg.wait_for_timeout(600)
     ok(await pg.locator('#pestanas .archivo', has_text='🔒').count() > 0, 'archivos de solo lectura con 🔒')
     # ventana de ejecución
     ok(await visible(pg, '#vivo'), 'ventana de ejecución')

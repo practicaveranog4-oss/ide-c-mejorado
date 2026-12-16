@@ -719,3 +719,29 @@ a:hover { color: var(--acento-hover); }
   .barra-acciones #probar-paso { flex: 1 1 auto; min-width: 0; }
   .barra-acciones .solo-ancho { display: none; }
 }
+/* los textos sobre las etiquetas claras (*key amarillo, ↩ retorna verde) van oscuros también en modo oscuro */
+svg.memoria rect.etiqueta + text.campo { fill: #5b4a00; }
+svg.memoria rect.etiqueta + text.campo + text.dato { fill: #1f2328; }
+svg.memoria rect.etiqueta.retorno + text.campo { fill: #1a5c2a; }
+
+/* ===== Fase 3 (#61): mapa del lab en la columna izquierda ===== */
+select.oculto { display: none; }
+h3.rotulo-funcion { margin: 10px 0 4px; font-weight: 600; }
+.mapa { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.fn-mapa { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 6px 8px; border: 1px solid transparent; border-radius: 6px; background: none; font-size: 14px; }
+.fn-mapa:hover:not(:disabled) { background: var(--panel-2); border-color: var(--borde); }
+.fn-mapa.actual { background: var(--sel); border-color: color-mix(in srgb, var(--acento) 35%, transparent); }
+.fn-mapa .n { color: var(--suave); font-size: 12px; min-width: 1.6em; }
+.fn-mapa code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+.fn-mapa.actual code { font-weight: 600; }
+.fn-mapa .cuenta { font-size: 12px; color: var(--suave); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fn-mapa.pasa .cuenta { color: var(--ok); } .fn-mapa.falla .cuenta { color: var(--mal-texto); }
+.punto-mapa { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; box-sizing: border-box; }
+.punto-mapa.pasa { background: var(--ok); }
+.punto-mapa.falla { background: var(--mal); }
+.punto-mapa.escrita { border: 2px solid var(--acento); }
+.punto-mapa.vacia { border: 2px solid var(--numeros); }
+.leyenda-mapa { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; color: var(--suave); margin: 0 0 12px; }
+.leyenda-mapa > span { white-space: nowrap; }
+.leyenda-mapa .punto-mapa { width: 8px; height: 8px; }
+@media (max-width: 760px) { .fn-mapa { min-height: 44px; } }

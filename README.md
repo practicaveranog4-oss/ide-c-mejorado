@@ -166,6 +166,8 @@ Paleta 2 · Índigo, en variables al comienzo de `css/ide.css` (`--acento`, `--s
 
 **Encabezado y barra (fase 2):** arriba, el progreso del lab (`#progreso`: «31/33 tests · 7 de 8 funciones», según lo último que se probó de cada función) y el menú ⋯ (`#menu-mas`: modo profesor / volver al normal y ⟲ Restaurar archivos). Sobre el editor, una barra fija (`.barra-acciones`) con ▶ Probar <función>, ▶▶ Probar todas, ■ Detener y «Más» (✔ Verificar código del curso, 📋 Copiar reporte); los `id` de los botones no cambiaron. Si se prueba con la ventana de ejecución abierta, los resultados van a la lista de tests.
 
+**Mapa del lab (fase 3):** la columna izquierda lista todas las funciones (`#mapa`, botones `.fn-mapa` con `data-f`), cada una con su estado — ● pasa, ● falla, ○ escrita sin probar, ○ por escribir — y sus tests (`4/5`, o `5 tests` si no se ha probado). Tocar una hace lo mismo que elegirla en el `<select id="funcion">`, que sigue existiendo oculto (lo usan el código y los enlaces `&funcion=`).
+
 **Prueba de humo:** `python herramientas/humo.py http://localhost:8010` (con el servidor en ese puerto; requiere `pip install playwright`). Recorre en los 4 labs, en escritorio y celular, lo que no se puede perder (selector, enunciado, pestañas, editor, asistente, ventana de ejecución, tests, guardado, modo profesor). Se corre antes y después de cada fase del rediseño.
 
 ## Errores
