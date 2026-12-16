@@ -17,6 +17,7 @@ Errores que la app explica: no compila (con enlace a la línea), desreferencia d
 
 ```
 index.html
+favicon.svg        el logo «Puntero» (#69): pestaña del navegador; apple-touch-icon.png (180 px) para la pantalla de inicio del celular
 css/ide.css
 js/main.js         interfaz: ejercicio, pasos y tests
 js/asistente.js    comandos para armar líneas (plantillas con huecos y piezas según el tipo)
