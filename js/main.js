@@ -1330,14 +1330,30 @@ rotularTema();
 document.addEventListener('click', e => document.querySelectorAll('details.menu-mas[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('.menu-mas-lista button')) d.open = false; }));
 if (MODO_PROFESOR) document.title += ' · Profesor';
 
+// Un error que impide usar la app (no se pudo abrir el lab): un aviso fijo arriba, que no se borra solo
+// (el estado del celular es un aviso que desaparece, y «Compilador listo» lo taparía).
+function avisoFatal(texto) {
+  let a = document.querySelector('.aviso-fatal');
+  if (!a) { a = document.createElement('div'); a.className = 'aviso-fatal'; a.setAttribute('role', 'alert'); document.body.prepend(a); }
+  a.innerHTML = texto;
+}
+if (!globalThis.crypto?.subtle)
+  avisoFatal(`<b>IDE C no puede abrir los labs en esta dirección</b> (${esc(location.origin)}): el navegador solo lo permite en una dirección segura, `
+    + `<b>https</b> (la app publicada) o <b>localhost</b> (en el mismo computador). Si estás probando en el celular con la IP del computador, `
+    + `abre la app publicada o usa una de las formas del README («Probar en el celular»).`);
+
 const lista = await listaEjercicios();
 $('ejercicio').innerHTML = lista.map(e => `<option value="${esc(e.id)}">${esc(e.titulo)}</option>`).join('');
-$('ejercicio').onchange = () => abrirEjercicio($('ejercicio').value);
+$('ejercicio').onchange = () => abrirEjercicio($('ejercicio').value).catch(e => { if (globalThis.crypto?.subtle) avisoFatal(`<b>No se pudo abrir el lab</b>: ${esc(e.message)}.`); });
 const parametros = new URLSearchParams(location.search);
 let ejInicial = parametros.get('ej');
 try { ejInicial ??= localStorage.getItem('ide-c:ej'); } catch { /* sin almacenamiento */ }
 // ?funcion=… solo vale junto al ?ej= de la misma URL (no con el último lab guardado)
-await abrirEjercicio(lista.some(e => e.id === ejInicial) ? ejInicial : lista[0].id, parametros.get('ej') ? parametros.get('funcion') : null);
+try {
+  await abrirEjercicio(lista.some(e => e.id === ejInicial) ? ejInicial : lista[0].id, parametros.get('ej') ? parametros.get('funcion') : null);
+} catch (e) {
+  if (globalThis.crypto?.subtle) avisoFatal(`<b>No se pudo abrir el lab</b>: ${esc(e.message)}. Recarga la página; si sigue, avísale al profesor.`);
+}
 
 // ---------- Actualización ----------
 // El celular puede guardar la página vieja en caché. version.txt (lo escribe herramientas/version.mjs) dice

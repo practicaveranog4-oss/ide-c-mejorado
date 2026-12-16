@@ -15,6 +15,8 @@ const b64 = {
 };
 
 async function claveDe(contrasena, sal) {
+  // el navegador solo da crypto.subtle en direcciones seguras (https o localhost): con http://192.168… no está
+  if (!globalThis.crypto?.subtle) throw new Error('sin-crypto');
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(contrasena), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: sal, iterations: ITERACIONES, hash: 'SHA-256' },
     base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
@@ -34,7 +36,8 @@ export async function descifrar(cifrado, contrasena) {
   const sal = todo.subarray(0, 16), iv = todo.subarray(16, 28), c = todo.subarray(28);
   try {
     return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await claveDe(contrasena, sal), c));
-  } catch {
+  } catch (e) {
+    if (e.message === 'sin-crypto') throw new Error('esta dirección no es segura (usa https o localhost): el navegador no deja abrir los archivos del lab');
     throw new Error('contraseña incorrecta');
   }
 }

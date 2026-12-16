@@ -812,3 +812,5 @@ h3.rotulo-funcion { margin: 10px 0 4px; font-weight: 600; }
   .vivo:not([hidden]) { flex: 6 1 0; }   /* Ver: más alto para el dibujo; el código, debajo, sigue la línea */
   body.con-vivo .centro > .editor { flex: 3 1 0; }
 }
+/* aviso que impide usar la app (p. ej. abierta por http://IP en el celular): fijo arriba, no se borra */
+.aviso-fatal { order: -1; flex: none; padding: 10px 14px; background: var(--mal-bg); color: var(--mal-texto); border-bottom: 2px solid var(--mal); font-size: 14px; line-height: 1.45; }
