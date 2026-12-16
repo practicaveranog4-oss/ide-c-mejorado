@@ -821,3 +821,10 @@ h3.rotulo-funcion { margin: 10px 0 4px; font-weight: 600; }
 .vivo-linea { position: relative; }
 .zoom-normal { position: absolute; z-index: 3; right: 0; top: 0; font-size: 12px; padding: 1px 8px; border-radius: 12px;
   background: var(--panel); border: 1px solid var(--acento); color: var(--acento); }
+/* logo «Puntero» (#69): una C que apunta a un nodo. Fondo con el acento; el trazo, con el color que va sobre él */
+.logo { width: 30px; height: 30px; flex: none; vertical-align: middle; }
+.logo .logo-fondo { fill: var(--acento); }
+.logo path { stroke: var(--sobre-acento); }
+.logo .logo-nodo { fill: var(--sobre-acento); }
+header h1 { display: flex; align-items: center; gap: 8px; }
+.cabecera-movil .logo { width: 32px; height: 32px; }
