@@ -694,3 +694,28 @@ a { color: var(--acento); }
 a:hover { color: var(--acento-hover); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cm-atom { color: #79c0ff; } }
 :root[data-theme="dark"] .cm-atom { color: #79c0ff; }
+
+/* ===== Fase 2 (#61): encabezado con progreso, menú ⋯ y barra fija de acciones ===== */
+.progreso { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--suave); white-space: nowrap; }
+.progreso-barra { width: 120px; height: 6px; border-radius: 3px; background: var(--borde); overflow: hidden; }
+#progreso-relleno { display: block; height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+.menu-mas { position: relative; }
+.menu-mas > summary { list-style: none; cursor: pointer; padding: 3px 10px; border: 1px solid var(--borde); border-radius: 6px; background: var(--panel); user-select: none; font-size: 14px; }
+.menu-mas > summary::-webkit-details-marker { display: none; }
+.menu-mas > summary:hover, .menu-mas[open] > summary { border-color: var(--acento); }
+.menu-mas-lista { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; display: flex; flex-direction: column; gap: 4px; min-width: 220px;
+  padding: 6px; background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+.menu-mas-lista > * { text-align: left; white-space: nowrap; }
+.menu-mas-lista a { display: block; padding: 5px 10px; border-radius: 6px; text-decoration: none; }
+.menu-mas-lista a:hover { background: var(--sel); }
+.barra-acciones { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--borde); background: var(--panel); flex-wrap: wrap; }
+.barra-acciones .menu-mas-lista { left: 0; right: auto; }
+.barra-acciones #probar-paso { max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) {
+  .progreso-barra { width: 60px; }
+  .progreso { order: 5; width: 100%; }
+  .barra-acciones button, .menu-mas > summary { min-height: 40px; }
+  .barra-acciones { flex-wrap: nowrap; padding: 6px 8px; }
+  .barra-acciones #probar-paso { flex: 1 1 auto; min-width: 0; }
+  .barra-acciones .solo-ancho { display: none; }
+}

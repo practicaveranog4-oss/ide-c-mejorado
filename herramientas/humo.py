@@ -43,11 +43,16 @@ async def escritorio(b, lab, fn):
     errores = []
     pg = await abrir(b, f'{BASE}/?ej={lab}&funcion={fn}', 1440, 900, errores)
     for sel, que in [('#ejercicio', 'selector de lab'), ('#estado', 'estado del compilador'), ('#titulo-ejercicio', 'título del lab'),
-                     ('#descripcion', 'descripción'), ('#enunciado', 'enunciado'), ('#restaurar', 'Restaurar archivos'),
+                     ('#descripcion', 'descripción'), ('#enunciado', 'enunciado'), ('#progreso', 'progreso del lab'),
+                     ('#probar-paso', '▶ Probar en la barra fija'), ('#probar-todo', '▶▶ Probar todas en la barra fija'),
                      ('#pestanas .archivo', 'pestañas de archivo'), ('#letra-menos', 'A−'), ('#letra-mas', 'A+'), ('#ajustar', 'ajuste de líneas'),
                      ('#editor .CodeMirror', 'editor'), ('#asistente', 'asistente'), ('#pie', 'pie con la versión')]:
         ok(await visible(pg, sel), que)
     ok(await pg.locator('#dataarcade').count() > 0, 'enlace a DataArcade')
+    await pg.click('#menu-mas > summary'); await pg.wait_for_timeout(200)
+    ok(await visible(pg, '#restaurar') and await visible(pg, '#ir-profesor'), 'menú ⋯: Restaurar archivos y Modo profesor')
+    await pg.click('#menu-mas > summary'); await pg.wait_for_timeout(200)
+    ok(fn in await pg.inner_text('#probar-paso'), '▶ Probar dice la función elegida')
     ok(fn in (await pg.evaluate("(document.querySelector('#funcion')?.selectedOptions?.[0]?.textContent ?? document.querySelector('#funcion')?.textContent ?? '')")), '&funcion= elige la función')
     ok(await pg.locator('#pestanas .archivo', has_text='🔒').count() > 0, 'archivos de solo lectura con 🔒')
     # ventana de ejecución
@@ -60,16 +65,16 @@ async def escritorio(b, lab, fn):
     ok(await pg.locator('#vivo-zoom .toque').count() > 0, 'dibujo tocable')
     # asistente: categorías
     ok(await pg.locator('#asistente .cat').count() > 2 or await pg.locator('#asistente').inner_text() != '', 'asistente con contenido')
-    # tests (en los labs con dibujo, la lista se abre con «📋 Todos los tests»)
-    if await visible(pg, '#vis-volver'): await pg.click('#vis-volver'); await pg.wait_for_timeout(500)
-    for sel, que in [('#probar-paso', '▶ probar función'), ('#probar-todo', '▶▶ probar todas')]:
-        ok(await visible(pg, sel), que)
+    # tests: ▶▶ desde la barra fija (si la ventana estaba abierta, los resultados van igual a la lista)
     await pg.click('#probar-todo')
     await pg.wait_for_function("!/probando|compilando/i.test(document.querySelector('#estado').textContent)", timeout=120000)
     await pg.wait_for_timeout(1000)
     ok('Aún no has escrito' in await pg.inner_text('#estado') or await pg.locator('#resultados details, #resultados .test').count() > 0, '▶▶ responde (lista de tests, o aviso si no hay funciones escritas)')
     sinFunciones = 'Aún no has escrito' in await pg.inner_text('#estado')
-    ok(sinFunciones or await visible(pg, '#copiar-reporte'), 'copiar reporte (aparece tras probar)')
+    if not sinFunciones:
+        await pg.click('.barra-acciones .menu-mas > summary'); await pg.wait_for_timeout(200)
+    ok(sinFunciones or await visible(pg, '#copiar-reporte'), 'copiar reporte en «Más» (aparece tras probar)')
+    ok(await pg.locator('#verificar-curso').count() > 0, '✔ Verificar código del curso en «Más»')
     # guardado en localStorage
     await pg.evaluate("(() => { const cm = document.querySelector('.CodeMirror').CodeMirror; cm.replaceRange('// humo\\n', {line: 0, ch: 0}); })()")
     await pg.wait_for_timeout(1500)

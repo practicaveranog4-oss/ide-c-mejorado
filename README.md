@@ -7,7 +7,7 @@ Un IDE en el navegador para hacer los labs del curso: archivos `.h`/`.c`, un asi
 - La app trae la **implementación completa** de la estructura, oculta (`oculto/list_ref.c.enc`, cifrada).
 - El estudiante escribe **una función a la vez** en `list.c`. Cada función que define reemplaza a la del curso; las que no escribió usan la referencia. Así cada función se prueba por separado.
 - Los **tests usan solo la interfaz** (`list.h`): cada test es un trozo de C que llama a la interfaz e imprime algo, y se compara su salida con la esperada.
-- **▶ Probar actual** compila `list.c` + la referencia y corre los tests de la función elegida; **▶▶ Probar todas**, los de todas las funciones que el estudiante ya escribió.
+- **▶ Probar <función>** compila `list.c` + la referencia y corre los tests de la función elegida; **▶▶ Probar todas**, los de todas las funciones que el estudiante ya escribió.
 - **Asistente de comandos** (bajo el editor, como en Puntero C): se elige la función que se implementa y se arman líneas eligiendo piezas: declarar variables, reservar memoria (`malloc`, `createNode`), asignar campos, `if`/`else`/`while`, `return`. Las piezas son las variables y campos que existen en ese punto y del tipo que corresponde (`list->head`, `nuevo->next`…). También se puede escribir con el teclado.
 - Las columnas cambian de ancho arrastrando los divisores (doble clic: ocultar/mostrar).
 
@@ -163,6 +163,8 @@ Dentro de las funciones del estudiante se ven también **sus variables**: los pu
 ## Interfaz y paleta (#61)
 
 Paleta 2 · Índigo, en variables al comienzo de `css/ide.css` (`--acento`, `--sel`, `--ok`, `--mal`, `--mal-texto`, `--numeros`…), con su versión oscura. El acento es **solo de la interfaz**: el dibujo (`svg.memoria`) conserva sus colores (head verde, tail morado, prev azul, su rojo de error) y su letra (`--mono-dibujo`), porque mide los textos con ella. Letras: Inter y JetBrains Mono, servidas desde `vendor/fonts` (licencia OFL), **sin ligaduras** (así `->` y `!=` se ven como se escriben). Textos con contraste de al menos 4,5:1.
+
+**Encabezado y barra (fase 2):** arriba, el progreso del lab (`#progreso`: «31/33 tests · 7 de 8 funciones», según lo último que se probó de cada función) y el menú ⋯ (`#menu-mas`: modo profesor / volver al normal y ⟲ Restaurar archivos). Sobre el editor, una barra fija (`.barra-acciones`) con ▶ Probar <función>, ▶▶ Probar todas, ■ Detener y «Más» (✔ Verificar código del curso, 📋 Copiar reporte); los `id` de los botones no cambiaron. Si se prueba con la ventana de ejecución abierta, los resultados van a la lista de tests.
 
 **Prueba de humo:** `python herramientas/humo.py http://localhost:8010` (con el servidor en ese puerto; requiere `pip install playwright`). Recorre en los 4 labs, en escritorio y celular, lo que no se puede perder (selector, enunciado, pestañas, editor, asistente, ventana de ejecución, tests, guardado, modo profesor). Se corre antes y después de cada fase del rediseño.
 
