@@ -1004,6 +1004,40 @@ $('vivo-abrir').onclick = () => { vivoCerrado = false; mostrarVivo(); if (vis) m
   };
   caja.addEventListener('pointerup', soltar);
   caja.addEventListener('pointercancel', soltar);
+
+  // Computador: la rueda del mouse acerca y aleja (en el punto bajo el mouse); con el dibujo acercado,
+  // arrastrar con el botón apretado lo mueve. Un arrastre no cuenta como clic (no toca el dibujo).
+  caja.addEventListener('wheel', e => {
+    const nuevo = Math.min(4, Math.max(1, zoom * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015))));
+    if (Math.abs(nuevo - zoom) < 0.001) return;   // ya en el tamaño normal: la rueda hace lo de siempre
+    e.preventDefault();
+    zoom = nuevo < 1.03 ? 1 : nuevo;
+    aplicarZoom({ x: e.clientX, y: e.clientY });
+    pintarZoom();
+  }, { passive: false });
+  let arrastre = null, arrastro = false;
+  caja.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || zoom <= 1) return;
+    arrastre = { x: e.clientX, y: e.clientY, sl: caja.scrollLeft, st: caja.scrollTop }; arrastro = false;
+  });
+  addEventListener('pointermove', e => {
+    if (!arrastre) return;
+    const dx = e.clientX - arrastre.x, dy = e.clientY - arrastre.y;
+    if (!arrastro && Math.hypot(dx, dy) < 4) return;
+    arrastro = true; caja.classList.add('arrastrando');
+    caja.scrollLeft = arrastre.sl - dx; caja.scrollTop = arrastre.st - dy;
+  });
+  addEventListener('pointerup', () => { arrastre = null; caja.classList.remove('arrastrando'); });
+  // después de arrastrar, el clic que sigue no toca el dibujo (ni abre el menú de lo tocado)
+  caja.addEventListener('click', e => { if (arrastro) { e.stopPropagation(); e.preventDefault(); arrastro = false; } }, true);
+  // botón para volver al tamaño normal (se ve solo con el dibujo acercado)
+  const volver = document.createElement('button');
+  volver.id = 'vivo-zoom-normal'; volver.className = 'zoom-normal'; volver.hidden = true;
+  volver.title = 'Volver al tamaño normal (también: doble clic en el dibujo)';
+  caja.parentElement.insertBefore(volver, caja);
+  const pintarZoom = () => { volver.hidden = zoom <= 1; volver.textContent = `🔍 ${Math.round(zoom * 100)} % · normal`; caja.classList.toggle('acercado', zoom > 1); };
+  volver.onclick = () => { zoom = 1; aplicarZoom(); caja.scrollLeft = caja.scrollTop = 0; pintarZoom(); };
+  caja.addEventListener('pointerup', () => setTimeout(pintarZoom, 0));   // el doble clic y los dedos también cambian el zoom
 }
 // Pasa al test siguiente (+1) o anterior (−1) y se para en la entrada de la función del ejercicio.
 function cambiarTest(dir) {
