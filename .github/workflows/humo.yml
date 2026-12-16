@@ -1,0 +1,34 @@
+# Prueba de humo (#61) en cada PR y en cada push a main: abre la app en un Chrome sin ventana y revisa
+# en los 4 labs, en computador y celular, lo que no se puede perder. Ver herramientas/humo.py.
+name: Prueba de humo
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  humo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar Playwright (usa el Chrome que ya trae el runner)
+        run: pip install playwright
+      - name: Levantar la app y correr la prueba
+        run: |
+          node herramientas/servir.mjs 8010 > /tmp/servidor.log 2>&1 &
+          for i in $(seq 1 20); do curl -sf http://localhost:8010/ > /dev/null && break; sleep 1; done
+          python herramientas/humo.py http://localhost:8010 capturas-humo
+      - name: Guardar las capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-humo
+          path: capturas-humo
+          retention-days: 7
