@@ -105,9 +105,14 @@
   <div class="divisor" data-col="der" title="Arrastra para cambiar el ancho (doble clic: ocultar/mostrar)"></div>
 
   <section class="panel" id="col-tests">
-    <div class="titulo-panel">
-      <span>Tests <span id="resumen-tests"></span></span>
+    <!-- panel derecho con pestañas (fase 4): Enunciado · Tests · Ejecución. Tests y Ejecución son las dos vistas
+         de siempre (#vista-tests y #vis-panel); en el celular solo se ve la lista de tests (lo demás va en otras pestañas) -->
+    <div class="titulo-panel pestanas-der" role="tablist" aria-label="Panel derecho">
+      <button type="button" role="tab" id="tab-enunciado" data-tab="enunciado">Enunciado</button>
+      <button type="button" role="tab" id="tab-tests" data-tab="tests">Tests <span id="resumen-tests"></span></button>
+      <button type="button" role="tab" id="tab-ejecucion" data-tab="ejecucion">Ejecución</button>
     </div>
+    <div id="panel-enunciado" class="panel-cuerpo" role="tabpanel" aria-labelledby="tab-enunciado"></div>
     <div id="panel-tests" class="panel-cuerpo">
       <div id="vis-panel" hidden>
         <div class="vis-cabecera">

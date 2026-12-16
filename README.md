@@ -168,6 +168,8 @@ Paleta 2 · Índigo, en variables al comienzo de `css/ide.css` (`--acento`, `--s
 
 **Mapa del lab (fase 3):** la columna izquierda lista todas las funciones (`#mapa`, botones `.fn-mapa` con `data-f`), cada una con su estado — ● pasa, ● falla, ○ escrita sin probar, ○ por escribir — y sus tests (`4/5`, o `5 tests` si no se ha probado). Tocar una hace lo mismo que elegirla en el `<select id="funcion">`, que sigue existiendo oculto (lo usan el código y los enlaces `&funcion=`).
 
+**Panel derecho con pestañas (fase 4):** Enunciado · Tests · Ejecución (`.pestanas-der`, `#col-tests[data-tab]`). Tests y Ejecución son las dos vistas de siempre (`#vista-tests` y `#vis-panel` con la ventana `#vivo`): la pestaña solo dice cuál se ve, y `pestanaDer()` la cambia. Reglas: al elegir una función, Enunciado si aún no está escrita y Ejecución si ya lo está; ▶ / ▶▶ Probar van a Tests; tocar un test de la lista (o 👁) va a Ejecución; volver a una pestaña la deja como estaba (mismo test y paso). En el computador, el `#enunciado` vive en la pestaña; en el celular vuelve a la pestaña Función (`acomodar()`). «📋 Todos los tests» y ✕ de la ventana se ocultan en el computador (los reemplazan las pestañas).
+
 **Prueba de humo:** `python herramientas/humo.py http://localhost:8010` (con el servidor en ese puerto; requiere `pip install playwright`). Recorre en los 4 labs, en escritorio y celular, lo que no se puede perder (selector, enunciado, pestañas, editor, asistente, ventana de ejecución, tests, guardado, modo profesor). Se corre antes y después de cada fase del rediseño.
 
 ## Errores

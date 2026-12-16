@@ -287,9 +287,24 @@ const angosto = matchMedia('(max-width: 1000px)');
 // La ventana de ejecución (solo el dibujo, los puntos de los tests y ◀ ▶) es la misma en los dos: en el
 // celular va sobre el editor; en el computador, en el panel derecho (en vez de la vista detallada).
 function acomodar() {
-  if (angosto.matches) { $('col-pasos').prepend($('ejercicio')); document.body.append($('estado')); $('editor').before($('vivo')); }
-  else { document.querySelector('header h1').after($('ejercicio')); $('menu-mas').before($('estado')); $('vis-resultado').after($('vivo')); }
+  if (angosto.matches) { $('col-pasos').prepend($('ejercicio')); document.body.append($('estado')); $('editor').before($('vivo')); $('dataarcade').after($('enunciado')); }
+  else { document.querySelector('header h1').after($('ejercicio')); $('menu-mas').before($('estado')); $('vis-resultado').after($('vivo')); $('panel-enunciado').append($('enunciado')); }
 }
+// Pestañas del panel derecho (computador): Enunciado · Tests · Ejecución. Tests y Ejecución son la lista
+// (#vista-tests) y la ventana (#vis-panel) de siempre; la pestaña solo dice cuál se ve.
+function pestanaDer(t) {
+  if (t === 'ejecucion' && !E?.ej.visual) t = 'tests';
+  $('col-tests').dataset.tab = t;
+  for (const b of document.querySelectorAll('.pestanas-der [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === t));
+}
+document.querySelector('.pestanas-der').onclick = e => {
+  const b = e.target.closest('[data-tab]');
+  if (!b || !E) return;
+  const visualizando = $('col-tests').classList.contains('visualizando');
+  if (b.dataset.tab === 'tests' && visualizando) $('vis-volver').onclick();
+  if (b.dataset.tab === 'ejecucion' && !visualizando) abrirVisual(visElegido && +visElegido.split('.')[0] === paso ? visElegido : `${paso}.0`);
+  pestanaDer(b.dataset.tab);
+};
 angosto.addEventListener('change', acomodar);
 acomodar();
 $('estado').onclick = () => $('estado').classList.remove('visible');
@@ -311,6 +326,7 @@ async function abrirEjercicio(id, fn = null) {
   archivos = archivosGuardados(E.ej, E.originales);
   estadoPasos = E.ej.pasos.map(() => null);
   okPasos = E.ej.pasos.map(() => null);
+  pasoMostrado = null;   // otro lab: el panel derecho se acomoda de nuevo
   $('titulo-ejercicio').textContent = E.ej.titulo;
   $('descripcion').textContent = E.ej.descripcion;
   // «Ver en DataArcade»: el minijuego de la misma estructura, si el ejercicio lo declara
@@ -355,7 +371,7 @@ function dibujarPasos() {
   const TIT = { pasa: 'Pasa todos sus tests', falla: 'Falla algún test', escrita: 'Escrita, aún sin probar', vacia: 'Aún no la escribes' };
   $('mapa').innerHTML = E.ej.pasos.flatMap((p, k) => p.funciones.map(f => {
     const est = estadoPasos[k] === 'ok' ? 'pasa' : estadoPasos[k] === 'falla' ? 'falla' : propias.has(f) ? 'escrita' : 'vacia';
-    const n = p.tests.length, cuenta = okPasos[k] != null ? `${okPasos[k]}/${n}` : `${n} tests`;
+    const n = p.tests.length, cuenta = okPasos[k] != null ? `${okPasos[k]}/${n}` : `${n} test${n === 1 ? "" : "s"}`;
     return `<li><button type="button" data-f="${esc(f)}" class="fn-mapa ${est}${f === actual ? ' actual' : ''}"${f === actual ? ' aria-current="true"' : ''} title="${TIT[est]}${!enArchivo.has(f) ? ' (tocar: se crea en ' + esc(E.ej.alumno) + ')' : ''}">`
       + `<span class="punto-mapa ${est}"></span><span class="n">${k + 1}.</span><code>${esc(f)}</code><span class="cuenta">${cuenta}</span></button></li>`;
   })).join('');
@@ -401,10 +417,15 @@ function elegirPaso(k, conFoco = true, fn = null) {
     irPestana('centro');
   };
   dibujarPasos();
-  // al elegir otra función: la vista en vivo con su primer test
+  // al elegir otra función: la vista en vivo con su primer test. En el panel derecho se ve el enunciado si
+  // aún no la escribes, y la ejecución si ya está escrita
+  const escrita = p.funciones.some(f => funcionesPropias(E.ej, archivos[E.ej.alumno] ?? '').includes(f));
+  if (k !== pasoMostrado) { pasoMostrado = k; pestanaDer(escrita ? (E.ej.visual ? 'ejecucion' : 'tests') : 'enunciado'); }
   if (E.ej.visual) {
     const otroTest = !visElegido || +visElegido.split('.')[0] !== k || $('vis-panel').hidden;
+    quedarseEnEnunciado = $('col-tests').dataset.tab === 'enunciado';
     if (otroTest) abrirVisual(`${k}.0`, avanceAuto ? 'auto' : 'inicio', !avanceAuto);
+    quedarseEnEnunciado = false;
     // también si ya se veía un test de esta función (abierto con 👁 Ver) pero el resumen es de otra
     if (avanceAuto && (otroTest || estadosVivo?.paso !== k)) ejecutarEnVivo();
   }
@@ -463,6 +484,7 @@ function mostrarTestsSinCorrer() {
 async function probar(todos) {
   if (ocupado) return;
   if ($('col-tests').classList.contains('visualizando')) cerrarVisual();   // los resultados van en la lista de tests
+  pestanaDer('tests');
   ocupar(true);
   const curso = todos === 'curso';
   // «todos»: los pasos de las funciones que escribió el estudiante (no las plantillas vacías)
@@ -540,6 +562,8 @@ let visElegido = null;
 // donde se ve en rojo lo que no coincide; con ◀ se recorre la ejecución hacia atrás.
 let alFinalSiFalla = false;
 let llevarEditor = false;
+let quedarseEnEnunciado = false;   // la ventana se abre sola al elegir una función: no le quita el lugar al enunciado
+let pasoMostrado = null;           // la función cuyo panel derecho ya se acomodó (al elegirla de nuevo, no se cambia la pestaña)
 // Vista en vivo: el panel derecho ejecuta un test con el código actual y se para en la última línea
 // que alcanzó a correr la función del ejercicio (o en la que falló). Se vuelve a ejecutar sola al
 // escribir. posicion: 'auto' (eso), 'mantener' (el paso en que estaba) o 'inicio'.
@@ -554,6 +578,7 @@ function abrirVisual(clave, posicion = avanceAuto ? 'auto' : 'inicio', ejecutar 
   $('vista-tests').hidden = true;
   $('vis-panel').hidden = false;
   $('col-tests').classList.add('visualizando');
+  if (!quedarseEnEnunciado) pestanaDer('ejecucion');
   if (ejecutar) dibujarVisual(!alFinalSiFalla, posicion);   // desde 👁 Ver se vuelve a dibujar siempre (para abrir en el final)
 }
 $('vis-test-sel').onchange = () => abrirVisual($('vis-test-sel').value);
@@ -562,7 +587,7 @@ $('vis-siguiente-test').onclick = () => {   // al siguiente test de la función 
   s.selectedIndex = (s.selectedIndex + 1) % s.options.length;
   abrirVisual(s.value);
 };
-function cerrarVisual() { $('vis-panel').hidden = true; $('vista-tests').hidden = false; $('col-tests').classList.remove('visualizando'); editor.marcarEjecucion(null, null); mostrarVivo(); }
+function cerrarVisual() { $('vis-panel').hidden = true; $('vista-tests').hidden = false; $('col-tests').classList.remove('visualizando'); editor.marcarEjecucion(null, null); mostrarVivo(); if ($('col-tests').dataset.tab === 'ejecucion') pestanaDer('tests'); }
 $('vis-volver').onclick = () => { cerrarVisual(); if (testsMostrados !== paso) mostrarTestsSinCorrer(); };
 $('vis-dibujar').onclick = () => dibujarVisual(false, avanceAuto ? 'auto' : 'inicio');
 $('resultados').addEventListener('click', e => {
