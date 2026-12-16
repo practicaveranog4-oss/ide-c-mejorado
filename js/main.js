@@ -376,7 +376,24 @@ function dibujarPasos() {
       + `<span class="punto-mapa ${est}"></span><span class="n">${k + 1}.</span><code>${esc(f)}</code><span class="cuenta">${cuenta}</span></button></li>`;
   })).join('');
   $('probar-paso').textContent = `▶ Probar ${E.ej.pasos[paso].funciones.join(' y ')}`;
+  pintarEstadoFn(propias);
   dibujarProgreso();
+}
+
+// Bajo el enunciado, en qué está la función elegida (si ya está en el archivo): vacía (solo el encabezado),
+// escrita sin probar, pasa o falla. Antes decía siempre «Ya está… ▶ Probar», aunque estuviera vacía.
+function pintarEstadoFn(propias) {
+  const caja = $('estado-fn');
+  if (!caja) return;   // aún no está en el archivo: se ve ✎ Escribir
+  const p = E.ej.pasos[paso], n = p.tests.length, ok = okPasos[paso];
+  const ir = `<a href="#" id="ir-codigo">ir al código</a>`;
+  const escrita = p.funciones.some(f => propias.has(f));
+  caja.className = 'descripcion estado-fn' + (estadoPasos[paso] === 'ok' ? ' pasa' : estadoPasos[paso] === 'falla' ? ' falla' : '');
+  caja.innerHTML = !escrita ? `Está en ${esc(E.ej.alumno)}, pero vacía: solo tiene el encabezado (${ir}). Escríbela y después ▶ Probar.`
+    : estadoPasos[paso] === 'ok' ? `✓ Pasa sus ${n} test${n === 1 ? '' : 's'} (${ir}).`
+    : estadoPasos[paso] === 'falla' ? `Pasa ${ok ?? 0} de ${n} tests (${ir}): en la pestaña Ejecución se ve qué falla.`
+    : `Ya la escribiste (${ir}): ▶ Probar para revisarla.`;
+  $('ir-codigo').onclick = e => { e.preventDefault(); asistente.irAFuncion(p.funciones[0]); irPestana('centro'); };
 }
 
 // El avance del lab, arriba: «18/33 tests · 5 de 12 funciones». Cuenta lo último que se probó de cada función.
@@ -407,8 +424,7 @@ function elegirPaso(k, conFoco = true, fn = null) {
   const faltan = p.funciones.filter(f => !funcionesDefinidas(archivos[E.ej.alumno], [f]).length);
   $('enunciado').innerHTML = md(p.enunciado) + (faltan.length
     ? `<button id="escribir">✎ Escribir ${faltan.map(f => `<code>${f}</code>`).join(' y ')} en ${E.ej.alumno}</button>`
-    : `<p class="descripcion">Ya está en ${E.ej.alumno} (<a href="#" id="ir-codigo">ir al código</a>): ▶ Probar para revisarla.</p>`);
-  if (!faltan.length) $('ir-codigo').onclick = e => { e.preventDefault(); asistente.irAFuncion(p.funciones[0]); irPestana('centro'); };
+    : `<p class="descripcion estado-fn" id="estado-fn"></p>`);
   if (faltan.length) $('escribir').onclick = () => {
     editor.abrir(E.ej.alumno);
     editor.poner(E.ej.alumno, agregarPlantilla(editor.texto(E.ej.alumno), p));

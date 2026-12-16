@@ -769,3 +769,5 @@ h3.rotulo-funcion { margin: 10px 0 4px; font-weight: 600; }
   #panel-enunciado, #tab-enunciado, #tab-ejecucion { display: none; }
   .pestanas-der #tab-tests { color: var(--texto); border-bottom-color: transparent; font-weight: 600; cursor: default; }
 }
+.estado-fn.pasa { color: var(--ok); }
+.estado-fn.falla { color: var(--mal-texto); }
