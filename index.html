@@ -26,7 +26,16 @@
 <header>
   <h1>IDE C <span>· Estructuras de Datos</span> <b id="modo-profesor" class="modo-profesor" hidden title="list.c tiene todas las funciones hechas (las del curso). Lo que cambies aquí se guarda aparte del modo normal.">Profesor</b></h1>
   <select id="ejercicio" aria-label="Ejercicio"></select>
+  <!-- avance del lab: tests que pasan y funciones listas (se llena al probar) -->
+  <div id="progreso" class="progreso" title="Tests que pasan del lab (se actualiza al probar)"><span class="progreso-barra"><span id="progreso-relleno"></span></span><span id="progreso-texto"></span></div>
   <span id="estado" class="estado">Cargando el compilador…</span>
+  <details id="menu-mas" class="menu-mas">
+    <summary title="Más opciones" aria-label="Más opciones">⋯</summary>
+    <div class="menu-mas-lista">
+      <a id="ir-profesor" href="?profesor">🎓 Modo profesor</a>
+      <button id="restaurar" class="secundario" title="Vuelve los archivos del lab a como venían (tu código se borra)">⟲ Restaurar archivos</button>
+    </div>
+  </details>
 </header>
 
 <nav id="pestanas-movil" class="pestanas-movil" aria-label="Secciones">
@@ -44,11 +53,23 @@
     <label class="rotulo-funcion" for="funcion">Función</label>
     <select id="funcion" title="Función que implementas (si aún no está en el archivo, se crea)"></select>
     <section id="enunciado" class="enunciado"></section>
-    <button id="restaurar" class="secundario">⟲ Restaurar archivos</button>
   </aside>
   <div class="divisor" data-col="izq" title="Arrastra para cambiar el ancho (doble clic: ocultar/mostrar)"></div>
 
   <section class="centro">
+    <!-- barra fija de acciones: siempre en el mismo lugar, con o sin la ventana de ejecución abierta -->
+    <div class="barra-acciones" role="toolbar" aria-label="Probar">
+      <button id="probar-paso" class="principal" title="Correr los tests de la función elegida (Ctrl+Enter)">▶ Probar actual</button>
+      <button id="probar-todo" title="Correr los tests de todas las funciones que escribiste (Ctrl+Shift+Enter)">▶▶ <span class="solo-ancho">Probar </span>todas</button>
+      <button id="detener" hidden title="Detener la ejecución">■ Detener</button>
+      <details class="menu-mas">
+        <summary title="Más acciones">Más ▾</summary>
+        <div class="menu-mas-lista">
+          <button id="verificar-curso" class="secundario" title="Corre todos los tests con el código oculto del curso (sin tus funciones), para comprobar que pasan">✔ Verificar código del curso</button>
+          <button id="copiar-reporte" class="secundario" title="Copia tu código y los resultados, para pedir ayuda" hidden>📋 Copiar reporte</button>
+        </div>
+      </details>
+    </div>
     <div class="barra-editor">
       <div id="pestanas" class="pestanas"></div>
       <div class="ajustes">
@@ -83,13 +104,6 @@
   <section class="panel" id="col-tests">
     <div class="titulo-panel">
       <span>Tests <span id="resumen-tests"></span></span>
-      <div class="acciones">
-        <button id="probar-paso" class="principal" title="Correr los tests de la función elegida (Ctrl+Enter)">▶ Probar actual</button>
-        <button id="probar-todo" title="Correr los tests de todas las funciones que escribiste (Ctrl+Shift+Enter)">▶▶ Probar todas</button>
-        <button id="verificar-curso" class="secundario" title="Corre todos los tests con el código oculto del curso (sin tus funciones), para comprobar que pasan">✔ Verificar código del curso</button>
-        <button id="detener" hidden title="Detener la ejecución">■ Detener</button>
-        <button id="copiar-reporte" class="secundario" title="Copia tu código y los resultados, para pedir ayuda" hidden>📋 Copiar reporte</button>
-      </div>
     </div>
     <div id="panel-tests" class="panel-cuerpo">
       <div id="vis-panel" hidden>
@@ -106,7 +120,7 @@
       </div>
       <div id="vista-tests">
       <div id="compilacion-tests"></div>
-      <div id="resultados"><p class="nota">▶ Probar actual compila list.c y corre los tests de la función elegida; ▶▶ Probar todas, los de todas las funciones que escribiste. Cada test imprime algo y se compara con lo esperado (las funciones que usan los tests están en ayudas.c).</p></div>
+      <div id="resultados"><p class="nota">▶ Probar compila list.c y corre los tests de la función elegida; ▶▶ Probar todas, los de todas las funciones que escribiste. Cada test imprime algo y se compara con lo esperado (las funciones que usan los tests están en ayudas.c).</p></div>
       </div>
     </div>
   </section>

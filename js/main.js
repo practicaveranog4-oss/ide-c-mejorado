@@ -19,6 +19,7 @@ let E = null;          // {ej, originales, ocultos}
 let archivos = {};     // nombre → texto actual
 let paso = 0;          // paso elegido
 let estadoPasos = [];  // por paso: null | 'ok' | 'falla'
+let okPasos = [];     // por paso: cuántos de sus tests pasaron la última vez (null: sin probar) — para el progreso del lab
 let ocupado = false;
 
 const runner = new Runner();
@@ -287,7 +288,7 @@ const angosto = matchMedia('(max-width: 1000px)');
 // celular va sobre el editor; en el computador, en el panel derecho (en vez de la vista detallada).
 function acomodar() {
   if (angosto.matches) { $('col-pasos').prepend($('ejercicio')); document.body.append($('estado')); $('editor').before($('vivo')); }
-  else { document.querySelector('header h1').after($('ejercicio')); document.querySelector('header').append($('estado')); $('vis-resultado').after($('vivo')); }
+  else { document.querySelector('header h1').after($('ejercicio')); $('menu-mas').before($('estado')); $('vis-resultado').after($('vivo')); }
 }
 angosto.addEventListener('change', acomodar);
 acomodar();
@@ -309,6 +310,7 @@ async function abrirEjercicio(id, fn = null) {
   if (MODO_PROFESOR && E.ej.solucion) E.originales[E.ej.alumno] = solucionCompleta(E.ej, E.originales[E.ej.alumno], await pedirSolucion(E.ej));
   archivos = archivosGuardados(E.ej, E.originales);
   estadoPasos = E.ej.pasos.map(() => null);
+  okPasos = E.ej.pasos.map(() => null);
   $('titulo-ejercicio').textContent = E.ej.titulo;
   $('descripcion').textContent = E.ej.descripcion;
   // «Ver en DataArcade»: el minijuego de la misma estructura, si el ejercicio lo declara
@@ -349,6 +351,19 @@ function dibujarPasos() {
     const nota = !enArchivo.has(f) ? '  + crear' : !propias.has(f) ? '  (vacía)' : '';
     return `<option value="${f}"${f === actual ? ' selected' : ''}>${k + 1}. ${f}${marca}${nota}</option>`;
   })).join('');
+  $('probar-paso').textContent = `▶ Probar ${E.ej.pasos[paso].funciones.join(' y ')}`;
+  dibujarProgreso();
+}
+
+// El avance del lab, arriba: «18/33 tests · 5 de 12 funciones». Cuenta lo último que se probó de cada función.
+function dibujarProgreso() {
+  const total = E.ej.pasos.reduce((n, p) => n + p.tests.length, 0);
+  const ok = okPasos.reduce((n, x) => n + (x ?? 0), 0);
+  const fns = E.ej.pasos.reduce((n, p) => n + p.funciones.length, 0);
+  const listas = E.ej.pasos.reduce((n, p, k) => n + (estadoPasos[k] === 'ok' ? p.funciones.length : 0), 0);
+  $('progreso-relleno').style.width = `${total ? (100 * ok / total).toFixed(1) : 0}%`;
+  $('progreso-texto').textContent = `${ok}/${total} tests · ${listas} de ${fns} funciones`;
+  $('progreso').title = okPasos.some(x => x != null) ? 'Tests que pasan del lab, según lo último que probaste de cada función' : 'Aún no pruebas ninguna función: ▶ Probar o ▶▶ Probar todas';
 }
 $('funcion').onchange = () => {
   if (!E) return;   // aún cargando el ejercicio
@@ -362,7 +377,7 @@ function elegirPaso(k, conFoco = true, fn = null) {
   const faltan = p.funciones.filter(f => !funcionesDefinidas(archivos[E.ej.alumno], [f]).length);
   $('enunciado').innerHTML = md(p.enunciado) + (faltan.length
     ? `<button id="escribir">✎ Escribir ${faltan.map(f => `<code>${f}</code>`).join(' y ')} en ${E.ej.alumno}</button>`
-    : `<p class="descripcion">Ya está en ${E.ej.alumno} (<a href="#" id="ir-codigo">ir al código</a>): ▶ Probar actual para revisarla.</p>`);
+    : `<p class="descripcion">Ya está en ${E.ej.alumno} (<a href="#" id="ir-codigo">ir al código</a>): ▶ Probar para revisarla.</p>`);
   if (!faltan.length) $('ir-codigo').onclick = e => { e.preventDefault(); asistente.irAFuncion(p.funciones[0]); irPestana('centro'); };
   if (faltan.length) $('escribir').onclick = () => {
     editor.abrir(E.ej.alumno);
@@ -425,7 +440,7 @@ function mostrarTestsSinCorrer() {
   cerrarVisual();
   $('compilacion-tests').innerHTML = '';
   $('resumen-tests').textContent = '';
-  $('resultados').innerHTML = `<p class="nota">Tests de <code>${esc(E.ej.pasos[paso].funciones.join(', '))}</code>: ▶ Probar actual los corre${E.ej.visual ? '; 👁 Ver ejecuta uno paso a paso y muestra la memoria' : ''}.</p>`
+  $('resultados').innerHTML = `<p class="nota">Tests de <code>${esc(E.ej.pasos[paso].funciones.join(', '))}</code>: ▶ Probar los corre${E.ej.visual ? '; 👁 Ver ejecuta uno paso a paso y muestra la memoria' : ''}.</p>`
     + htmlResultados(tests, tests.map(() => ({ estado: 'sin-correr', obtenido: '', error: null })));
 }
 
@@ -433,6 +448,7 @@ function mostrarTestsSinCorrer() {
 // · 'curso' = todos los tests con el código oculto del curso (sin las funciones del estudiante)
 async function probar(todos) {
   if (ocupado) return;
+  if ($('col-tests').classList.contains('visualizando')) cerrarVisual();   // los resultados van en la lista de tests
   ocupar(true);
   const curso = todos === 'curso';
   // «todos»: los pasos de las funciones que escribió el estudiante (no las plantillas vacías)
@@ -441,7 +457,7 @@ async function probar(todos) {
   if (!todos && !E.ej.pasos[paso].funciones.some(f => propias.has(f))) {
     const f = E.ej.pasos[paso].funciones.join(' y ');
     estado(`Aún no implementas ${f}: escríbela en ${E.ej.alumno} antes de probarla.`, true);
-    $('resultados').innerHTML = `<p class="nota">Aún no implementas <code>${esc(f)}</code> (no está en ${esc(E.ej.alumno)} o está vacía). Escríbela y vuelve a tocar ▶ Probar actual.<br>Si quieres ver que los tests pasan con la versión del curso, usa ✔ Verificar código del curso.</p>`;
+    $('resultados').innerHTML = `<p class="nota">Aún no implementas <code>${esc(f)}</code> (no está en ${esc(E.ej.alumno)} o está vacía). Escríbela y vuelve a tocar ▶ Probar.<br>Si quieres ver que los tests pasan con la versión del curso, usa ✔ Verificar código del curso.</p>`;
     $('resumen-tests').textContent = '';
     ocupar(false); return;
   }
@@ -466,6 +482,7 @@ async function probar(todos) {
     if (!curso) for (const k of pasos) {
       const delPaso = resultados.filter((r, i) => tests[i].paso === k);
       estadoPasos[k] = delPaso.every(r => r.estado === 'ok') ? 'ok' : 'falla';
+      okPasos[k] = delPaso.filter(r => r.estado === 'ok').length;
     }
     dibujarPasos();
     const ok = resultados.filter(r => r.estado === 'ok').length;
@@ -905,6 +922,7 @@ async function ejecutarEnVivo() {
     resumenVivo = `${ok}/${tests.length} tests pasan`;
     const escrita = E.ej.pasos[k].funciones.some(f => funcionesPropias(E.ej, archivos[E.ej.alumno] ?? '').includes(f));
     estadoPasos[k] = !escrita ? undefined : ok === tests.length ? 'ok' : 'falla';
+    okPasos[k] = escrita ? ok : null;
     if (!escrita) resumenVivo = '';
     dibujarPasos();
     // no se cambia de test solo (confunde): se queda en el que se está viendo; los puntos dicen cuáles pasan
@@ -1184,6 +1202,14 @@ irPestana(pestanaInicial);
 // ---------- Inicio ----------
 
 $('modo-profesor').hidden = !MODO_PROFESOR;
+// ⋯ Modo profesor: entra (pide la contraseña) o vuelve al modo normal, en el mismo lab
+{
+  const u = new URL(location.href);
+  if (MODO_PROFESOR) { u.searchParams.delete('profesor'); $('ir-profesor').textContent = '👤 Volver al modo normal'; } else u.searchParams.set('profesor', '');
+  $('ir-profesor').href = u.search.replace(/profesor=(&|$)/, 'profesor$1') || '?';
+}
+// los menús ⋯ y «Más» se cierran al elegir algo o al tocar fuera
+document.addEventListener('click', e => document.querySelectorAll('details.menu-mas[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('.menu-mas-lista button')) d.open = false; }));
 if (MODO_PROFESOR) document.title += ' · Profesor';
 
 const lista = await listaEjercicios();
