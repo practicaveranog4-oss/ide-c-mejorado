@@ -12,6 +12,8 @@
 <script src="vendor/codemirror/closebrackets.js"></script>
 <script src="vendor/codemirror/active-line.js"></script>
 <script>
+  // Tema elegido a mano en el menú ⋯ (si no hay, manda el del sistema). Va antes de pintar, para que no parpadee.
+  try { var t = localStorage.getItem('ide-c:tema'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}
   // Si algo no carga o falla al iniciar, se dice en la barra de estado (en vez de dejar la pantalla vacía).
   function errorInicio(texto) {
     const e = document.getElementById('estado');
@@ -32,6 +34,7 @@
   <details id="menu-mas" class="menu-mas">
     <summary title="Más opciones" aria-label="Más opciones">⋯</summary>
     <div class="menu-mas-lista">
+      <button id="tema" class="secundario" title="Cambia entre modo claro y oscuro (se recuerda en este navegador)">🌙 Modo oscuro</button>
       <a id="ir-profesor" href="?profesor">🎓 Modo profesor</a>
       <button id="restaurar" class="secundario" title="Vuelve los archivos del lab a como venían (tu código se borra)">⟲ Restaurar archivos</button>
     </div>

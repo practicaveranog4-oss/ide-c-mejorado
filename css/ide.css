@@ -771,3 +771,11 @@ h3.rotulo-funcion { margin: 10px 0 4px; font-weight: 600; }
 }
 .estado-fn.pasa { color: var(--ok); }
 .estado-fn.falla { color: var(--mal-texto); }
+
+/* Tema elegido a mano (menú ⋯ → 🌙 / ☀): data-theme en <html> manda sobre el del sistema */
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] .cm-keyword { color: #ff7b72; } :root[data-theme="dark"] .cm-variable-3, :root[data-theme="dark"] .cm-type { color: #79c0ff; }
+:root[data-theme="dark"] .cm-string { color: #a5d6ff; } :root[data-theme="dark"] .cm-comment { color: #8b949e; }
+:root[data-theme="dark"] .cm-number { color: #79c0ff; } :root[data-theme="dark"] .cm-meta { color: #d2a8ff; }
+:root[data-theme="dark"] .cm-def { color: #d2a8ff; } :root[data-theme="dark"] .cm-variable { color: #e6e6e6; }

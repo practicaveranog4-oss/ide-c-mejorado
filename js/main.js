@@ -1290,6 +1290,18 @@ $('modo-profesor').hidden = !MODO_PROFESOR;
   if (MODO_PROFESOR) { u.searchParams.delete('profesor'); $('ir-profesor').textContent = '👤 Volver al modo normal'; } else u.searchParams.set('profesor', '');
   $('ir-profesor').href = u.search.replace(/profesor=(&|$)/, 'profesor$1') || '?';
 }
+// ⋯ Modo oscuro / claro: se guarda en este navegador; sin elegir, se sigue el del sistema
+const oscuroSistema = matchMedia('(prefers-color-scheme: dark)');
+const temaActual = () => document.documentElement.dataset.theme ?? (oscuroSistema.matches ? 'dark' : 'light');
+const rotularTema = () => { $('tema').textContent = temaActual() === 'dark' ? '☀ Modo claro' : '🌙 Modo oscuro'; };
+$('tema').onclick = () => {
+  const t = temaActual() === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('ide-c:tema', t); } catch { /* sin almacenamiento */ }
+  rotularTema();
+};
+oscuroSistema.addEventListener('change', rotularTema);
+rotularTema();
 // los menús ⋯ y «Más» se cierran al elegir algo o al tocar fuera
 document.addEventListener('click', e => document.querySelectorAll('details.menu-mas[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('.menu-mas-lista button')) d.open = false; }));
 if (MODO_PROFESOR) document.title += ' · Profesor';
