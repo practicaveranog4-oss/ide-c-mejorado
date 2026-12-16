@@ -351,6 +351,14 @@ function dibujarPasos() {
     const nota = !enArchivo.has(f) ? '  + crear' : !propias.has(f) ? '  (vacía)' : '';
     return `<option value="${f}"${f === actual ? ' selected' : ''}>${k + 1}. ${f}${marca}${nota}</option>`;
   })).join('');
+  // el mapa del lab (columna izquierda): cada función con su estado y sus tests
+  const TIT = { pasa: 'Pasa todos sus tests', falla: 'Falla algún test', escrita: 'Escrita, aún sin probar', vacia: 'Aún no la escribes' };
+  $('mapa').innerHTML = E.ej.pasos.flatMap((p, k) => p.funciones.map(f => {
+    const est = estadoPasos[k] === 'ok' ? 'pasa' : estadoPasos[k] === 'falla' ? 'falla' : propias.has(f) ? 'escrita' : 'vacia';
+    const n = p.tests.length, cuenta = okPasos[k] != null ? `${okPasos[k]}/${n}` : `${n} tests`;
+    return `<li><button type="button" data-f="${esc(f)}" class="fn-mapa ${est}${f === actual ? ' actual' : ''}"${f === actual ? ' aria-current="true"' : ''} title="${TIT[est]}${!enArchivo.has(f) ? ' (tocar: se crea en ' + esc(E.ej.alumno) + ')' : ''}">`
+      + `<span class="punto-mapa ${est}"></span><span class="n">${k + 1}.</span><code>${esc(f)}</code><span class="cuenta">${cuenta}</span></button></li>`;
+  })).join('');
   $('probar-paso').textContent = `▶ Probar ${E.ej.pasos[paso].funciones.join(' y ')}`;
   dibujarProgreso();
 }
@@ -365,6 +373,12 @@ function dibujarProgreso() {
   $('progreso-texto').textContent = `${ok}/${total} tests · ${listas} de ${fns} funciones`;
   $('progreso').title = okPasos.some(x => x != null) ? 'Tests que pasan del lab, según lo último que probaste de cada función' : 'Aún no pruebas ninguna función: ▶ Probar o ▶▶ Probar todas';
 }
+$('mapa').onclick = e => {
+  const b = e.target.closest('.fn-mapa');
+  if (!b || !E) return;
+  $('funcion').value = b.dataset.f;
+  $('funcion').onchange();
+};
 $('funcion').onchange = () => {
   if (!E) return;   // aún cargando el ejercicio
   const f = $('funcion').value, k = E.ej.pasos.findIndex(p => p.funciones.includes(f));
