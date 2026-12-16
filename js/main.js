@@ -19,6 +19,7 @@ let E = null;          // {ej, originales, ocultos}
 let archivos = {};     // nombre → texto actual
 let paso = 0;          // paso elegido
 let estadoPasos = [];  // por paso: null | 'ok' | 'falla'
+let textoProbado = []; // por paso: el texto de sus funciones cuando se probaron (para recordar el estado solo si no cambiaron)
 let okPasos = [];     // por paso: cuántos de sus tests pasaron la última vez (null: sin probar) — para el progreso del lab
 let ocupado = false;
 
@@ -326,6 +327,8 @@ async function abrirEjercicio(id, fn = null) {
   archivos = archivosGuardados(E.ej, E.originales);
   estadoPasos = E.ej.pasos.map(() => null);
   okPasos = E.ej.pasos.map(() => null);
+  textoProbado = E.ej.pasos.map(() => null);
+  recordarEstados();   // lo que se probó antes en este lab (si esas funciones no cambiaron)
   pasoMostrado = null;   // otro lab: el panel derecho se acomoda de nuevo
   $('titulo-ejercicio').textContent = E.ej.titulo;
   $('descripcion').textContent = E.ej.descripcion;
@@ -377,7 +380,29 @@ function dibujarPasos() {
   })).join('');
   $('probar-paso').textContent = `▶ Probar ${E.ej.pasos[paso].funciones.join(' y ')}`;
   pintarEstadoFn(propias);
+  guardarEstados();
   dibujarProgreso();
+}
+
+// El estado de cada función (pasa / falla y cuántos tests) se guarda por lab, junto con el texto de sus
+// funciones: al volver al lab (o al recargar) se recupera el de las que no cambiaron desde que se probaron.
+const claveEstados = () => `ide-c-estados:${E.ej.id}${MODO_PROFESOR ? ':profesor' : ''}`;
+function textoPaso(k) {
+  const t = archivos[E.ej.alumno] ?? '', fs = funcionesDelArchivo(t);
+  return E.ej.pasos[k].funciones.map(n => { const f = fs.find(x => x.nombre === n); return f ? t.slice(f.cuerpo, f.fin).replace(/\s+/g, ' ') : ''; }).join('\n');
+}
+function guardarEstados() {
+  try {
+    const d = E.ej.pasos.map((p, k) => estadoPasos[k] && textoProbado[k] != null ? { e: estadoPasos[k], ok: okPasos[k], t: textoProbado[k] } : null);
+    localStorage.setItem(claveEstados(), JSON.stringify(d));
+  } catch { /* sin almacenamiento */ }
+}
+function recordarEstados() {
+  try {
+    const d = JSON.parse(localStorage.getItem(claveEstados()) ?? 'null');
+    if (!Array.isArray(d)) return;
+    d.forEach((x, k) => { if (x && k < E.ej.pasos.length && x.t === textoPaso(k)) { estadoPasos[k] = x.e; okPasos[k] = x.ok; textoProbado[k] = x.t; } });
+  } catch { /* guardado viejo o sin almacenamiento */ }
 }
 
 // Bajo el enunciado, en qué está la función elegida (si ya está en el archivo): vacía (solo el encabezado),
@@ -535,6 +560,7 @@ async function probar(todos) {
       const delPaso = resultados.filter((r, i) => tests[i].paso === k);
       estadoPasos[k] = delPaso.every(r => r.estado === 'ok') ? 'ok' : 'falla';
       okPasos[k] = delPaso.filter(r => r.estado === 'ok').length;
+      textoProbado[k] = textoPaso(k);
     }
     dibujarPasos();
     const ok = resultados.filter(r => r.estado === 'ok').length;
@@ -978,6 +1004,7 @@ async function ejecutarEnVivo() {
     const escrita = E.ej.pasos[k].funciones.some(f => funcionesPropias(E.ej, archivos[E.ej.alumno] ?? '').includes(f));
     estadoPasos[k] = !escrita ? undefined : ok === tests.length ? 'ok' : 'falla';
     okPasos[k] = escrita ? ok : null;
+    textoProbado[k] = textoPaso(k);
     if (!escrita) resumenVivo = '';
     dibujarPasos();
     // no se cambia de test solo (confunde): se queda en el que se está viendo; los puntos dicen cuáles pasan
