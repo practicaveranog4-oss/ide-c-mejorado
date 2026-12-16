@@ -759,6 +759,11 @@ h3.rotulo-funcion { margin: 10px 0 4px; font-weight: 600; }
   #col-tests[data-tab="enunciado"] #panel-tests { display: none; }
   #col-tests:not([data-tab="enunciado"]) #panel-enunciado { display: none; }
   #vis-volver, #vivo-cerrar { display: none; }   /* las reemplaza la pestaña Tests */
+  /* el selector de test y › repetían lo que hacen los tests de abajo (✓1 ✗2) y la lista de Tests: queda solo ↻ */
+  #vis-test-sel, #vis-siguiente-test { display: none; }
+  #col-tests { position: relative; }
+  .vis-cabecera { position: absolute; top: 5px; right: 10px; margin: 0; z-index: 2; }   /* ↻ en la fila de las pestañas */
+  #col-tests.visualizando .pestanas-der { padding-right: 52px; }
 }
 @media (max-width: 1000px) {
   #panel-enunciado, #tab-enunciado, #tab-ejecucion { display: none; }
