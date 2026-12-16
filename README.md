@@ -89,6 +89,7 @@ Si el código del estudiante no compila con la revisión, se prueba sin ella.
 
 - `?ej=lab2-lista` abre ese lab.
 - `?ej=lab2-lista&funcion=pushFront` abre el lab con esa función elegida (enunciado, ✎ Escribir y su dibujo), como si se hubiera elegido en el selector. Si la función no está en ese lab, abre el lab normal. `funcion` sin `ej` no se usa.
+- **Hacia DataArcade:** «🎮 Ver en DataArcade» (columna izquierda) depende de la función elegida. En `ejercicio.json`, `dataarcadeFunciones` lleva una función a su nivel (`pushFront` → `#/listas?nivel=1`, `parentesisBalanceados` → `#/pilas-colas?nivel=3`; el botón dice «pushFront en DataArcade (nivel 1)») y `dataarcade` es la práctica general de la estructura, para las demás funciones. Hoy: Lab 2 (pushFront, pushCurrent y popCurrent son los niveles 1 a 3 de listas) y Lab 1 (listas o pilas; parentesisBalanceados es el nivel 3 de pilas y colas). Labs 3 y 4: DataArcade aún no tiene tabla hash ni árbol, así que no hay enlace.
 - La dirección se actualiza al elegir otra función u otro lab, así que se puede copiar desde el navegador para compartir una función. DataArcade usa estos enlaces en «Impleméntalo en IDE C».
 
 ## Tests declarativos

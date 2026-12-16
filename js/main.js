@@ -342,8 +342,7 @@ async function abrirEjercicio(id, fn = null) {
   $('titulo-ejercicio').textContent = E.ej.titulo;
   $('descripcion').textContent = E.ej.descripcion;
   // «Ver en DataArcade»: el minijuego de la misma estructura, si el ejercicio lo declara
-  $('dataarcade').hidden = !E.ej.dataarcade;
-  if (E.ej.dataarcade) { $('dataarcade').href = E.ej.dataarcade; $('dataarcade').title = 'Practica la estructura de forma visual en DataArcade (se abre en otra pestaña)'; }
+  pintarDataArcade();
   // celular: «Ver» (la ventana de ejecución) solo en los labs con dibujo
   $('pestana-ver').hidden = !E.ej.visual;
   editor.cargar(E.ej.archivos.map(a => ({ nombre: a.nombre, texto: archivos[a.nombre], editable: a.editable })));
@@ -388,6 +387,7 @@ function dibujarPasos() {
   })).join('');
   $('probar-paso').textContent = `▶ Probar ${E.ej.pasos[paso].funciones.join(' y ')}`;
   pintarEstadoFn(propias);
+  pintarDataArcade(actual);
   guardarEstados();
   dibujarProgreso();
 }
@@ -427,6 +427,19 @@ function pintarEstadoFn(propias) {
     : estadoPasos[paso] === 'falla' ? `Pasa ${ok ?? 0} de ${n} tests (${ir}): en la pestaña Ejecución se ve qué falla.`
     : `Ya la escribiste (${ir}): ▶ Probar para revisarla.`;
   $('ir-codigo').onclick = e => { e.preventDefault(); asistente.irAFuncion(p.funciones[0]); irPestana('centro'); };
+}
+
+// «🎮 DataArcade»: si la función elegida tiene un nivel que le corresponde en DataArcade (dataarcadeFunciones
+// en ejercicio.json: pushFront → #/listas?nivel=1), el enlace va directo a ese nivel; si no, a la práctica
+// general de la estructura (dataarcade). Sin ninguno de los dos (Labs 3 y 4), no se muestra.
+function pintarDataArcade(fn = E.ej.pasos[paso]?.funciones[0]) {
+  const a = $('dataarcade'), url = E.ej.dataarcadeFunciones?.[fn] ?? E.ej.dataarcade;
+  a.hidden = !url;
+  if (!url) return;
+  a.href = url;
+  const nivel = /[?&]nivel=(\d+)/.exec(url)?.[1];
+  a.textContent = nivel ? `🎮 ${fn} en DataArcade (nivel ${nivel})` : '🎮 Ver en DataArcade';
+  a.title = (nivel ? `Practica ${fn} de forma visual: el nivel ${nivel} de DataArcade es esta misma operación` : 'Practica la estructura de forma visual en DataArcade') + ' (se abre en otra pestaña)';
 }
 
 // El avance del lab, arriba: «18/33 tests · 5 de 12 funciones». Cuenta lo último que se probó de cada función.

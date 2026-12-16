@@ -94,6 +94,15 @@ const ej = {
   compilar: ['arraylist.c'],
   ayudas: 'ayudas.c',
   modelo: 'arreglo',
+  // DataArcade (#/pilas-colas tiene pilas; #/listas, la lista): parentesisBalanceados es su nivel 3;
+  // las demás van a la práctica de su TDA
+  dataarcade: 'https://practicaveranog4-oss.github.io/DataArcade/#/pilas-colas',
+  dataarcadeFunciones: {
+    crea_lista: 'https://practicaveranog4-oss.github.io/DataArcade/#/listas',
+    sumaLista: 'https://practicaveranog4-oss.github.io/DataArcade/#/listas',
+    eliminaElementos: 'https://practicaveranog4-oss.github.io/DataArcade/#/listas',
+    parentesisBalanceados: 'https://practicaveranog4-oss.github.io/DataArcade/#/pilas-colas?nivel=3',
+  },
   // sin variable: el test nombra sus listas y pilas con nombrar(); en las funciones del estudiante se vuelcan
   // List * (8), Stack * (5), int * (6) y char * (7) con su nombre (ver oculto/vis.c)
   visual: { archivo: 'oculto/vis.c', variable: null, tipo: 'List', clases: { List: 8, Stack: 5, int: 6, char: 7 } },
