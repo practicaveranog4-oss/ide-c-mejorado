@@ -19,6 +19,7 @@ let E = null;          // {ej, originales, ocultos}
 let archivos = {};     // nombre → texto actual
 let paso = 0;          // paso elegido
 let estadoPasos = [];  // por paso: null | 'ok' | 'falla'
+let textoProbado = []; // por paso: el texto de sus funciones cuando se probaron (para recordar el estado solo si no cambiaron)
 let okPasos = [];     // por paso: cuántos de sus tests pasaron la última vez (null: sin probar) — para el progreso del lab
 let ocupado = false;
 
@@ -287,9 +288,24 @@ const angosto = matchMedia('(max-width: 1000px)');
 // La ventana de ejecución (solo el dibujo, los puntos de los tests y ◀ ▶) es la misma en los dos: en el
 // celular va sobre el editor; en el computador, en el panel derecho (en vez de la vista detallada).
 function acomodar() {
-  if (angosto.matches) { $('col-pasos').prepend($('ejercicio')); document.body.append($('estado')); $('editor').before($('vivo')); }
-  else { document.querySelector('header h1').after($('ejercicio')); $('menu-mas').before($('estado')); $('vis-resultado').after($('vivo')); }
+  if (angosto.matches) { $('col-pasos').prepend($('ejercicio')); document.body.append($('estado')); $('editor').before($('vivo')); $('dataarcade').after($('enunciado')); }
+  else { document.querySelector('header h1').after($('ejercicio')); $('menu-mas').before($('estado')); $('vis-resultado').after($('vivo')); $('panel-enunciado').append($('enunciado')); }
 }
+// Pestañas del panel derecho (computador): Enunciado · Tests · Ejecución. Tests y Ejecución son la lista
+// (#vista-tests) y la ventana (#vis-panel) de siempre; la pestaña solo dice cuál se ve.
+function pestanaDer(t) {
+  if (t === 'ejecucion' && !E?.ej.visual) t = 'tests';
+  $('col-tests').dataset.tab = t;
+  for (const b of document.querySelectorAll('.pestanas-der [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === t));
+}
+document.querySelector('.pestanas-der').onclick = e => {
+  const b = e.target.closest('[data-tab]');
+  if (!b || !E) return;
+  const visualizando = $('col-tests').classList.contains('visualizando');
+  if (b.dataset.tab === 'tests' && visualizando) $('vis-volver').onclick();
+  if (b.dataset.tab === 'ejecucion' && !visualizando) abrirVisual(visElegido && +visElegido.split('.')[0] === paso ? visElegido : `${paso}.0`);
+  pestanaDer(b.dataset.tab);
+};
 angosto.addEventListener('change', acomodar);
 acomodar();
 $('estado').onclick = () => $('estado').classList.remove('visible');
@@ -311,6 +327,9 @@ async function abrirEjercicio(id, fn = null) {
   archivos = archivosGuardados(E.ej, E.originales);
   estadoPasos = E.ej.pasos.map(() => null);
   okPasos = E.ej.pasos.map(() => null);
+  textoProbado = E.ej.pasos.map(() => null);
+  recordarEstados();   // lo que se probó antes en este lab (si esas funciones no cambiaron)
+  pasoMostrado = null;   // otro lab: el panel derecho se acomoda de nuevo
   $('titulo-ejercicio').textContent = E.ej.titulo;
   $('descripcion').textContent = E.ej.descripcion;
   // «Ver en DataArcade»: el minijuego de la misma estructura, si el ejercicio lo declara
@@ -355,12 +374,51 @@ function dibujarPasos() {
   const TIT = { pasa: 'Pasa todos sus tests', falla: 'Falla algún test', escrita: 'Escrita, aún sin probar', vacia: 'Aún no la escribes' };
   $('mapa').innerHTML = E.ej.pasos.flatMap((p, k) => p.funciones.map(f => {
     const est = estadoPasos[k] === 'ok' ? 'pasa' : estadoPasos[k] === 'falla' ? 'falla' : propias.has(f) ? 'escrita' : 'vacia';
-    const n = p.tests.length, cuenta = okPasos[k] != null ? `${okPasos[k]}/${n}` : `${n} tests`;
+    const n = p.tests.length, cuenta = okPasos[k] != null ? `${okPasos[k]}/${n}` : `${n} test${n === 1 ? "" : "s"}`;
     return `<li><button type="button" data-f="${esc(f)}" class="fn-mapa ${est}${f === actual ? ' actual' : ''}"${f === actual ? ' aria-current="true"' : ''} title="${TIT[est]}${!enArchivo.has(f) ? ' (tocar: se crea en ' + esc(E.ej.alumno) + ')' : ''}">`
       + `<span class="punto-mapa ${est}"></span><span class="n">${k + 1}.</span><code>${esc(f)}</code><span class="cuenta">${cuenta}</span></button></li>`;
   })).join('');
   $('probar-paso').textContent = `▶ Probar ${E.ej.pasos[paso].funciones.join(' y ')}`;
+  pintarEstadoFn(propias);
+  guardarEstados();
   dibujarProgreso();
+}
+
+// El estado de cada función (pasa / falla y cuántos tests) se guarda por lab, junto con el texto de sus
+// funciones: al volver al lab (o al recargar) se recupera el de las que no cambiaron desde que se probaron.
+const claveEstados = () => `ide-c-estados:${E.ej.id}${MODO_PROFESOR ? ':profesor' : ''}`;
+function textoPaso(k) {
+  const t = archivos[E.ej.alumno] ?? '', fs = funcionesDelArchivo(t);
+  return E.ej.pasos[k].funciones.map(n => { const f = fs.find(x => x.nombre === n); return f ? t.slice(f.cuerpo, f.fin).replace(/\s+/g, ' ') : ''; }).join('\n');
+}
+function guardarEstados() {
+  try {
+    const d = E.ej.pasos.map((p, k) => estadoPasos[k] && textoProbado[k] != null ? { e: estadoPasos[k], ok: okPasos[k], t: textoProbado[k] } : null);
+    localStorage.setItem(claveEstados(), JSON.stringify(d));
+  } catch { /* sin almacenamiento */ }
+}
+function recordarEstados() {
+  try {
+    const d = JSON.parse(localStorage.getItem(claveEstados()) ?? 'null');
+    if (!Array.isArray(d)) return;
+    d.forEach((x, k) => { if (x && k < E.ej.pasos.length && x.t === textoPaso(k)) { estadoPasos[k] = x.e; okPasos[k] = x.ok; textoProbado[k] = x.t; } });
+  } catch { /* guardado viejo o sin almacenamiento */ }
+}
+
+// Bajo el enunciado, en qué está la función elegida (si ya está en el archivo): vacía (solo el encabezado),
+// escrita sin probar, pasa o falla. Antes decía siempre «Ya está… ▶ Probar», aunque estuviera vacía.
+function pintarEstadoFn(propias) {
+  const caja = $('estado-fn');
+  if (!caja) return;   // aún no está en el archivo: se ve ✎ Escribir
+  const p = E.ej.pasos[paso], n = p.tests.length, ok = okPasos[paso];
+  const ir = `<a href="#" id="ir-codigo">ir al código</a>`;
+  const escrita = p.funciones.some(f => propias.has(f));
+  caja.className = 'descripcion estado-fn' + (estadoPasos[paso] === 'ok' ? ' pasa' : estadoPasos[paso] === 'falla' ? ' falla' : '');
+  caja.innerHTML = !escrita ? `Está en ${esc(E.ej.alumno)}, pero vacía: solo tiene el encabezado (${ir}). Escríbela y después ▶ Probar.`
+    : estadoPasos[paso] === 'ok' ? `✓ Pasa sus ${n} test${n === 1 ? '' : 's'} (${ir}).`
+    : estadoPasos[paso] === 'falla' ? `Pasa ${ok ?? 0} de ${n} tests (${ir}): en la pestaña Ejecución se ve qué falla.`
+    : `Ya la escribiste (${ir}): ▶ Probar para revisarla.`;
+  $('ir-codigo').onclick = e => { e.preventDefault(); asistente.irAFuncion(p.funciones[0]); irPestana('centro'); };
 }
 
 // El avance del lab, arriba: «18/33 tests · 5 de 12 funciones». Cuenta lo último que se probó de cada función.
@@ -391,8 +449,7 @@ function elegirPaso(k, conFoco = true, fn = null) {
   const faltan = p.funciones.filter(f => !funcionesDefinidas(archivos[E.ej.alumno], [f]).length);
   $('enunciado').innerHTML = md(p.enunciado) + (faltan.length
     ? `<button id="escribir">✎ Escribir ${faltan.map(f => `<code>${f}</code>`).join(' y ')} en ${E.ej.alumno}</button>`
-    : `<p class="descripcion">Ya está en ${E.ej.alumno} (<a href="#" id="ir-codigo">ir al código</a>): ▶ Probar para revisarla.</p>`);
-  if (!faltan.length) $('ir-codigo').onclick = e => { e.preventDefault(); asistente.irAFuncion(p.funciones[0]); irPestana('centro'); };
+    : `<p class="descripcion estado-fn" id="estado-fn"></p>`);
   if (faltan.length) $('escribir').onclick = () => {
     editor.abrir(E.ej.alumno);
     editor.poner(E.ej.alumno, agregarPlantilla(editor.texto(E.ej.alumno), p));
@@ -401,10 +458,15 @@ function elegirPaso(k, conFoco = true, fn = null) {
     irPestana('centro');
   };
   dibujarPasos();
-  // al elegir otra función: la vista en vivo con su primer test
+  // al elegir otra función: la vista en vivo con su primer test. En el panel derecho se ve el enunciado si
+  // aún no la escribes, y la ejecución si ya está escrita
+  const escrita = p.funciones.some(f => funcionesPropias(E.ej, archivos[E.ej.alumno] ?? '').includes(f));
+  if (k !== pasoMostrado) { pasoMostrado = k; pestanaDer(escrita ? (E.ej.visual ? 'ejecucion' : 'tests') : 'enunciado'); }
   if (E.ej.visual) {
     const otroTest = !visElegido || +visElegido.split('.')[0] !== k || $('vis-panel').hidden;
+    quedarseEnEnunciado = $('col-tests').dataset.tab === 'enunciado';
     if (otroTest) abrirVisual(`${k}.0`, avanceAuto ? 'auto' : 'inicio', !avanceAuto);
+    quedarseEnEnunciado = false;
     // también si ya se veía un test de esta función (abierto con 👁 Ver) pero el resumen es de otra
     if (avanceAuto && (otroTest || estadosVivo?.paso !== k)) ejecutarEnVivo();
   }
@@ -463,6 +525,7 @@ function mostrarTestsSinCorrer() {
 async function probar(todos) {
   if (ocupado) return;
   if ($('col-tests').classList.contains('visualizando')) cerrarVisual();   // los resultados van en la lista de tests
+  pestanaDer('tests');
   ocupar(true);
   const curso = todos === 'curso';
   // «todos»: los pasos de las funciones que escribió el estudiante (no las plantillas vacías)
@@ -497,6 +560,7 @@ async function probar(todos) {
       const delPaso = resultados.filter((r, i) => tests[i].paso === k);
       estadoPasos[k] = delPaso.every(r => r.estado === 'ok') ? 'ok' : 'falla';
       okPasos[k] = delPaso.filter(r => r.estado === 'ok').length;
+      textoProbado[k] = textoPaso(k);
     }
     dibujarPasos();
     const ok = resultados.filter(r => r.estado === 'ok').length;
@@ -540,6 +604,8 @@ let visElegido = null;
 // donde se ve en rojo lo que no coincide; con ◀ se recorre la ejecución hacia atrás.
 let alFinalSiFalla = false;
 let llevarEditor = false;
+let quedarseEnEnunciado = false;   // la ventana se abre sola al elegir una función: no le quita el lugar al enunciado
+let pasoMostrado = null;           // la función cuyo panel derecho ya se acomodó (al elegirla de nuevo, no se cambia la pestaña)
 // Vista en vivo: el panel derecho ejecuta un test con el código actual y se para en la última línea
 // que alcanzó a correr la función del ejercicio (o en la que falló). Se vuelve a ejecutar sola al
 // escribir. posicion: 'auto' (eso), 'mantener' (el paso en que estaba) o 'inicio'.
@@ -554,6 +620,7 @@ function abrirVisual(clave, posicion = avanceAuto ? 'auto' : 'inicio', ejecutar 
   $('vista-tests').hidden = true;
   $('vis-panel').hidden = false;
   $('col-tests').classList.add('visualizando');
+  if (!quedarseEnEnunciado) pestanaDer('ejecucion');
   if (ejecutar) dibujarVisual(!alFinalSiFalla, posicion);   // desde 👁 Ver se vuelve a dibujar siempre (para abrir en el final)
 }
 $('vis-test-sel').onchange = () => abrirVisual($('vis-test-sel').value);
@@ -562,7 +629,7 @@ $('vis-siguiente-test').onclick = () => {   // al siguiente test de la función 
   s.selectedIndex = (s.selectedIndex + 1) % s.options.length;
   abrirVisual(s.value);
 };
-function cerrarVisual() { $('vis-panel').hidden = true; $('vista-tests').hidden = false; $('col-tests').classList.remove('visualizando'); editor.marcarEjecucion(null, null); mostrarVivo(); }
+function cerrarVisual() { $('vis-panel').hidden = true; $('vista-tests').hidden = false; $('col-tests').classList.remove('visualizando'); editor.marcarEjecucion(null, null); mostrarVivo(); if ($('col-tests').dataset.tab === 'ejecucion') pestanaDer('tests'); }
 $('vis-volver').onclick = () => { cerrarVisual(); if (testsMostrados !== paso) mostrarTestsSinCorrer(); };
 $('vis-dibujar').onclick = () => dibujarVisual(false, avanceAuto ? 'auto' : 'inicio');
 $('resultados').addEventListener('click', e => {
@@ -937,6 +1004,7 @@ async function ejecutarEnVivo() {
     const escrita = E.ej.pasos[k].funciones.some(f => funcionesPropias(E.ej, archivos[E.ej.alumno] ?? '').includes(f));
     estadoPasos[k] = !escrita ? undefined : ok === tests.length ? 'ok' : 'falla';
     okPasos[k] = escrita ? ok : null;
+    textoProbado[k] = textoPaso(k);
     if (!escrita) resumenVivo = '';
     dibujarPasos();
     // no se cambia de test solo (confunde): se queda en el que se está viendo; los puntos dicen cuáles pasan
@@ -1222,6 +1290,18 @@ $('modo-profesor').hidden = !MODO_PROFESOR;
   if (MODO_PROFESOR) { u.searchParams.delete('profesor'); $('ir-profesor').textContent = '👤 Volver al modo normal'; } else u.searchParams.set('profesor', '');
   $('ir-profesor').href = u.search.replace(/profesor=(&|$)/, 'profesor$1') || '?';
 }
+// ⋯ Modo oscuro / claro: se guarda en este navegador; sin elegir, se sigue el del sistema
+const oscuroSistema = matchMedia('(prefers-color-scheme: dark)');
+const temaActual = () => document.documentElement.dataset.theme ?? (oscuroSistema.matches ? 'dark' : 'light');
+const rotularTema = () => { $('tema').textContent = temaActual() === 'dark' ? '☀ Modo claro' : '🌙 Modo oscuro'; };
+$('tema').onclick = () => {
+  const t = temaActual() === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('ide-c:tema', t); } catch { /* sin almacenamiento */ }
+  rotularTema();
+};
+oscuroSistema.addEventListener('change', rotularTema);
+rotularTema();
 // los menús ⋯ y «Más» se cierran al elegir algo o al tocar fuera
 document.addEventListener('click', e => document.querySelectorAll('details.menu-mas[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('.menu-mas-lista button')) d.open = false; }));
 if (MODO_PROFESOR) document.title += ' · Profesor';

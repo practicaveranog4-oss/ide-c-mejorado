@@ -12,6 +12,8 @@
 <script src="vendor/codemirror/closebrackets.js"></script>
 <script src="vendor/codemirror/active-line.js"></script>
 <script>
+  // Tema elegido a mano en el menú ⋯ (si no hay, manda el del sistema). Va antes de pintar, para que no parpadee.
+  try { var t = localStorage.getItem('ide-c:tema'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}
   // Si algo no carga o falla al iniciar, se dice en la barra de estado (en vez de dejar la pantalla vacía).
   function errorInicio(texto) {
     const e = document.getElementById('estado');
@@ -32,6 +34,7 @@
   <details id="menu-mas" class="menu-mas">
     <summary title="Más opciones" aria-label="Más opciones">⋯</summary>
     <div class="menu-mas-lista">
+      <button id="tema" class="secundario" title="Cambia entre modo claro y oscuro (se recuerda en este navegador)">🌙 Modo oscuro</button>
       <a id="ir-profesor" href="?profesor">🎓 Modo profesor</a>
       <button id="restaurar" class="secundario" title="Vuelve los archivos del lab a como venían (tu código se borra)">⟲ Restaurar archivos</button>
     </div>
@@ -105,9 +108,14 @@
   <div class="divisor" data-col="der" title="Arrastra para cambiar el ancho (doble clic: ocultar/mostrar)"></div>
 
   <section class="panel" id="col-tests">
-    <div class="titulo-panel">
-      <span>Tests <span id="resumen-tests"></span></span>
+    <!-- panel derecho con pestañas (fase 4): Enunciado · Tests · Ejecución. Tests y Ejecución son las dos vistas
+         de siempre (#vista-tests y #vis-panel); en el celular solo se ve la lista de tests (lo demás va en otras pestañas) -->
+    <div class="titulo-panel pestanas-der" role="tablist" aria-label="Panel derecho">
+      <button type="button" role="tab" id="tab-enunciado" data-tab="enunciado">Enunciado</button>
+      <button type="button" role="tab" id="tab-tests" data-tab="tests">Tests <span id="resumen-tests"></span></button>
+      <button type="button" role="tab" id="tab-ejecucion" data-tab="ejecucion">Ejecución</button>
     </div>
+    <div id="panel-enunciado" class="panel-cuerpo" role="tabpanel" aria-labelledby="tab-enunciado"></div>
     <div id="panel-tests" class="panel-cuerpo">
       <div id="vis-panel" hidden>
         <div class="vis-cabecera">

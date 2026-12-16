@@ -745,3 +745,37 @@ h3.rotulo-funcion { margin: 10px 0 4px; font-weight: 600; }
 .leyenda-mapa > span { white-space: nowrap; }
 .leyenda-mapa .punto-mapa { width: 8px; height: 8px; }
 @media (max-width: 760px) { .fn-mapa { min-height: 44px; } }
+
+/* ===== Fase 4 (#61): panel derecho con pestañas Enunciado · Tests · Ejecución ===== */
+.pestanas-der { display: flex; gap: 2px; padding: 0 8px; align-items: flex-end; justify-content: flex-start; }
+.pestanas-der [data-tab] { border: none; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 9px 12px 7px; font-weight: 500; color: var(--suave); }
+.pestanas-der [data-tab]:hover:not(:disabled) { color: var(--texto); border-color: transparent; border-bottom-color: var(--borde); }
+.pestanas-der [data-tab][aria-selected="true"] { color: var(--acento); border-bottom-color: var(--acento); font-weight: 600; }
+.pestanas-der #resumen-tests { font-weight: 600; font-size: 12px; }
+#panel-enunciado { padding: 12px 14px; overflow: auto; }
+#panel-enunciado .enunciado { margin: 0; }
+@media (min-width: 1001px) {
+  #col-tests.visualizando .titulo-panel.pestanas-der { display: flex; }   /* las pestañas se ven siempre */
+  #col-tests[data-tab="enunciado"] #panel-tests { display: none; }
+  #col-tests:not([data-tab="enunciado"]) #panel-enunciado { display: none; }
+  #vis-volver, #vivo-cerrar { display: none; }   /* las reemplaza la pestaña Tests */
+  /* el selector de test y › repetían lo que hacen los tests de abajo (✓1 ✗2) y la lista de Tests: queda solo ↻ */
+  #vis-test-sel, #vis-siguiente-test { display: none; }
+  #col-tests { position: relative; }
+  .vis-cabecera { position: absolute; top: 5px; right: 10px; margin: 0; z-index: 2; }   /* ↻ en la fila de las pestañas */
+  #col-tests.visualizando .pestanas-der { padding-right: 52px; }
+}
+@media (max-width: 1000px) {
+  #panel-enunciado, #tab-enunciado, #tab-ejecucion { display: none; }
+  .pestanas-der #tab-tests { color: var(--texto); border-bottom-color: transparent; font-weight: 600; cursor: default; }
+}
+.estado-fn.pasa { color: var(--ok); }
+.estado-fn.falla { color: var(--mal-texto); }
+
+/* Tema elegido a mano (menú ⋯ → 🌙 / ☀): data-theme en <html> manda sobre el del sistema */
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] .cm-keyword { color: #ff7b72; } :root[data-theme="dark"] .cm-variable-3, :root[data-theme="dark"] .cm-type { color: #79c0ff; }
+:root[data-theme="dark"] .cm-string { color: #a5d6ff; } :root[data-theme="dark"] .cm-comment { color: #8b949e; }
+:root[data-theme="dark"] .cm-number { color: #79c0ff; } :root[data-theme="dark"] .cm-meta { color: #d2a8ff; }
+:root[data-theme="dark"] .cm-def { color: #d2a8ff; } :root[data-theme="dark"] .cm-variable { color: #e6e6e6; }

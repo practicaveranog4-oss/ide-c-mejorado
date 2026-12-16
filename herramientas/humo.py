@@ -61,8 +61,12 @@ async def escritorio(b, lab, fn):
     ok(nombre in await pg.inner_text('#probar-paso') and nombre in await pg.inner_text('#mapa .fn-mapa.actual'), 'mapa: tocar otra función la elige')
     await pg.locator(f'#mapa .fn-mapa[data-f="{fn}"]').click(); await pg.wait_for_timeout(600)
     ok(await pg.locator('#pestanas .archivo', has_text='🔒').count() > 0, 'archivos de solo lectura con 🔒')
-    # ventana de ejecución
-    ok(await visible(pg, '#vivo'), 'ventana de ejecución')
+    # panel derecho con pestañas: una función sin escribir abre en Enunciado; Ejecución muestra la ventana
+    ok(await pg.locator('.pestanas-der [data-tab]').count() == 3, 'pestañas Enunciado · Tests · Ejecución')
+    ok(await pg.get_attribute('#tab-enunciado', 'aria-selected') == 'true' and await visible(pg, '#panel-enunciado #enunciado'), 'función sin escribir: se ve el enunciado (en el panel derecho)')
+    await pg.click('#tab-ejecucion'); await pg.wait_for_timeout(1500)
+    ok(await visible(pg, '#vivo'), 'pestaña Ejecución: ventana de ejecución')
+    ok(not await visible(pg, '#enunciado'), 'pestaña Ejecución: el enunciado no tapa la ventana')
     for sel, que in [('#vivo-veredicto', 'veredicto'), ('#vivo-zoom', 'dibujo'), ('#vivo-barra', 'línea de tiempo'),
                      ('#vivo-inicio', 'Inicio'), ('#vivo-atras', 'Atrás'), ('#vivo-sig', 'Adelante'), ('#vivo-fin', 'Final'),
                      ('#vivo-hasta', 'Hasta mi cursor'), ('#vivo-cerrar', 'cerrar ventana')]:
@@ -75,6 +79,7 @@ async def escritorio(b, lab, fn):
     await pg.click('#probar-todo')
     await pg.wait_for_function("!/probando|compilando/i.test(document.querySelector('#estado').textContent)", timeout=120000)
     await pg.wait_for_timeout(1000)
+    ok(await pg.get_attribute('#tab-tests', 'aria-selected') == 'true', '▶▶ pasa a la pestaña Tests')
     ok('Aún no has escrito' in await pg.inner_text('#estado') or await pg.locator('#resultados details, #resultados .test').count() > 0, '▶▶ responde (lista de tests, o aviso si no hay funciones escritas)')
     sinFunciones = 'Aún no has escrito' in await pg.inner_text('#estado')
     if not sinFunciones:
@@ -99,6 +104,8 @@ async def celular(b, lab, fn):
     errores = []
     pg = await abrir(b, f'{BASE}/?ej={lab}&funcion={fn}', 390, 844, errores)
     ok(await visible(pg, '#pestanas-movil'), 'pestañas del celular')
+    await pg.get_by_role('button', name='Función').first.click(); await pg.wait_for_timeout(400)
+    ok(await visible(pg, '#col-pasos #enunciado'), 'enunciado en la pestaña Función')
     botones = [t.strip() for t in await pg.locator('#pestanas-movil button').all_inner_texts()]
     ok(any('Funci' in t for t in botones) and any('Código' in t for t in botones), 'pestañas Función y Código')
     await pg.get_by_role('button', name='Código').first.click()
