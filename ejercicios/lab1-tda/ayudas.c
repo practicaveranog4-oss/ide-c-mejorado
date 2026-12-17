@@ -1,8 +1,8 @@
 // Funciones auxiliares de los tests: arman las listas y pilas de entrada y muestran el resultado.
-// Usan solo las operaciones de arraylist.h y stack.h.
+// Usan solo las operaciones de arraylist.h, stack.h y queue.h.
 
 // nombrar(p, "L", tipo): para el dibujo paso a paso (👁 Ver), qué estructura del test es cada una
-// (0 lista, 1 pila, 2 cadena). Fuera de la visualización no hace nada.
+// (0 lista, 1 pila, 2 cadena, 3 cola). Fuera de la visualización no hace nada.
 #ifdef IDE_VISUAL
 void nombrar(void * p, const char * nombre, int tipo);
 #else
@@ -83,4 +83,25 @@ void punterosDistintos(List * L) {
     for (void * d = first(L); d != NULL && n < 100; d = next(L)) a[n++] = d;
     for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++) if (a[i] == a[j]) distintos = 0;
     printf("cada elemento con su propia memoria: %s\n", distintos ? "sí" : "no");
+}
+
+// Una cola con punteros a los enteros v[0..n-1]; v[0] queda en el frente.
+Queue * colaCon(int n, int v[]) {
+    Queue * C = create_queue();
+    for (int i = 0; i < n; i++) {
+        int * dato = (int *)malloc(sizeof(int));
+        *dato = v[i];
+        enqueue(C, dato);
+    }
+    return C;
+}
+
+// Imprime «C: [1, 2, 3] (frente: 1)» sin cambiar la cola (la recorre como lista).
+void mostrarCola(const char * nombre, Queue * C) {
+    if (C == NULL) { printf("%s: NULL\n", nombre); return; }
+    printf("%s: [", nombre);
+    int n = 0, primero = 0;
+    for (int * d = (int *)first(C); d != NULL; d = (int *)next(C)) { if (!n) primero = *d; printf(n++ ? ", %d" : "%d", *d); }
+    if (n) printf("] (frente: %d)\n", primero);
+    else printf("] (frente: ninguno)\n");
 }

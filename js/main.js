@@ -367,24 +367,35 @@ function actualizarURL(fn) {
 
 // El selector de arriba: todas las funciones de los pasos, con su estado.
 // Elegir una lleva a su paso; si aún no está en el archivo, se crea con su plantilla.
+// Los ejercicios extra (paso.extra, #74) van aparte: en el mapa bajo «Ejercicios extra», numerados E1, E2…,
+// y no cuentan en el avance del lab (se cuentan por separado).
+const numPaso = k => {
+  const p = E.ej.pasos[k];
+  return p.extra ? `E${E.ej.pasos.slice(0, k + 1).filter(x => x.extra).length}` : String(E.ej.pasos.slice(0, k + 1).filter(x => !x.extra).length);
+};
 function dibujarPasos() {
   const texto = archivos[E.ej.alumno] ?? '';
   const enArchivo = new Set(funcionesDefinidas(texto, E.ej.funciones));
   const propias = new Set(funcionesPropias(E.ej, texto));
   const actual = asistente.fnAnterior && E.ej.pasos[paso].funciones.includes(asistente.fnAnterior) ? asistente.fnAnterior : E.ej.pasos[paso].funciones[0];
-  $('funcion').innerHTML = E.ej.pasos.flatMap((p, k) => p.funciones.map(f => {
+  const opcion = (p, k) => p.funciones.map(f => {
     const marca = estadoPasos[k] === 'ok' ? ' ✅' : estadoPasos[k] === 'falla' ? ' ❌' : '';
     const nota = !enArchivo.has(f) ? '  + crear' : !propias.has(f) ? '  (vacía)' : '';
-    return `<option value="${f}"${f === actual ? ' selected' : ''}>${k + 1}. ${f}${marca}${nota}</option>`;
-  })).join('');
+    return `<option value="${f}"${f === actual ? ' selected' : ''}>${numPaso(k)}. ${f}${marca}${nota}</option>`;
+  }).join('');
+  const hayExtras = E.ej.pasos.some(p => p.extra);
+  $('funcion').innerHTML = E.ej.pasos.map((p, k) => p.extra ? '' : opcion(p, k)).join('')
+    + (hayExtras ? `<optgroup label="Ejercicios extra">${E.ej.pasos.map((p, k) => p.extra ? opcion(p, k) : '').join('')}</optgroup>` : '');
   // el mapa del lab (columna izquierda): cada función con su estado y sus tests
   const TIT = { pasa: 'Pasa todos sus tests', falla: 'Falla algún test', escrita: 'Escrita, aún sin probar', vacia: 'Aún no la escribes' };
-  $('mapa').innerHTML = E.ej.pasos.flatMap((p, k) => p.funciones.map(f => {
+  const itemMapa = (p, k) => p.funciones.map(f => {
     const est = estadoPasos[k] === 'ok' ? 'pasa' : estadoPasos[k] === 'falla' ? 'falla' : propias.has(f) ? 'escrita' : 'vacia';
     const n = p.tests.length, cuenta = okPasos[k] != null ? `${okPasos[k]}/${n}` : `${n} test${n === 1 ? "" : "s"}`;
     return `<li><button type="button" data-f="${esc(f)}" class="fn-mapa ${est}${f === actual ? ' actual' : ''}"${f === actual ? ' aria-current="true"' : ''} title="${TIT[est]}${!enArchivo.has(f) ? ' (tocar: se crea en ' + esc(E.ej.alumno) + ')' : ''}">`
-      + `<span class="punto-mapa ${est}"></span><span class="n">${k + 1}.</span><code>${esc(f)}</code><span class="cuenta">${cuenta}</span></button></li>`;
-  })).join('');
+      + `<span class="punto-mapa ${est}"></span><span class="n">${numPaso(k)}.</span><code>${esc(f)}</code><span class="cuenta">${cuenta}</span></button></li>`;
+  }).join('');
+  $('mapa').innerHTML = E.ej.pasos.map((p, k) => p.extra ? '' : itemMapa(p, k)).join('')
+    + (hayExtras ? `<li class="mapa-seccion" title="Opcionales: para practicar más. No cuentan en el avance del lab.">Ejercicios extra</li>${E.ej.pasos.map((p, k) => p.extra ? itemMapa(p, k) : '').join('')}` : '');
   $('probar-paso').textContent = `▶ Probar ${E.ej.pasos[paso].funciones.join(' y ')}`;
   pintarEstadoFn(propias);
   pintarDataArcade(actual);
@@ -443,13 +454,16 @@ function pintarDataArcade(fn = E.ej.pasos[paso]?.funciones[0]) {
 }
 
 // El avance del lab, arriba: «18/33 tests · 5 de 12 funciones». Cuenta lo último que se probó de cada función.
+// Los extras no cuentan aquí: van aparte, «· extras 1 de 5».
 function dibujarProgreso() {
-  const total = E.ej.pasos.reduce((n, p) => n + p.tests.length, 0);
-  const ok = okPasos.reduce((n, x) => n + (x ?? 0), 0);
-  const fns = E.ej.pasos.reduce((n, p) => n + p.funciones.length, 0);
-  const listas = E.ej.pasos.reduce((n, p, k) => n + (estadoPasos[k] === 'ok' ? p.funciones.length : 0), 0);
+  const del = (extra, f) => E.ej.pasos.reduce((n, p, k) => n + (!!p.extra === extra ? f(p, k) : 0), 0);
+  const total = del(false, p => p.tests.length);
+  const ok = del(false, (p, k) => okPasos[k] ?? 0);
+  const fns = del(false, p => p.funciones.length);
+  const listas = del(false, (p, k) => estadoPasos[k] === 'ok' ? p.funciones.length : 0);
+  const extras = del(true, p => p.funciones.length), extrasOk = del(true, (p, k) => estadoPasos[k] === 'ok' ? p.funciones.length : 0);
   $('progreso-relleno').style.width = `${total ? (100 * ok / total).toFixed(1) : 0}%`;
-  $('progreso-texto').textContent = `${ok}/${total} tests · ${listas} de ${fns} funciones`;
+  $('progreso-texto').textContent = `${ok}/${total} tests · ${listas} de ${fns} funciones` + (extras ? ` · extras ${extrasOk} de ${extras}` : '');
   $('progreso').title = okPasos.some(x => x != null) ? 'Tests que pasan del lab, según lo último que probaste de cada función' : 'Aún no pruebas ninguna función: ▶ Probar o ▶▶ Probar todas';
 }
 $('mapa').onclick = e => {

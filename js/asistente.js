@@ -127,7 +127,7 @@ function plantillas(est, ctors, retorno, nombres = {}, llamadas = [], comandos =
   for (const c of comandos) {
     const partes = c.texto.split(/⟨([^⟩]*)⟩/), tipos = partes.filter((_, i) => i % 2);
     // NULL no se ofrece donde no tiene sentido: tras * (desreferenciar) ni como el TDA de una llamada (first(NULL))
-    const sinNull = i => /\*\s*$/.test(partes[2 * i]) || /\(\s*$/.test(partes[2 * i]) && /^(List|Stack)\b/.test(tipos[i]);
+    const sinNull = i => /\*\s*$/.test(partes[2 * i]) || /\(\s*$/.test(partes[2 * i]) && /^(List|Stack|Queue)\b/.test(tipos[i]);
     const huecos = tipos.map((t, i) => {
       if (t.startsWith('=')) return { k: 'nombre', sug: juntar(t.slice(1).split('|'), nombres.void ?? []).slice(0, 8) };
       if (t === '*') return { k: 'expr', tipo: () => null, punteros: true, sinNull: true };
@@ -226,8 +226,8 @@ function parecidasA(actual, piezas) {
   return piezas.map((p, i) => [puntaje(p, i), i]).filter(([n]) => n).sort((a, b) => b[0] - a[0]).slice(0, 8).map(([, i]) => i);
 }
 // Rol de un tipo, para darle color (el mismo en las piezas y en las variables de arriba):
-// contenedor (List *, HashMap *, TreeMap *), nodo (Node *, Pair *, TreeNode *…), dato (void *, char *) y número.
-const CONTENEDORES = /^(List|Stack|HashMap|TreeMap)$/;
+// contenedor (List *, Stack *, Queue *, HashMap *, TreeMap *), nodo (Node *, Pair *, TreeNode *…), dato (void *, char *) y número.
+const CONTENEDORES = /^(List|Stack|Queue|HashMap|TreeMap)$/;
 function rolDe(t) {
   if (!t?.base) return '';
   if (esNum(t)) return 'num';

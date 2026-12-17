@@ -1,7 +1,7 @@
 {
   "id": "lab1-tda",
   "titulo": "Lab 1. Uso de listas y pilas",
-  "descripcion": "Usa una lista y una pila (no las implementas: ya están en arraylist.c y stack.h) para resolver 5 ejercicios en exercises.c, uno a la vez. Usa cada TDA solo con sus operaciones. Las funciones que no escribas usan la solución del curso, así puedes probar cada una por separado.",
+  "descripcion": "Usa una lista y una pila (no las implementas: ya están en arraylist.c y stack.h) para resolver 5 ejercicios en exercises.c, uno a la vez (y 5 extra opcionales, uno con una cola). Usa cada TDA solo con sus operaciones. Las funciones que no escribas usan la solución del curso, así puedes probar cada una por separado.",
   "archivos": [
     {
       "nombre": "exercises.c",
@@ -13,6 +13,10 @@
     },
     {
       "nombre": "stack.h",
+      "editable": false
+    },
+    {
+      "nombre": "queue.h",
       "editable": false
     },
     {
@@ -40,7 +44,10 @@
     "crea_lista": "https://practicaveranog4-oss.github.io/DataArcade/#/listas",
     "sumaLista": "https://practicaveranog4-oss.github.io/DataArcade/#/listas",
     "eliminaElementos": "https://practicaveranog4-oss.github.io/DataArcade/#/listas",
-    "parentesisBalanceados": "https://practicaveranog4-oss.github.io/DataArcade/#/pilas-colas?nivel=3"
+    "parentesisBalanceados": "https://practicaveranog4-oss.github.io/DataArcade/#/pilas-colas?nivel=3",
+    "maximoLista": "https://practicaveranog4-oss.github.io/DataArcade/#/listas",
+    "invertirLista": "https://practicaveranog4-oss.github.io/DataArcade/#/listas",
+    "eliminaDuplicados": "https://practicaveranog4-oss.github.io/DataArcade/#/listas"
   },
   "visual": {
     "archivo": "oculto/vis.c",
@@ -50,7 +57,8 @@
       "List": 8,
       "Stack": 5,
       "int": 6,
-      "char": 7
+      "char": 7,
+      "Queue": 9
     }
   },
   "funciones": [
@@ -58,7 +66,12 @@
     "sumaLista",
     "eliminaElementos",
     "copia_pila",
-    "parentesisBalanceados"
+    "parentesisBalanceados",
+    "maximoLista",
+    "invertirLista",
+    "pilasIguales",
+    "eliminaDuplicados",
+    "invertirCola"
   ],
   "solucion": "oculto/solucion.enc",
   "comandos": [
@@ -129,6 +142,27 @@
     {
       "cat": "Pila",
       "texto": "while ((⟨*⟩ = pop(⟨Stack *⟩)) != NULL) {",
+      "bloque": true
+    },
+    {
+      "cat": "Cola",
+      "texto": "Queue * ⟨=aux|C|cola⟩ = create_queue();"
+    },
+    {
+      "cat": "Cola",
+      "texto": "enqueue(⟨Queue *⟩, ⟨*⟩);"
+    },
+    {
+      "cat": "Cola",
+      "texto": "void * ⟨=dato|d⟩ = dequeue(⟨Queue *⟩);"
+    },
+    {
+      "cat": "Cola",
+      "texto": "void * ⟨=dato|d⟩ = front(⟨Queue *⟩);"
+    },
+    {
+      "cat": "Cola",
+      "texto": "while (!isEmpty(⟨Queue *⟩)) {",
       "bloque": true
     },
     {
@@ -214,6 +248,14 @@
     {
       "cat": "Retorno",
       "texto": "return top(⟨Stack *⟩) == NULL;"
+    },
+    {
+      "cat": "Control",
+      "texto": "if (*⟨int *⟩ > ⟨int⟩) ⟨int⟩ = *⟨int *⟩;"
+    },
+    {
+      "cat": "Control",
+      "texto": "if (*⟨int *⟩ != *⟨int *⟩) ⟨int⟩ = 0;"
     }
   ],
   "pasos": [
@@ -873,6 +915,797 @@
             ]
           },
           "descripcion": "Entra: letras entre los paréntesis. Se espera: ignorar las letras y retornar 1."
+        }
+      ]
+    },
+    {
+      "titulo": "Extra 1. maximoLista",
+      "funciones": [
+        "maximoLista"
+      ],
+      "extra": true,
+      "enunciado": "Implementa `int maximoLista(List * L)`: retorna el **mayor** entero de la lista (de punteros a enteros), sin cambiar la lista. Si la lista está vacía, retorna 0.\n\nRecorre con `first` y `next`. Ojo con el valor inicial del máximo: si empiezas en 0, una lista con puros negativos da mal. Empieza con el primer elemento.",
+      "plantillas": {
+        "maximoLista": "int maximoLista(List *L) {\n   return 0;\n}\n"
+      },
+      "tests": [
+        {
+          "nombre": "el máximo de [3, 9, 2] es 9",
+          "entrada": {
+            "lista": [
+              3,
+              9,
+              2
+            ]
+          },
+          "llamadas": [
+            [
+              "maximoLista"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              9
+            ],
+            "lista": [
+              3,
+              9,
+              2
+            ]
+          },
+          "descripcion": "Entra: la lista de la figura. Se espera: retornar 9 sin cambiar la lista."
+        },
+        {
+          "nombre": "el máximo al comienzo",
+          "entrada": {
+            "lista": [
+              8,
+              1,
+              5
+            ]
+          },
+          "llamadas": [
+            [
+              "maximoLista"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              8
+            ],
+            "lista": [
+              8,
+              1,
+              5
+            ]
+          },
+          "descripcion": "Entra: [8, 1, 5], con el mayor en la posición 0. Se espera: retornar 8. Si te saltas el primer elemento, no lo encuentras."
+        },
+        {
+          "nombre": "el máximo al final",
+          "entrada": {
+            "lista": [
+              1,
+              5,
+              12
+            ]
+          },
+          "llamadas": [
+            [
+              "maximoLista"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              12
+            ],
+            "lista": [
+              1,
+              5,
+              12
+            ]
+          },
+          "descripcion": "Entra: [1, 5, 12], con el mayor al final. Se espera: retornar 12 (revisa que el recorrido llegue hasta el último)."
+        },
+        {
+          "nombre": "puros negativos: el máximo es -2",
+          "entrada": {
+            "lista": [
+              -5,
+              -2,
+              -8
+            ]
+          },
+          "llamadas": [
+            [
+              "maximoLista"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              -2
+            ],
+            "lista": [
+              -5,
+              -2,
+              -8
+            ]
+          },
+          "descripcion": "Entra: [-5, -2, -8]. Se espera: retornar -2. Si el máximo parte en 0, retornas 0, que no está en la lista: parte con el primer elemento."
+        },
+        {
+          "nombre": "un solo elemento",
+          "entrada": {
+            "lista": [
+              7
+            ]
+          },
+          "llamadas": [
+            [
+              "maximoLista"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              7
+            ],
+            "lista": [
+              7
+            ]
+          },
+          "descripcion": "Entra: una lista con un solo elemento. Se espera: retornar ese número."
+        },
+        {
+          "nombre": "una lista vacía retorna 0",
+          "entrada": {
+            "lista": []
+          },
+          "llamadas": [
+            [
+              "maximoLista"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              0
+            ],
+            "lista": []
+          },
+          "descripcion": "Entra: una lista vacía (first retorna NULL). Se espera: retornar 0 sin leer *NULL."
+        }
+      ]
+    },
+    {
+      "titulo": "Extra 2. invertirLista",
+      "funciones": [
+        "invertirLista"
+      ],
+      "extra": true,
+      "enunciado": "Implementa `void invertirLista(List * L)`: deja los elementos de la lista en el orden inverso, con los **mismos punteros** (no crees enteros nuevos).\n\nUna forma: pasa los elementos a una **pila auxiliar** (`create_stack()`) sacándolos con `popFront`, y después devuélvelos a la lista con `pushBack` sacándolos de la pila. Como la pila entrega primero el último que entró, quedan al revés.",
+      "plantillas": {
+        "invertirLista": "void invertirLista(List *L) {\n\n}\n"
+      },
+      "tests": [
+        {
+          "nombre": "invierte [1, 2, 3, 4]",
+          "entrada": {
+            "lista": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "llamadas": [
+            [
+              "invertirLista"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              4,
+              3,
+              2,
+              1
+            ]
+          },
+          "descripcion": "Entra: la lista de la figura. Se espera: que quede [4, 3, 2, 1], con los mismos punteros."
+        },
+        {
+          "nombre": "con una cantidad impar: [5, 7, 9]",
+          "entrada": {
+            "lista": [
+              5,
+              7,
+              9
+            ]
+          },
+          "llamadas": [
+            [
+              "invertirLista"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              9,
+              7,
+              5
+            ]
+          },
+          "descripcion": "Entra: tres elementos. Se espera: que quede [9, 7, 5]; el del medio no se mueve."
+        },
+        {
+          "nombre": "con repetidos: [2, 2, 1]",
+          "entrada": {
+            "lista": [
+              2,
+              2,
+              1
+            ]
+          },
+          "llamadas": [
+            [
+              "invertirLista"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              1,
+              2,
+              2
+            ]
+          },
+          "descripcion": "Entra: dos 2 seguidos. Se espera: que quede [1, 2, 2]."
+        },
+        {
+          "nombre": "un solo elemento",
+          "entrada": {
+            "lista": [
+              7
+            ]
+          },
+          "llamadas": [
+            [
+              "invertirLista"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              7
+            ]
+          },
+          "descripcion": "Entra: una lista con un solo elemento. Se espera: que no cambie."
+        },
+        {
+          "nombre": "lista vacía",
+          "entrada": {
+            "lista": []
+          },
+          "llamadas": [
+            [
+              "invertirLista"
+            ]
+          ],
+          "salida": {
+            "lista": []
+          },
+          "descripcion": "Entra: una lista vacía. Se espera: que siga vacía (y que no se caiga al sacar de una lista vacía)."
+        }
+      ]
+    },
+    {
+      "titulo": "Extra 3. pilasIguales",
+      "funciones": [
+        "pilasIguales"
+      ],
+      "extra": true,
+      "enunciado": "Implementa `int pilasIguales(Stack * P1, Stack * P2)`: retorna 1 si las dos pilas tienen los mismos enteros en el mismo orden, y 0 si no. Al terminar, **las dos pilas deben quedar como estaban**.\n\nUsa solo `push`, `pop` y `top`. Ve sacando de ambas a la vez y comparando los enteros (`*(int *)dato`); guarda lo que sacas en pilas auxiliares para devolverlo después. Si una se vacía antes que la otra, no son iguales.",
+      "plantillas": {
+        "pilasIguales": "int pilasIguales(Stack *P1, Stack *P2) {\n   return 0;\n}\n"
+      },
+      "tests": [
+        {
+          "nombre": "[3, 2, 1] y [3, 2, 1] son iguales",
+          "entrada": {
+            "pilas": {
+              "P1": [
+                3,
+                2,
+                1
+              ],
+              "P2": [
+                3,
+                2,
+                1
+              ]
+            }
+          },
+          "llamadas": [
+            [
+              "pilasIguales"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              1
+            ],
+            "pilas": {
+              "P1": [
+                3,
+                2,
+                1
+              ],
+              "P2": [
+                3,
+                2,
+                1
+              ]
+            }
+          },
+          "descripcion": "Entra: dos pilas con los mismos enteros (en memorias distintas). Se espera: retornar 1 y que las dos pilas queden como estaban. Compara los enteros (*x == *y), no los punteros."
+        },
+        {
+          "nombre": "distinto un elemento del medio",
+          "entrada": {
+            "pilas": {
+              "P1": [
+                3,
+                2,
+                1
+              ],
+              "P2": [
+                3,
+                5,
+                1
+              ]
+            }
+          },
+          "llamadas": [
+            [
+              "pilasIguales"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              0
+            ],
+            "pilas": {
+              "P1": [
+                3,
+                2,
+                1
+              ],
+              "P2": [
+                3,
+                5,
+                1
+              ]
+            }
+          },
+          "descripcion": "Entra: P1 = [3, 2, 1] y P2 = [3, 5, 1]. Se espera: retornar 0 y que las dos pilas queden como estaban (lo que sacaste hay que devolverlo)."
+        },
+        {
+          "nombre": "mismos elementos en otro orden",
+          "entrada": {
+            "pilas": {
+              "P1": [
+                1,
+                2,
+                3
+              ],
+              "P2": [
+                3,
+                2,
+                1
+              ]
+            }
+          },
+          "llamadas": [
+            [
+              "pilasIguales"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              0
+            ],
+            "pilas": {
+              "P1": [
+                1,
+                2,
+                3
+              ],
+              "P2": [
+                3,
+                2,
+                1
+              ]
+            }
+          },
+          "descripcion": "Entra: los mismos enteros en orden inverso. Se espera: retornar 0: importa el orden."
+        },
+        {
+          "nombre": "P2 tiene uno más (abajo)",
+          "entrada": {
+            "pilas": {
+              "P1": [
+                4,
+                6
+              ],
+              "P2": [
+                4,
+                6,
+                8
+              ]
+            }
+          },
+          "llamadas": [
+            [
+              "pilasIguales"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              0
+            ],
+            "pilas": {
+              "P1": [
+                4,
+                6
+              ],
+              "P2": [
+                4,
+                6,
+                8
+              ]
+            }
+          },
+          "descripcion": "Entra: P1 = [4, 6] y P2 = [4, 6, 8]. Se espera: retornar 0. Los primeros coinciden, pero a P2 le sobra uno al fondo."
+        },
+        {
+          "nombre": "P1 tiene uno más (abajo)",
+          "entrada": {
+            "pilas": {
+              "P1": [
+                4,
+                6,
+                8
+              ],
+              "P2": [
+                4,
+                6
+              ]
+            }
+          },
+          "llamadas": [
+            [
+              "pilasIguales"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              0
+            ],
+            "pilas": {
+              "P1": [
+                4,
+                6,
+                8
+              ],
+              "P2": [
+                4,
+                6
+              ]
+            }
+          },
+          "descripcion": "Entra: P1 = [4, 6, 8] y P2 = [4, 6]. Se espera: retornar 0 y que P1 conserve sus 3 elementos."
+        },
+        {
+          "nombre": "dos pilas vacías son iguales",
+          "entrada": {
+            "pilas": {
+              "P1": [],
+              "P2": []
+            }
+          },
+          "llamadas": [
+            [
+              "pilasIguales"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              1
+            ],
+            "pilas": {
+              "P1": [],
+              "P2": []
+            }
+          },
+          "descripcion": "Entra: dos pilas vacías. Se espera: retornar 1."
+        },
+        {
+          "nombre": "una vacía y otra no",
+          "entrada": {
+            "pilas": {
+              "P1": [],
+              "P2": [
+                1
+              ]
+            }
+          },
+          "llamadas": [
+            [
+              "pilasIguales"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              0
+            ],
+            "pilas": {
+              "P1": [],
+              "P2": [
+                1
+              ]
+            }
+          },
+          "descripcion": "Entra: P1 vacía y P2 = [1]. Se espera: retornar 0 sin cambiar P2."
+        }
+      ]
+    },
+    {
+      "titulo": "Extra 4. eliminaDuplicados",
+      "funciones": [
+        "eliminaDuplicados"
+      ],
+      "extra": true,
+      "enunciado": "Implementa `void eliminaDuplicados(List * L)`: deja en la lista solo la **primera aparición** de cada entero; las repeticiones que vienen después se eliminan. El orden de los que quedan no cambia: `[3, 1, 3, 2, 1]` queda `[3, 1, 2]`.\n\nNo puedes recorrer la misma lista con dos `first`/`next` a la vez (comparten `current`). Usa una **lista auxiliar** con los valores ya vistos: recorre `L`; si el dato ya está en la auxiliar, elimínalo con `popCurrent`; si no, agrégalo a la auxiliar.",
+      "plantillas": {
+        "eliminaDuplicados": "void eliminaDuplicados(List *L) {\n\n}\n"
+      },
+      "tests": [
+        {
+          "nombre": "[3, 1, 3, 2, 1] queda [3, 1, 2]",
+          "entrada": {
+            "lista": [
+              3,
+              1,
+              3,
+              2,
+              1
+            ]
+          },
+          "llamadas": [
+            [
+              "eliminaDuplicados"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              3,
+              1,
+              2
+            ]
+          },
+          "descripcion": "Entra: la lista de la figura. Se espera: eliminar el segundo 3 y el segundo 1, y que quede [3, 1, 2] en ese orden."
+        },
+        {
+          "nombre": "repetidos seguidos: [5, 5, 5, 2]",
+          "entrada": {
+            "lista": [
+              5,
+              5,
+              5,
+              2
+            ]
+          },
+          "llamadas": [
+            [
+              "eliminaDuplicados"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              5,
+              2
+            ]
+          },
+          "descripcion": "Entra: tres 5 seguidos. Se espera: que quede [5, 2]. Después de popCurrent, current queda en el anterior: un solo next llega al siguiente."
+        },
+        {
+          "nombre": "el repetido al final: [1, 2, 3, 1]",
+          "entrada": {
+            "lista": [
+              1,
+              2,
+              3,
+              1
+            ]
+          },
+          "llamadas": [
+            [
+              "eliminaDuplicados"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              1,
+              2,
+              3
+            ]
+          },
+          "descripcion": "Entra: el 1 se repite en la última posición. Se espera: que quede [1, 2, 3]."
+        },
+        {
+          "nombre": "sin repetidos, no cambia",
+          "entrada": {
+            "lista": [
+              4,
+              8,
+              6
+            ]
+          },
+          "llamadas": [
+            [
+              "eliminaDuplicados"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              4,
+              8,
+              6
+            ]
+          },
+          "descripcion": "Entra: [4, 8, 6], sin repetidos. Se espera: que la lista no cambie."
+        },
+        {
+          "nombre": "todos iguales: queda uno",
+          "entrada": {
+            "lista": [
+              9,
+              9,
+              9
+            ]
+          },
+          "llamadas": [
+            [
+              "eliminaDuplicados"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              9
+            ]
+          },
+          "descripcion": "Entra: [9, 9, 9]. Se espera: que quede solo [9]."
+        },
+        {
+          "nombre": "lista vacía",
+          "entrada": {
+            "lista": []
+          },
+          "llamadas": [
+            [
+              "eliminaDuplicados"
+            ]
+          ],
+          "salida": {
+            "lista": []
+          },
+          "descripcion": "Entra: una lista vacía. Se espera: que siga vacía."
+        }
+      ]
+    },
+    {
+      "titulo": "Extra 5. invertirCola",
+      "funciones": [
+        "invertirCola"
+      ],
+      "extra": true,
+      "enunciado": "Implementa `void invertirCola(Queue * C)`: deja la cola en el orden inverso (el que estaba al final queda en el frente), con los mismos punteros.\n\nLa cola está en `queue.h`: `enqueue` agrega al final, `dequeue` saca del frente, `front` mira el frente sin sacarlo e `isEmpty` dice si está vacía. Usa una **pila auxiliar**: saca todo de la cola y apílalo; después saca de la pila y vuelve a encolar.",
+      "plantillas": {
+        "invertirCola": "void invertirCola(Queue *C) {\n\n}\n"
+      },
+      "tests": [
+        {
+          "nombre": "invierte la cola [1, 2, 3] (frente 1)",
+          "entrada": {
+            "colas": {
+              "C": [
+                1,
+                2,
+                3
+              ]
+            }
+          },
+          "llamadas": [
+            [
+              "invertirCola"
+            ]
+          ],
+          "salida": {
+            "colas": {
+              "C": [
+                3,
+                2,
+                1
+              ]
+            }
+          },
+          "descripcion": "Entra: la cola de la figura, con 1 en el frente. Se espera: que quede [3, 2, 1], con 3 en el frente y los mismos punteros."
+        },
+        {
+          "nombre": "con repetidos: [4, 4, 7, 1]",
+          "entrada": {
+            "colas": {
+              "C": [
+                4,
+                4,
+                7,
+                1
+              ]
+            }
+          },
+          "llamadas": [
+            [
+              "invertirCola"
+            ]
+          ],
+          "salida": {
+            "colas": {
+              "C": [
+                1,
+                7,
+                4,
+                4
+              ]
+            }
+          },
+          "descripcion": "Entra: una cola con dos 4 seguidos. Se espera: que quede [1, 7, 4, 4]."
+        },
+        {
+          "nombre": "un solo elemento",
+          "entrada": {
+            "colas": {
+              "C": [
+                7
+              ]
+            }
+          },
+          "llamadas": [
+            [
+              "invertirCola"
+            ]
+          ],
+          "salida": {
+            "colas": {
+              "C": [
+                7
+              ]
+            }
+          },
+          "descripcion": "Entra: una cola con un solo elemento. Se espera: que no cambie."
+        },
+        {
+          "nombre": "cola vacía",
+          "entrada": {
+            "colas": {
+              "C": []
+            }
+          },
+          "llamadas": [
+            [
+              "invertirCola"
+            ]
+          ],
+          "salida": {
+            "colas": {
+              "C": []
+            }
+          },
+          "descripcion": "Entra: una cola vacía. Se espera: que siga vacía."
         }
       ]
     }

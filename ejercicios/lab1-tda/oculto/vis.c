@@ -48,7 +48,7 @@ static int __valido(void * p, unsigned long tam) {
 #define __MAXE 8
 static void * __eptr[__MAXE];
 static const char * __enom[__MAXE];
-static int __etipo[__MAXE];   // 0 List, 1 Stack, 2 texto (char *)
+static int __etipo[__MAXE];   // 0 List, 1 Stack, 2 texto (char *), 3 Queue
 static int __ne;
 void nombrar(void * p, const char * nombre, int tipo) {
     for (int i = 0; i < __ne; i++) if (__eptr[i] == p || __enom[i] == nombre) { __eptr[i] = p; __enom[i] = nombre; __etipo[i] = tipo; return; }
@@ -90,7 +90,7 @@ static void __textoJson(char * s) {
     printf("\"}");
 }
 
-// Variables: tipos[k] = 1 void * (dato), 2 entero, 3 double, 5 Stack *, 6 int *, 7 char *, 8 List *.
+// Variables: tipos[k] = 1 void * (dato), 2 entero, 3 double, 5 Stack *, 6 int *, 7 char *, 8 List *, 9 Queue *.
 static void __volcarCon(const char * marca, int linea, List * L, const char * nomL, int nv, const char ** nombres, void ** ptrs,
                         const int * tipos, const long * ents, const double * dbls) {
     fflush(stdout);
@@ -103,7 +103,7 @@ static void __volcarCon(const char * marca, int linea, List * L, const char * no
         if (__etipo[i] == 2) { cadena = __enom[i]; textoCadena = (char *)__eptr[i]; continue; }
         if (!primera) printf(",");
         primera = 0;
-        __lista(__enom[i], __etipo[i] == 1 ? "Stack" : "List", (List *)__eptr[i]);
+        __lista(__enom[i], __etipo[i] == 1 ? "Stack" : __etipo[i] == 3 ? "Queue" : "List", (List *)__eptr[i]);
     }
     // las de la función que el test no conoce (una pila auxiliar, la lista que se está creando…)
     void * vistos[20]; int nvi = 0;
@@ -111,7 +111,7 @@ static void __volcarCon(const char * marca, int linea, List * L, const char * no
         void * p = k < 0 ? (void *)L : ptrs[k];
         int t = k < 0 ? 8 : tipos[k];
         const char * nom = k < 0 ? nomL : nombres[k];
-        if ((t != 5 && t != 8) || p == NULL || nom == NULL) continue;
+        if ((t != 5 && t != 8 && t != 9) || p == NULL || nom == NULL) continue;
         int conocida = 0;
         for (int i = 0; i < __ne; i++) if (__eptr[i] == p) conocida = 1;
         for (int j = 0; j < nvi; j++) if (vistos[j] == p) conocida = 1;
@@ -119,7 +119,7 @@ static void __volcarCon(const char * marca, int linea, List * L, const char * no
         if (nvi < 20) vistos[nvi++] = p;
         if (!primera) printf(",");
         primera = 0;
-        __lista(nom, t == 5 ? "Stack" : "List", (List *)p);
+        __lista(nom, t == 5 ? "Stack" : t == 9 ? "Queue" : "List", (List *)p);
     }
     printf("]");
     if (cadena) {
@@ -137,7 +137,7 @@ static void __volcarCon(const char * marca, int linea, List * L, const char * no
         if (nom == NULL) continue;
         printf(nimp++ ? ",{" : "{");
         printf("\"nombre\":\"%s\",", nom);
-        if (t == 5 || t == 8) {   // apunta a una lista o pila: cuál (por su dirección)
+        if (t == 5 || t == 8 || t == 9) {   // apunta a una lista, pila o cola: cuál (por su dirección)
             if (p == NULL) printf("\"lista\":null");
             else printf("\"lista\":%lu", (unsigned long)(uintptr_t)p);
         }

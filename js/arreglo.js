@@ -9,7 +9,7 @@ const lista = l => `[${(l ?? []).join(', ')}]`;
 
 // ---------- Tests declarativos ----------
 //   entrada: {} (la lista la crea la llamada, p. ej. crea_lista) · {lista: [3, 1, 3]}
-//            · {pilas: {P1: [3, 2, 1], P2: []}} (cada pila desde el tope) · {cadena: "([)]"}
+//            · {pilas: {P1: [3, 2, 1], P2: []}} (cada pila desde el tope) · {colas: {C: [1, 2, 3]}} (desde el frente) · {cadena: "([)]"}
 //   llamadas: [["sumaLista"]] · [["eliminaElementos", 3]] · [["copia_pila"]]   (los argumentos enteros van después)
 //   salida: {retornos: [7]} (si la función retorna un entero), {lista: [...]}, {pilas: {P1: [...], P2: [...]}},
 //           {punterosDistintos: true} (cada elemento con su propio malloc),
@@ -25,6 +25,11 @@ export function generarTestArreglo(t, retornos) {
     lineas.push(datos.length ? `int v${p}[] = {${datos.join(', ')}};` : '', `Stack * ${p} = pilaCon(${datos.length}, ${datos.length ? 'v' + p : 'NULL'});   // desde el tope`,
       `nombrar(${p}, "${p}", 1);`, `void * antes${p}[100]; guardarPunteros(${p}, antes${p});`);
     args.push(p);
+  }
+  for (const [c, datos] of Object.entries(e.colas ?? {})) {
+    lineas.push(datos.length ? `int v${c}[] = {${datos.join(', ')}};` : '', `Queue * ${c} = colaCon(${datos.length}, ${datos.length ? 'v' + c : 'NULL'});   // desde el frente`,
+      `nombrar(${c}, "${c}", 3);`);
+    args.push(c);
   }
   if (typeof e.cadena === 'string') { lineas.push(`char cadena[] = ${cadenaC(e.cadena)};`, 'nombrar(cadena, "cadena", 2);'); args.push('cadena'); }
   let k = 0;
@@ -44,6 +49,10 @@ export function generarTestArreglo(t, retornos) {
     lineas.push(`mostrarPila("${p}", ${p});`);
     esperado.push(`${p}: ${lista(datos)} (tope: ${datos.length ? datos[0] : 'ninguno'})`);
   }
+  for (const [c, datos] of Object.entries(s.colas ?? {})) {
+    lineas.push(`mostrarCola("${c}", ${c});`);
+    esperado.push(`${c}: ${lista(datos)} (frente: ${datos.length ? datos[0] : 'ninguno'})`);
+  }
   for (const [p, de] of Object.entries(s.punteros ?? {})) {
     lineas.push(`mismosPunteros("${p}", ${p}, "${de}", antes${de});`);
     esperado.push(`${p} ${p === de ? 'conserva sus punteros' : `tiene los mismos punteros que ${de}`}: sí`);
@@ -56,10 +65,11 @@ export function describirTestArreglo(t) {
   const partes = o => Object.entries(o ?? {}).map(([p, d]) => `${p} ${lista(d)}`).join(', ');
   const entrada = Array.isArray(e.lista) ? `L = ${lista(e.lista)}`
     : e.pilas ? partes(e.pilas)
+    : e.colas ? partes(e.colas)
     : typeof e.cadena === 'string' ? `cadena "${e.cadena}"` : 'sin lista';
-  const llamadas = (t.llamadas ?? []).map(([f, ...a]) => `${f}(${[...(Array.isArray(e.lista) ? ['L'] : []), ...Object.keys(e.pilas ?? {}), ...(typeof e.cadena === 'string' ? ['cadena'] : []), ...a].join(', ')})`).join(', ');
+  const llamadas = (t.llamadas ?? []).map(([f, ...a]) => `${f}(${[...(Array.isArray(e.lista) ? ['L'] : []), ...Object.keys(e.pilas ?? {}), ...Object.keys(e.colas ?? {}), ...(typeof e.cadena === 'string' ? ['cadena'] : []), ...a].join(', ')})`).join(', ');
   const rets = (s.retornos ?? []).map(valorTexto);
-  const queda = Array.isArray(s.lista) ? `queda ${lista(s.lista)}` : s.pilas ? `quedan ${partes(s.pilas)}` : '';
+  const queda = Array.isArray(s.lista) ? `queda ${lista(s.lista)}` : s.pilas ? `quedan ${partes(s.pilas)}` : s.colas ? `queda ${partes(s.colas)}` : '';
   const salida = [rets.length ? `retorna ${rets.join(', ')}` : '', queda].filter(Boolean).join('; ');
   return { entrada, llamadas, salida };
 }
@@ -73,6 +83,7 @@ export function estadoEntradaArreglo(t) {
   const listas = [];
   if (Array.isArray(e.lista)) listas.push({ nombre: 'L', tipo: 'List', datos: e.lista });
   for (const [p, d] of Object.entries(e.pilas ?? {})) listas.push({ nombre: p, tipo: 'Stack', datos: d });
+  for (const [c, d] of Object.entries(e.colas ?? {})) listas.push({ nombre: c, tipo: 'Queue', datos: d });
   const cadena = typeof e.cadena === 'string' ? { nombre: 'cadena', texto: e.cadena } : null;
   return listas.length || cadena ? { listas, cadena } : null;
 }
@@ -81,6 +92,7 @@ export function estadoSalidaArreglo(t) {
   const listas = [];
   if (Array.isArray(s.lista)) listas.push({ nombre: 'L', tipo: 'List', datos: s.lista });
   for (const [p, d] of Object.entries(s.pilas ?? {})) listas.push({ nombre: p, tipo: 'Stack', datos: d });
+  for (const [c, d] of Object.entries(s.colas ?? {})) listas.push({ nombre: c, tipo: 'Queue', datos: d });
   return { listas, cadena: null };
 }
 export function textoEsperadoArreglo(t) {
@@ -96,6 +108,7 @@ export function esperadoArreglo(estado, salida) {
   const partes = [];
   if (Array.isArray(salida?.lista)) partes.push(`L = ${lista(salida.lista)}`);
   for (const [p, d] of Object.entries(salida?.pilas ?? {})) partes.push(`${p} = ${lista(d)}`);
+  for (const [c, d] of Object.entries(salida?.colas ?? {})) partes.push(`${c} = ${lista(d)}`);
   return partes.length ? { texto: `→ queda ${partes.join(', ')}` } : {};
 }
 
@@ -105,7 +118,7 @@ export function compararArreglo(estado, salida) {
   const de = n => (estado?.listas ?? []).find(l => l.nombre === n);
   const quiere = {};
   if (Array.isArray(salida?.lista)) quiere.L = salida.lista;
-  Object.assign(quiere, salida?.pilas ?? {});
+  Object.assign(quiere, salida?.pilas ?? {}, salida?.colas ?? {});
   for (const [n, datos] of Object.entries(quiere)) {
     const l = de(n);
     const ok = l && Array.isArray(l.datos) && l.datos.length === datos.length && l.datos.every((d, i) => d === datos[i]);
@@ -120,7 +133,7 @@ export function compararArreglo(estado, salida) {
   }
   return { marcas, fallas };
 }
-export const nombresFallasArreglo = new Proxy({}, { get: (_, k) => String(k).startsWith('punteros:') ? `los punteros de ${String(k).slice(9)} (deben ser los mismos, no copias)` : k === 'L' ? 'la lista L' : `la pila ${String(k)}` });
+export const nombresFallasArreglo = new Proxy({}, { get: (_, k) => String(k).startsWith('punteros:') ? `los punteros de ${String(k).slice(9)} (deben ser los mismos, no copias)` : k === 'L' ? 'la lista L' : /^C\d*$/.test(String(k)) ? `la cola ${String(k)}` : `la pila ${String(k)}` });
 
 // Variables de la función: enteros, datos (el entero o carácter al que apunta) y a qué estructura apunta cada puntero.
 // El programa se cayó en esta línea: ¿usa *p con un p que vale NULL? (#51: p. ej. pop de una pila vacía)
@@ -191,6 +204,20 @@ export function svgArreglo(estado, nombre, opciones = {}) {
       zona(l, 0, y, X0 + CW + 4, Math.max(d.length, 1) * CH + 4);
       y += Math.max(d.length, 1) * CH + GAP;
       ancho = Math.max(ancho, X0 + CW + 76);
+    } else if (l.tipo === 'Queue') {   // la cola, horizontal: el frente a la izquierda, el final a la derecha
+      nombreY(l, y + 14 + CH / 2 + 6);
+      d.forEach((v, i) => celda(X0 + i * CW, y + 14, CW, elemTexto(v), '', marca));
+      if (d.length) {
+        s.push(`<text x="${X0 + CW / 2}" y="${y + 10}" class="dir">frente</text>`);
+        if (d.length > 1) s.push(`<text x="${X0 + (d.length - 1) * CW + CW / 2}" y="${y + 10}" class="dir">final</text>`);
+      } else {
+        s.push(`<rect x="${X0}" y="${y + 14}" width="${CW}" height="${CH}" class="nodo fuera"/>`);
+        if (marca) s.push(`<rect x="${X0 + 1}" y="${y + 15}" width="${CW - 2}" height="${CH - 2}" class="celda ${marca}"/>`);
+      }
+      if (!d.length) s.push(`<text x="${X0 + CW + 8}" y="${y + 14 + CH / 2 + 4}" class="nota-svg">vacía</text>`);   // con datos, «frente» y «final» ya dicen por dónde sale y entra
+      zona(l, 0, y + 10, X0 + Math.max(d.length, 1) * CW + 2, CH + 8);
+      y += 14 + CH + GAP;
+      ancho = Math.max(ancho, X0 + Math.max(d.length, 1) * CW + 70);
     } else {   // la lista, horizontal, con el índice encima y current marcado
       nombreY(l, y + 14 + CH / 2 + 6);
       const cur = Number.isInteger(l.current) ? l.current : null;
