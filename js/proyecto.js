@@ -393,11 +393,18 @@ export function instrumentarFuncion(texto, nombre, ej, revisar = true, soloRevis
   const CODIGO = { nodo: 0, dato: 1, int: 2, double: 3, texto: 4 };
   const codigo = c => c.startsWith('extra:') ? extra[c.slice(6)] : CODIGO[c];
   const arg = (x, valor = x.nombre) => `, ${codigo(x.clase)}, "${x.nombre}", ${x.clase === 'int' ? `(long)(${valor})` : x.clase === 'double' ? `(double)(${valor})` : `(void *)(${valor})`}`;
+  // La estructura que llega como parámetro se dibuja desde la dirección con que llegó (__ini_tree): si el
+  // estudiante le asigna otra cosa al parámetro (tree = NULL), cambia su copia local, no la estructura de
+  // quien llamó, y el dibujo no debe «desplomarse» (prueba presencial del 17/12). No se pasa el parámetro
+  // como etiqueta de nodo: vis.c registraría su dirección como un nodo más.
+  const paramsEst = new Set(vars.filter(x => x.clase === 'lista').map(x => x.nombre));
   const volcado = (n, extra = []) => {   // una expresión (sirve también dentro de una condición)
-    const lista = [...vars].reverse().find(x => x.clase === 'lista')?.nombre ?? `(${v.tipo} *)0`;
+    const nom = [...vars].reverse().find(x => x.clase === 'lista')?.nombre;
+    const lista = nom == null ? `(${v.tipo} *)0` : paramsEst.has(nom) ? `__ini_${nom}` : nom;
     const vs = vars.filter(x => x.clase !== 'lista').slice(-14);
     return `__volcarv(${n}, ${lista}, ${vs.length + extra.length}${vs.map(x => arg(x)).join('')}${extra.map(x => arg(x, x.valor)).join('')})`;
   };
+  const inicios = [...paramsEst].map(p => `${v.tipo} * __ini_${p} = ${p}; `).join('');
   // lo que retorna la función: se guarda en __r y se muestra como «return»
   const r = fn.retorno, claseRet = clase(r.base, r.ptr);
   const tipoRet = claseRet && claseRet !== 'lista' ? `${r.base} ${'*'.repeat(r.ptr)}`.trim() : null;
@@ -414,7 +421,7 @@ export function instrumentarFuncion(texto, nombre, ej, revisar = true, soloRevis
     let linea = m[i];
     if (i === l0) {   // la línea de la cabecera: el volcado «al entrar» va justo después de la {
       const c = fn.cuerpo - (texto.lastIndexOf('\n', fn.cuerpo - 1) + 1);
-      if (!soloRevision) lineas[i] = lineas[i].slice(0, c) + ' ' + volcado(i + 1) + ';' + lineas[i].slice(c);
+      if (!soloRevision) lineas[i] = lineas[i].slice(0, c) + ' ' + inicios + volcado(i + 1) + ';' + lineas[i].slice(c);
       linea = m[i].slice(c);
     }
     const antes = prof;
