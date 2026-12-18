@@ -829,3 +829,8 @@ h3.rotulo-funcion { margin: 10px 0 4px; font-weight: 600; }
 .logo .logo-nodo { fill: var(--sobre-acento); }
 header h1 { display: flex; align-items: center; gap: 8px; }
 .cabecera-movil .logo { width: 32px; height: 32px; }
+
+/* Modo profesor: la solución del curso cambió y se cargó la nueva (#78) */
+.aviso-solucion { margin: 8px 0 4px; padding: 8px 10px; border: 1px solid var(--acento); border-radius: 8px; background: color-mix(in srgb, var(--acento) 10%, transparent); font-size: 13px; line-height: 1.4; display: flex; gap: 8px; align-items: flex-start; }
+.aviso-solucion[hidden] { display: none; }
+.aviso-solucion button { margin-left: auto; border: none; background: none; font-size: 16px; line-height: 1; cursor: pointer; color: inherit; padding: 0 2px; }
