@@ -50,5 +50,6 @@
  "eliminarRaiz|la raíz tiene solo hijo derecho: 8213 es la nueva raíz": "Entra: 5239 con solo hijo derecho 8213 (que tiene a 6980). Se espera: que root pase a 8213 y su parent quede en NULL.",
  "eliminarRaiz|la raíz tiene solo hijo izquierdo: 1273 es la nueva raíz": "Entra: 5239 con solo hijo izquierdo 1273 (que tiene a 900). Se espera: que root pase a 1273 y su parent quede en NULL.",
  "eliminarRaiz|un solo nodo: el árbol queda vacío": "Entra: un árbol de un solo nodo. Se espera: que root quede en NULL.",
- "eliminarRaiz|un árbol vacío no cambia": "Entra: un árbol vacío (root en NULL). Se espera: que siga vacío, sin seguir ningún puntero NULL."
+ "eliminarRaiz|un árbol vacío no cambia": "Entra: un árbol vacío (root en NULL). Se espera: que siga vacío, sin seguir ningún puntero NULL.",
+ "contarHojas|la raíz con un solo hijo no es hoja: 2": "Entra: 50 con solo hijo izquierdo 30, que tiene a 20 y 40. Se espera: retornar 2. A 50 le falta un hijo, pero no es hoja: una hoja no tiene ninguno (left y right en NULL)."
 }

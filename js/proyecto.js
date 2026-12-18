@@ -403,9 +403,15 @@ export function instrumentarFuncion(texto, nombre, ej, revisar = true, soloRevis
     const nom = [...paramsEst][0] ?? [...vars].reverse().find(x => x.clase === 'lista')?.nombre;
     const lista = nom == null ? `(${v.tipo} *)0` : paramsEst.has(nom) ? `__ini_${nom}` : nom;
     const vs = vars.filter(x => x.clase !== 'lista').slice(-14);
+    extra = [...otrasEst, ...extra];
     return `__volcarv(${n}, ${lista}, ${vs.length + extra.length}${vs.map(x => arg(x)).join('')}${extra.map(x => arg(x, x.valor)).join('')})`;
   };
   const inicios = [...paramsEst].map(p => `${v.tipo} * __ini_${p} = ${p}; `).join('');
+  // otra estructura del mismo tipo como parámetro (concatenar(list, otra)): se dibuja solo la primera, pero los
+  // nodos de las demás se ven sueltos, marcados «otra->head» y «otra->tail» (si el tipo tiene head y tail)
+  const campos = ej.estructuras?.[v.tipo] ?? {};
+  const otrasEst = nodo && campos.head === nodo && campos.tail === nodo ? [...paramsEst].slice(1).flatMap(p => ['head', 'tail']
+    .map(c => ({ nombre: `${p}->${c}`, clase: 'nodo', valor: `(__ini_${p} ? __ini_${p}->${c} : 0)` }))) : [];
   // lo que retorna la función: se guarda en __r y se muestra como «return»
   const r = fn.retorno, claseRet = clase(r.base, r.ptr);
   const tipoRet = claseRet && claseRet !== 'lista' ? `${r.base} ${'*'.repeat(r.ptr)}`.trim() : null;
