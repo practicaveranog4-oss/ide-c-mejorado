@@ -172,10 +172,11 @@ const pasos = [
       T('un árbol vacío tiene 0', [], ['contarHojas', 'root']),
       T('solo el subárbol de 8213: 1 hoja', B, ['contarHojas', 'root->right']),
       T('una «lista» hacia la derecha: 1 hoja', [10, 20, 30, 40], ['contarHojas', 'root']),
+      T('la raíz con un solo hijo no es hoja: 2', [50, 30, 20, 40], ['contarHojas', 'root']),
     ],
     plantillas: { contarHojas: 'int contarHojas(TreeNode * x) {\n   return 0;\n}\n' } },
   { titulo: 'Extra 3. eliminarRaiz', funciones: ['eliminarRaiz'], extra: true,
-    enunciado: 'Implementa `void eliminarRaiz(TreeMap * tree)`: elimina la **raíz** del árbol (actividad de la semana 7 del curso). Si el árbol está vacío, no hace nada.\n\nUsa tu `removeNode(tree, tree->root)`: ya resuelve los tres casos (sin hijos, un hijo, dos hijos). Piensa qué pasa en cada uno cuando el nodo es la raíz: con dos hijos, la raíz toma la clave de su sucesor; con un hijo, el hijo pasa a ser `root` (y su `parent` queda en `NULL`); sin hijos, el árbol queda vacío.',
+    enunciado: 'Implementa `void eliminarRaiz(TreeMap * tree)`: elimina la **raíz** del árbol. Si el árbol está vacío, no hace nada.\n\nUsa tu `removeNode(tree, tree->root)`: ya resuelve los tres casos (sin hijos, un hijo, dos hijos). Piensa qué pasa en cada uno cuando el nodo es la raíz: con dos hijos, la raíz toma la clave de su sucesor; con un hijo, el hijo pasa a ser `root` (y su `parent` queda en `NULL`); sin hijos, el árbol queda vacío.',
     tests: [
       T('la raíz tiene dos hijos: 6980 sube a la raíz', B, ['eliminarRaiz'], { revisarCurrent: false }),
       T('la raíz tiene solo hijo derecho: 8213 es la nueva raíz', [5239, 8213, 6980], ['eliminarRaiz'], { revisarCurrent: false }),

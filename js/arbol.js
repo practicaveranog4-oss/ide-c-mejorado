@@ -219,6 +219,9 @@ export function svgArbol(estado, nombre, opciones = {}) {
     // la función no ve el TreeMap (minimum recibe un nodo): el árbol se arma subiendo por parent
     // desde el nodo al que apunta su variable, para que se vea con su forma y no «fuera del árbol»
     let r = vars.find(v => v.nombre !== 'return' && Number.isInteger(v.ptr) && ns[v.ptr])?.ptr;
+    // si ninguna variable apunta a un nodo (x llegó NULL, p. ej. en la recursión de contarHojas), se parte
+    // del nodo sin padre: el árbol se dibuja igual, en vez de dejar todos sus nodos «fuera del árbol»
+    if (!Number.isInteger(r)) { const sinPadre = ns.findIndex(n => !Number.isInteger(n.parent)); if (sinPadre >= 0) r = sinPadre; }
     for (const vistos = new Set(); Number.isInteger(ns[r]?.parent) && ns[ns[r].parent] && !vistos.has(r); r = ns[r].parent) vistos.add(r);
     if (Number.isInteger(r)) bajar(r, 0, null);
   }

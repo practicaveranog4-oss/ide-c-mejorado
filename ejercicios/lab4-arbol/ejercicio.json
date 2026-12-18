@@ -1530,6 +1530,35 @@
             ]
           },
           "descripcion": "Entra: 10, 20, 30, 40, cada uno hijo derecho del anterior. Se espera: retornar 1; solo 40 no tiene hijos."
+        },
+        {
+          "nombre": "la raíz con un solo hijo no es hoja: 2",
+          "entrada": {
+            "arbol": [
+              50,
+              30,
+              20,
+              40
+            ]
+          },
+          "llamadas": [
+            [
+              "contarHojas",
+              "root"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              2
+            ],
+            "arbol": [
+              50,
+              30,
+              20,
+              40
+            ]
+          },
+          "descripcion": "Entra: 50 con solo hijo izquierdo 30, que tiene a 20 y 40. Se espera: retornar 2. A 50 le falta un hijo, pero no es hoja: una hoja no tiene ninguno (left y right en NULL)."
         }
       ],
       "plantillas": {
@@ -1542,7 +1571,7 @@
         "eliminarRaiz"
       ],
       "extra": true,
-      "enunciado": "Implementa `void eliminarRaiz(TreeMap * tree)`: elimina la **raíz** del árbol (actividad de la semana 7 del curso). Si el árbol está vacío, no hace nada.\n\nUsa tu `removeNode(tree, tree->root)`: ya resuelve los tres casos (sin hijos, un hijo, dos hijos). Piensa qué pasa en cada uno cuando el nodo es la raíz: con dos hijos, la raíz toma la clave de su sucesor; con un hijo, el hijo pasa a ser `root` (y su `parent` queda en `NULL`); sin hijos, el árbol queda vacío.",
+      "enunciado": "Implementa `void eliminarRaiz(TreeMap * tree)`: elimina la **raíz** del árbol. Si el árbol está vacío, no hace nada.\n\nUsa tu `removeNode(tree, tree->root)`: ya resuelve los tres casos (sin hijos, un hijo, dos hijos). Piensa qué pasa en cada uno cuando el nodo es la raíz: con dos hijos, la raíz toma la clave de su sucesor; con un hijo, el hijo pasa a ser `root` (y su `parent` queda en `NULL`); sin hijos, el árbol queda vacío.",
       "tests": [
         {
           "nombre": "la raíz tiene dos hijos: 6980 sube a la raíz",
