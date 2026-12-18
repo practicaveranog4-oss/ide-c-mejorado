@@ -74,7 +74,7 @@ La ventana es una sola (`js/main.js`); cada lab aporta su **modelo** en `js/mode
 3. **`estadoSalida(test)` y `svg(estado, nombre, opciones)`**, para dibujar «Se esperaba» al lado de tu resultado, y **`esperado`**, para anotar sobre tu dibujo el valor que se esperaba (`→ 6980 debe tener «hoja»`).
 4. **`htmlVariables(estado)`**, con las variables de la función que no están en el dibujo (enteros, datos, lo que retorna): salen como fichas sobre el dibujo (`suma 6`, `↩ retorna 6`) y la que cambió se destaca.
 5. **`diagnosticar(linea, estado)`** (opcional), para explicar una caída en palabras (`tope es NULL…`).
-6. Un **`oculto/vis.c`** que vuelque la estructura y las variables (`@@VIS`), con `__ck` y `__ckn`.
+6. Un **`oculto/vis.c`** que vuelque la estructura y las variables (`@@VIS`), con `__ck` y `__ckn`, y `__volcarr` (lo que retornó la función, en los pasos del test), y su entrada en `codigosDeRetorno` (`js/proyecto.js`).
 
 Y, como en los otros labs: los tests se generan con su `herramientas/generar-labN.mjs`, se validan con `probar-nativo.mjs` (solución y errores típicos) y se prueba la ventana con un test que pasa, uno que falla, una caída y uno que no compila.
 
@@ -120,7 +120,7 @@ Cada test se describe con datos, no con código (en `ejercicio.json`) y lleva un
   "salida": { "lista": [1, 3] } }
 ```
 
-Es el `Lab1_UsoDeListas` del curso: el estudiante no implementa la lista ni la pila, las usa (`arraylist.c` y `stack.h`, iguales a los del curso). La entrada puede ser `lista`, `pilas` (`{"P1": [3, 2, 1], "P2": []}`, cada una desde el tope) o `cadena`; en la salida se revisan `retornos`, `lista`, `pilas`, `punteros` (que una pila tenga los mismos punteros, en orden, que otra al comienzo) y `punterosDistintos` (un `malloc` por elemento). Los tests se generan con `node herramientas/generar-lab1.mjs`. Para 👁 Ver, el test nombra sus estructuras con `nombrar(L, "L", 0)` (no hace nada fuera de la visualización) y `oculto/vis.c` vuelca todas las listas y pilas del test, las que aparecen en las variables de la función (una pila auxiliar) y la cadena; cada elemento se muestra como el entero o el carácter al que apunta (según el tamaño de su `malloc`). Con `visual.clases`, las variables `List *`, `Stack *`, `int *` y `char *` de la función se vuelcan con su nombre.
+Es el `Lab1_UsoDeListas` del curso: el estudiante no implementa la lista ni la pila, las usa (`arraylist.c` y `stack.h`, iguales a los del curso; y `queue.h` para el extra `invertirCola`). La entrada puede ser `lista`, `pilas` (`{"P1": [3, 2, 1], "P2": []}`, cada una desde el tope), `colas` (`{"C": [1, 2, 3]}`, desde el frente) o `cadena`; en la salida se revisan `retornos`, `lista`, `pilas`, `punteros` (que una pila tenga los mismos punteros, en orden, que otra al comienzo) y `punterosDistintos` (un `malloc` por elemento). Los tests se generan con `node herramientas/generar-lab1.mjs`. Para 👁 Ver, el test nombra sus estructuras con `nombrar(L, "L", 0)` (no hace nada fuera de la visualización) y `oculto/vis.c` vuelca todas las listas y pilas del test, las que aparecen en las variables de la función (una pila auxiliar) y la cadena; cada elemento se muestra como el entero o el carácter al que apunta (según el tamaño de su `malloc`). Con `visual.clases`, las variables `List *`, `Stack *`, `int *` y `char *` de la función se vuelcan con su nombre.
 
 ### Lab 4 (árbol binario de búsqueda)
 
@@ -144,6 +144,29 @@ El árbol se da por sus claves en preorden (insertarlas en ese orden arma el mis
 
 `null` es una casilla vacía y `"~cesa"` (en la entrada) o `"~"` (en la salida) un par inválido (key NULL). Se arma con `tablaCon` de `ayudas.c` y se revisan las claves de cada casilla, **el valor de cada par** (línea `valores: olla 4, case 6, …`), `size`, `capacity` y `current` (si viene); lo que retorna una función sale con su valor (`retorna: carro, valor 2`). El generador agrega `entrada.valores` y `salida.valores` (un número por casilla, `null` si no hay par válido): en la entrada cada clave tiene un valor fijo (`VALOR` en `generar-lab3.mjs`), al insertar se usa el que se pasa, una clave repetida no cambia su valor y `enlarge` reubica cada par con el suyo. Los tests del Lab 3 se generan con `node herramientas/generar-lab3.mjs` (calcula la salida simulando la referencia) y se validan con `probar-nativo.mjs`. La función `hash` usa `unsigned long long`, para dar lo mismo en gcc y en el navegador.
 
+## Ejercicios extra (#74)
+
+Además de los ejercicios del curso, cada lab trae **ejercicios extra opcionales** (los eligió Mati con el profesor, 17/12): Lab 1, 5; Labs 2, 3 y 4, 3 cada uno.
+
+- En `ejercicio.json` son pasos como los demás, con `"extra": true` y título `Extra N. <función>`, **al final** de la lista de pasos (así los estados guardados de los pasos del curso no se corren).
+- En el mapa van bajo el título «Ejercicios extra», numerados E1, E2…; en el selector, en su propio grupo. El avance de arriba cuenta solo los del curso; los extra van aparte: `28/28 tests · 7 de 7 funciones · extras 1 de 3`.
+- La función va también en `funciones` y, si hay un nivel parecido en DataArcade, en `dataarcadeFunciones`.
+
+**Agregar un ejercicio a un lab (paso a paso):**
+1. **Tests:** en el generador del lab (`herramientas/generar-lab1/3/4.mjs`; en el Lab 2, a mano en `ejercicio.json`), un paso nuevo con `extra: true`, su enunciado, su plantilla y sus tests. En los generadores, la salida esperada se calcula simulando la referencia: hay que agregar la simulación de la función nueva (`F` en Lab 3, el `if (f === …)` de `T()` en Labs 1 y 4).
+2. **Descripciones:** una por test en `herramientas/descripciones/<lab>.json` (clave `función|nombre` si el nombre se puede repetir). Con `SOLO=1 node herramientas/generar-lab3.mjs` (y en el Lab 4) se imprime solo la salida esperada de los extra, para escribirlas. Después, correr el generador.
+3. **Referencia:** agregar la solución al final de `ejercicios/<lab>/fuente/<ref>.c`, entre `#ifndef ALUMNO_<función>` … `#endif`, y crear la referencia cifrada **sin contraseña** con `node herramientas/cifrar.mjs referencia ejercicios/<lab>`. `solucion.enc` (modo profesor) no cambia todavía.
+4. **Probar:** `node herramientas/probar-nativo.mjs ejercicios/<lab>` (con la referencia pasan todos) y con un archivo de estudiante con errores típicos (deben fallar); en la app, ▶ Probar y 👁 Ver; `python herramientas/humo.py …`.
+5. **Modo profesor (Mati, en su terminal):** con el mismo `fuente/<ref>.c`, `node herramientas/cifrar.mjs cifrar ejercicios/<lab> "CONTRASEÑA"` y commit de los dos `.enc`. La contraseña no se escribe en el chat, issues ni commits.
+
+**Ayudas de los tests que trajeron los extra:**
+- **Lab 1:** `queue.h` (solo lectura): `create_queue`, `enqueue`, `dequeue`, `front`, `isEmpty`, con los nombres de DataArcade, hecha sobre la lista como `stack.h`. En los tests, `entrada.colas` / `salida.colas` (`{"C": [1, 2, 3]}`, desde el frente), con `colaCon` y `mostrarCola` de `ayudas.c`; en el dibujo la cola va horizontal con «frente» y «final».
+- **Labs 1, 3 y 4:** `retornoEntero(n)` imprime lo que retorna una función numérica (`retorna: 6`).
+- **Lab 2:** `entrada.otra` arma una segunda lista (`List * otra`) que se pasa después de `L` (en `concatenar`); `resultadoOtra` revisa al final que quede vacía.
+- **Lab 3:** `entrada.size` deja `map->size` desactualizado a propósito (`sizeValidos`). El texto de `contarPalabras` va en memoria dinámica (`textoTemporal`) y al volver se llena con `#` (`borrarTexto`): si una clave apunta dentro del texto en vez de a una copia, se ve `###`, igual con gcc y en la app.
+
+**Pruebas exhaustivas (#84):** los 16 extra se probaron con 47 errores típicos de estudiante (una solución completa con un solo error cada uno): todos se detectan y la app y gcc fallan exactamente los mismos tests. La tabla está en el PR #84.
+
 ## Visualización
 
 **Ventana de ejecución (#47):** de arriba hacia abajo: el test (qué entra y qué se espera); el **veredicto** en palabras (✅ pasa; ❌ falla, con la primera línea de la salida que no coincide —«Se esperaba / Quedó»— y qué revisar; 💥 se cae, en qué línea y por qué; ⚠ no compila, con el mensaje en castellano) y un enlace a tu función o a la línea; el dibujo (al final de un test que falla, **tu resultado y lo que se esperaba**, uno sobre otro); «Ver la salida en texto»; la **línea de tiempo** («Paso n de m» y una barra); las variables de tu función como fichas sobre el dibujo (`suma 6`, `↩ retorna 6`; la que cambió, destacada); los tests de la función (✓1 ✗2…) y los controles con su nombre: Inicio, Atrás, Adelante, Final (el último paso del test) y Hasta mi cursor. Al abrir un test (👁 Ver, la fila de la lista, otro test) el editor va a tu función, o a la línea donde se cayó, y la destaca un momento. En los labs con dibujo, la lista de tests es un índice: tocar un test lo abre en la ventana y «detalle» lo despliega ahí mismo.
@@ -158,7 +181,11 @@ Se recorre **paso a paso**, como un depurador: Inicio, Atrás, Adelante, Final y
 
 Cómo funciona: `js/proyecto.js` (`instrumentar`) agrega `__volcar(línea, L);` después de cada instrucción del test; `oculto/vis.c` imprime una línea `@@VIS` con la lista en JSON (revisa cada puntero antes de seguirlo); `js/visual.js` la dibuja en SVG. En `ejercicio.json`, la clave `visual` indica el archivo del volcado, la variable y su tipo.
 
-Dentro de las funciones del estudiante se ven también **sus variables**: los punteros a nodos como etiquetas amarillas en el dibujo, y los enteros, `double` y datos `void *` (con el entero al que apuntan) como fichas sobre el dibujo. Antes de cada `return` se guarda lo que retorna y se destaca («↩ retorna 6»).
+Dentro de las funciones del estudiante se ven también **sus variables**: los punteros a nodos como etiquetas amarillas en el dibujo, y los enteros, `double` y datos `void *` (con el entero al que apuntan) como fichas sobre el dibujo. Antes de cada `return` se guarda lo que retorna y se destaca («↩ retorna 6»). La variable de un `for` también se ve, con o sin llaves (`for (long i = 0; …; i++)` + una línea): en la tabla hash, un entero que vale un índice se marca sobre su casilla.
+
+**Lo que retornó, hasta el final del test (#85):** la línea del test que imprime lo que retornó la función (`retorno(f(...))`, `retornoNodo`, `retornoEntero`) guarda el valor en `__retN`, y desde ahí los volcados del test usan `__volcarr` (en cada `vis.c`), que lo agrega como `return`: la ficha «↩ retorna 9» y el nodo o par retornado (pintado) se ven hasta el último paso, también en «Tu resultado» cuando el test falla. Qué código de volcado lleva cada función de retorno lo dice `codigosDeRetorno` (`js/proyecto.js`), según el modelo del lab.
+
+**Otra estructura como parámetro:** se dibuja la primera estructura que recibe la función (en `concatenar(list, otra)`, `list`); de las demás del mismo tipo se ven sus nodos sueltos, marcados `otra->head` y `otra->tail`.
 
 ## Asistente
 
@@ -206,6 +233,8 @@ Con `?profesor` en la URL (https://rilianx.github.io/ide-c/?profesor), `list.c` 
 
 Pide una **contraseña**: la solución legible está en `oculto/solucion.enc`, cifrada con AES-GCM (clave derivada de la contraseña con PBKDF2) y sin la contraseña no se puede leer. La contraseña se recuerda mientras la pestaña esté abierta.
 
+Junto a la copia de cada lab se guarda una huella de la solución (#78): si la solución cambió (por ejemplo, al agregar ejercicios), al abrir el lab se descarta la copia guardada, se carga la nueva y un recuadro bajo la descripción del lab lo avisa.
+
 ## Archivos cifrados
 
 - `oculto/solucion.enc`: la solución completa, con comentarios (modo profesor; con la contraseña).
@@ -221,10 +250,12 @@ node herramientas/probar-nativo.mjs ejercicios/lab2-lista                 # comp
 
 Para cambiar la contraseña: descifrar con la antigua y cifrar con la nueva.
 
+`node herramientas/cifrar.mjs referencia ejercicios/<lab>` crea solo la referencia compactada (`oculto/<ref>.c.enc`), sin contraseña: sirve para agregar ejercicios sin tocar `solucion.enc` (ver «Ejercicios extra»).
+
 ## Pendiente
 
-- Labs: hoy están los Labs 1 a 4 (`ejercicios/index.json`); si entran más labs del curso se decide con el profesor (#41).
-- Registro, entregas e historial: después de tener todos los labs (#41).
+- Labs: hoy están los Labs 1 a 4 (`ejercicios/index.json`), cada uno con sus ejercicios extra. Falta el **Lab 5, grafos** (#75), por ahora con sus ejercicios originales.
+- Registro, entregas e historial: después de tener todos los labs; idea del profesor, sin servidor y en planillas (#76).
 - Celular: pulir el soporte (pantallas chicas, teclado).
 - Visualización: marcar nodos liberados en la tabla hash y el árbol (en la lista ya se marcan).
 - Las tareas del equipo están en los issues del repositorio.
