@@ -1,11 +1,12 @@
 // Escribe aquí tus funciones, una a la vez.
 // Las que no escribas usan la solución del curso (oculta), así puedes probar cada una por separado.
-// Usa la lista y la pila solo con sus operaciones (arraylist.h y stack.h).
+// Usa la lista, la pila y la cola solo con sus operaciones (arraylist.h, stack.h y queue.h).
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "arraylist.h"
 #include "stack.h"
+#include "queue.h"
 
 // Funciones auxiliares que puedes usar para revisar tus ejercicios (no las modifiques).
 void imprime_lista(List *L) {

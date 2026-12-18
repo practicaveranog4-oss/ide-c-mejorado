@@ -23,6 +23,12 @@ function T(nombre, entrada, llamada) {
   if (f === 'eliminaElementos') salida.lista = e.lista.filter(v => v !== x);
   if (f === 'copia_pila') Object.assign(salida, { pilas: { P1: e.pilas.P1, P2: e.pilas.P1 }, punteros: { P1: 'P1', P2: 'P1' } });
   if (f === 'parentesisBalanceados') salida.retornos = [balanceados(e.cadena)];
+  // extras (#74)
+  if (f === 'maximoLista') Object.assign(salida, { retornos: [e.lista.length ? Math.max(...e.lista) : 0], lista: e.lista });
+  if (f === 'invertirLista') salida.lista = [...e.lista].reverse();
+  if (f === 'pilasIguales') Object.assign(salida, { retornos: [+(JSON.stringify(e.pilas.P1) === JSON.stringify(e.pilas.P2))], pilas: e.pilas });
+  if (f === 'eliminaDuplicados') salida.lista = e.lista.filter((v, i) => e.lista.indexOf(v) === i);
+  if (f === 'invertirCola') salida.colas = { C: [...e.colas.C].reverse() };
   return { nombre, entrada, llamadas: [llamada], salida };
 }
 
@@ -78,14 +84,69 @@ const pasos = [
       T('la cadena vacía está balanceada', { cadena: '' }, ['parentesisBalanceados']),
       T('con otros caracteres: a(b[c]d)e', { cadena: 'a(b[c]d)e' }, ['parentesisBalanceados']),
     ] },
+  // ---------- ejercicios extra (#74): opcionales, no cuentan en el avance del lab ----------
+  { titulo: 'Extra 1. maximoLista', funciones: ['maximoLista'], extra: true,
+    enunciado: 'Implementa `int maximoLista(List * L)`: retorna el **mayor** entero de la lista (de punteros a enteros), sin cambiar la lista. Si la lista está vacía, retorna 0.\n\nRecorre con `first` y `next`. Ojo con el valor inicial del máximo: si empiezas en 0, una lista con puros negativos da mal. Empieza con el primer elemento.',
+    plantillas: { maximoLista: 'int maximoLista(List *L) {\n   return 0;\n}\n' },
+    tests: [
+      T('el máximo de [3, 9, 2] es 9', { lista: [3, 9, 2] }, ['maximoLista']),
+      T('el máximo al comienzo', { lista: [8, 1, 5] }, ['maximoLista']),
+      T('el máximo al final', { lista: [1, 5, 12] }, ['maximoLista']),
+      T('puros negativos: el máximo es -2', { lista: [-5, -2, -8] }, ['maximoLista']),
+      T('un solo elemento', { lista: [7] }, ['maximoLista']),
+      T('una lista vacía retorna 0', { lista: [] }, ['maximoLista']),
+    ] },
+  { titulo: 'Extra 2. invertirLista', funciones: ['invertirLista'], extra: true,
+    enunciado: 'Implementa `void invertirLista(List * L)`: deja los elementos de la lista en el orden inverso, con los **mismos punteros** (no crees enteros nuevos).\n\nUna forma: pasa los elementos a una **pila auxiliar** (`create_stack()`) sacándolos con `popFront`, y después devuélvelos a la lista con `pushBack` sacándolos de la pila. Como la pila entrega primero el último que entró, quedan al revés.',
+    plantillas: { invertirLista: 'void invertirLista(List *L) {\n\n}\n' },
+    tests: [
+      T('invierte [1, 2, 3, 4]', { lista: [1, 2, 3, 4] }, ['invertirLista']),
+      T('con una cantidad impar: [5, 7, 9]', { lista: [5, 7, 9] }, ['invertirLista']),
+      T('con repetidos: [2, 2, 1]', { lista: [2, 2, 1] }, ['invertirLista']),
+      T('un solo elemento', { lista: [7] }, ['invertirLista']),
+      T('lista vacía', { lista: [] }, ['invertirLista']),
+    ] },
+  { titulo: 'Extra 3. pilasIguales', funciones: ['pilasIguales'], extra: true,
+    enunciado: 'Implementa `int pilasIguales(Stack * P1, Stack * P2)`: retorna 1 si las dos pilas tienen los mismos enteros en el mismo orden, y 0 si no. Al terminar, **las dos pilas deben quedar como estaban**.\n\nUsa solo `push`, `pop` y `top`. Ve sacando de ambas a la vez y comparando los enteros (`*(int *)dato`); guarda lo que sacas en pilas auxiliares para devolverlo después. Si una se vacía antes que la otra, no son iguales.',
+    plantillas: { pilasIguales: 'int pilasIguales(Stack *P1, Stack *P2) {\n   return 0;\n}\n' },
+    tests: [
+      T('[3, 2, 1] y [3, 2, 1] son iguales', { pilas: { P1: [3, 2, 1], P2: [3, 2, 1] } }, ['pilasIguales']),
+      T('distinto un elemento del medio', { pilas: { P1: [3, 2, 1], P2: [3, 5, 1] } }, ['pilasIguales']),
+      T('mismos elementos en otro orden', { pilas: { P1: [1, 2, 3], P2: [3, 2, 1] } }, ['pilasIguales']),
+      T('P2 tiene uno más (abajo)', { pilas: { P1: [4, 6], P2: [4, 6, 8] } }, ['pilasIguales']),
+      T('P1 tiene uno más (abajo)', { pilas: { P1: [4, 6, 8], P2: [4, 6] } }, ['pilasIguales']),
+      T('dos pilas vacías son iguales', { pilas: { P1: [], P2: [] } }, ['pilasIguales']),
+      T('una vacía y otra no', { pilas: { P1: [], P2: [1] } }, ['pilasIguales']),
+    ] },
+  { titulo: 'Extra 4. eliminaDuplicados', funciones: ['eliminaDuplicados'], extra: true,
+    enunciado: 'Implementa `void eliminaDuplicados(List * L)`: deja en la lista solo la **primera aparición** de cada entero; las repeticiones que vienen después se eliminan. El orden de los que quedan no cambia: `[3, 1, 3, 2, 1]` queda `[3, 1, 2]`.\n\nNo puedes recorrer la misma lista con dos `first`/`next` a la vez (comparten `current`). Usa una **lista auxiliar** con los valores ya vistos: recorre `L`; si el dato ya está en la auxiliar, elimínalo con `popCurrent`; si no, agrégalo a la auxiliar.',
+    plantillas: { eliminaDuplicados: 'void eliminaDuplicados(List *L) {\n\n}\n' },
+    tests: [
+      T('[3, 1, 3, 2, 1] queda [3, 1, 2]', { lista: [3, 1, 3, 2, 1] }, ['eliminaDuplicados']),
+      T('repetidos seguidos: [5, 5, 5, 2]', { lista: [5, 5, 5, 2] }, ['eliminaDuplicados']),
+      T('el repetido al final: [1, 2, 3, 1]', { lista: [1, 2, 3, 1] }, ['eliminaDuplicados']),
+      T('sin repetidos, no cambia', { lista: [4, 8, 6] }, ['eliminaDuplicados']),
+      T('todos iguales: queda uno', { lista: [9, 9, 9] }, ['eliminaDuplicados']),
+      T('lista vacía', { lista: [] }, ['eliminaDuplicados']),
+    ] },
+  { titulo: 'Extra 5. invertirCola', funciones: ['invertirCola'], extra: true,
+    enunciado: 'Implementa `void invertirCola(Queue * C)`: deja la cola en el orden inverso (el que estaba al final queda en el frente), con los mismos punteros.\n\nLa cola está en `queue.h`: `enqueue` agrega al final, `dequeue` saca del frente, `front` mira el frente sin sacarlo e `isEmpty` dice si está vacía. Usa una **pila auxiliar**: saca todo de la cola y apílalo; después saca de la pila y vuelve a encolar.',
+    plantillas: { invertirCola: 'void invertirCola(Queue *C) {\n\n}\n' },
+    tests: [
+      T('invierte la cola [1, 2, 3] (frente 1)', { colas: { C: [1, 2, 3] } }, ['invertirCola']),
+      T('con repetidos: [4, 4, 7, 1]', { colas: { C: [4, 4, 7, 1] } }, ['invertirCola']),
+      T('un solo elemento', { colas: { C: [7] } }, ['invertirCola']),
+      T('cola vacía', { colas: { C: [] } }, ['invertirCola']),
+    ] },
 ];
 
 const ej = {
   id: 'lab1-tda',
   titulo: 'Lab 1. Uso de listas y pilas',
-  descripcion: 'Usa una lista y una pila (no las implementas: ya están en arraylist.c y stack.h) para resolver 5 ejercicios en exercises.c, uno a la vez. Usa cada TDA solo con sus operaciones. Las funciones que no escribas usan la solución del curso, así puedes probar cada una por separado.',
+  descripcion: 'Usa una lista y una pila (no las implementas: ya están en arraylist.c y stack.h) para resolver 5 ejercicios en exercises.c, uno a la vez (y 5 extra opcionales, uno con una cola). Usa cada TDA solo con sus operaciones. Las funciones que no escribas usan la solución del curso, así puedes probar cada una por separado.',
   archivos: [
     { nombre: 'exercises.c', editable: true }, { nombre: 'arraylist.h', editable: false }, { nombre: 'stack.h', editable: false },
+    { nombre: 'queue.h', editable: false },
     { nombre: 'arraylist.c', editable: false }, { nombre: 'ayudas.c', editable: false },
   ],
   ocultos: ['oculto/exercises_ref.c.enc', 'oculto/vis.c'],
@@ -102,11 +163,15 @@ const ej = {
     sumaLista: 'https://practicaveranog4-oss.github.io/DataArcade/#/listas',
     eliminaElementos: 'https://practicaveranog4-oss.github.io/DataArcade/#/listas',
     parentesisBalanceados: 'https://practicaveranog4-oss.github.io/DataArcade/#/pilas-colas?nivel=3',
+    maximoLista: 'https://practicaveranog4-oss.github.io/DataArcade/#/listas',
+    invertirLista: 'https://practicaveranog4-oss.github.io/DataArcade/#/listas',
+    eliminaDuplicados: 'https://practicaveranog4-oss.github.io/DataArcade/#/listas',
   },
   // sin variable: el test nombra sus listas y pilas con nombrar(); en las funciones del estudiante se vuelcan
   // List * (8), Stack * (5), int * (6) y char * (7) con su nombre (ver oculto/vis.c)
-  visual: { archivo: 'oculto/vis.c', variable: null, tipo: 'List', clases: { List: 8, Stack: 5, int: 6, char: 7 } },
-  funciones: ['crea_lista', 'sumaLista', 'eliminaElementos', 'copia_pila', 'parentesisBalanceados'],
+  visual: { archivo: 'oculto/vis.c', variable: null, tipo: 'List', clases: { List: 8, Stack: 5, int: 6, char: 7, Queue: 9 } },
+  funciones: ['crea_lista', 'sumaLista', 'eliminaElementos', 'copia_pila', 'parentesisBalanceados',
+    'maximoLista', 'invertirLista', 'pilasIguales', 'eliminaDuplicados', 'invertirCola'],
   solucion: 'oculto/solucion.enc',   // modo profesor (?profesor): la solución con comentarios, cifrada con la contraseña del profesor
   // asistente: las operaciones del TDA (arraylist.h y stack.h) y lo que piden los ejercicios.
   // ⟨tipo⟩ es un hueco de ese tipo; ⟨*⟩, cualquier puntero; ⟨=a|b⟩, un nombre nuevo (ver js/asistente.js)
@@ -130,6 +195,12 @@ const ej = {
     { cat: 'Pila', texto: 'void * ⟨=dato|d⟩ = top(⟨Stack *⟩);' },
     { cat: 'Pila', texto: 'char * ⟨=tope|t⟩ = (char *)pop(⟨Stack *⟩);' },
     { cat: 'Pila', texto: 'while ((⟨*⟩ = pop(⟨Stack *⟩)) != NULL) {', bloque: true },
+    // la cola (extra 5)
+    { cat: 'Cola', texto: 'Queue * ⟨=aux|C|cola⟩ = create_queue();' },
+    { cat: 'Cola', texto: 'enqueue(⟨Queue *⟩, ⟨*⟩);' },
+    { cat: 'Cola', texto: 'void * ⟨=dato|d⟩ = dequeue(⟨Queue *⟩);' },
+    { cat: 'Cola', texto: 'void * ⟨=dato|d⟩ = front(⟨Queue *⟩);' },
+    { cat: 'Cola', texto: 'while (!isEmpty(⟨Queue *⟩)) {', bloque: true },
     // memoria y enteros
     { cat: 'Memoria', texto: 'int * ⟨=dato|d⟩ = (int *)malloc(sizeof(int));' },
     { cat: 'Memoria', texto: 'char * ⟨=abre|c⟩ = (char *)malloc(sizeof(char));' },
@@ -151,6 +222,8 @@ const ej = {
     { cat: 'Control', texto: "if (c == ']' && *⟨char *⟩ != '[') return 0;" },
     { cat: 'Control', texto: "if (c == '}' && *⟨char *⟩ != '{') return 0;" },
     { cat: 'Retorno', texto: 'return top(⟨Stack *⟩) == NULL;' },
+    { cat: 'Control', texto: 'if (*⟨int *⟩ > ⟨int⟩) ⟨int⟩ = *⟨int *⟩;' },
+    { cat: 'Control', texto: 'if (*⟨int *⟩ != *⟨int *⟩) ⟨int⟩ = 0;' },
   ],
   pasos,
 };

@@ -736,6 +736,7 @@ h3.rotulo-funcion { margin: 10px 0 4px; font-weight: 600; }
 .fn-mapa.actual code { font-weight: 600; }
 .fn-mapa .cuenta { font-size: 12px; color: var(--suave); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fn-mapa.pasa .cuenta { color: var(--ok); } .fn-mapa.falla .cuenta { color: var(--mal-texto); }
+.mapa-seccion { margin: 10px 8px 2px; padding-top: 8px; border-top: 1px solid var(--borde); font-size: 12px; font-weight: 600; color: var(--suave); text-transform: uppercase; letter-spacing: .04em; }
 .punto-mapa { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; box-sizing: border-box; }
 .punto-mapa.pasa { background: var(--ok); }
 .punto-mapa.falla { background: var(--mal); }
