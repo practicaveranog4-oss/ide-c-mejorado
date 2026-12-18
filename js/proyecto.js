@@ -399,7 +399,8 @@ export function instrumentarFuncion(texto, nombre, ej, revisar = true, soloRevis
   // como etiqueta de nodo: vis.c registraría su dirección como un nodo más.
   const paramsEst = new Set(vars.filter(x => x.clase === 'lista').map(x => x.nombre));
   const volcado = (n, extra = []) => {   // una expresión (sirve también dentro de una condición)
-    const nom = [...vars].reverse().find(x => x.clase === 'lista')?.nombre;
+    // la que se dibuja: el primer parámetro de ese tipo (concatenar(list, otra) dibuja list); si no hay, la última local (createList)
+    const nom = [...paramsEst][0] ?? [...vars].reverse().find(x => x.clase === 'lista')?.nombre;
     const lista = nom == null ? `(${v.tipo} *)0` : paramsEst.has(nom) ? `__ini_${nom}` : nom;
     const vs = vars.filter(x => x.clase !== 'lista').slice(-14);
     return `__volcarv(${n}, ${lista}, ${vs.length + extra.length}${vs.map(x => arg(x)).join('')}${extra.map(x => arg(x, x.valor)).join('')})`;
@@ -524,11 +525,14 @@ export function generarTest(t, retornos, variable = 'L') {
     lineas.push(`int v[] = {${e.lista.join(', ')}};`, `List * ${variable} = listaCon(${e.lista.length}, v);`);
   } else lineas.push(`List * ${variable} = listaCon(0, NULL);   // lista vacía`);
   if (Number.isInteger(e.current)) lineas.push(`irA(${variable}, ${e.current});   // current en el ${e.lista[e.current]}`);
+  // una segunda lista (concatenar, extra del Lab 2): otra, que se pasa después de L
+  const conOtra = Array.isArray(e.otra);
+  if (conOtra) lineas.push(e.otra.length ? `int w[] = {${e.otra.join(', ')}};` : '', `List * otra = listaCon(${e.otra.length}, ${e.otra.length ? 'w' : 'NULL'});`);
   const esperado = [];
   let k = 0, creada = !(e.lista === null || e.lista === undefined);
   for (const [f, arg] of t.llamadas ?? []) {
     const tipo = retornos.get(f) ?? 'void';
-    const args = [creada ? variable : null, arg !== undefined ? `entero(${arg})` : null].filter(Boolean).join(', ');
+    const args = [creada ? variable : null, conOtra ? 'otra' : null, arg !== undefined ? `entero(${arg})` : null].filter(Boolean).join(', ');
     if (/^List \*$/.test(tipo)) { lineas.push(`List * ${variable} = ${f}(${args});`); creada = true; }
     else if (tipo === 'void') lineas.push(`${f}(${args});`);
     else { lineas.push(`retorno(${f}(${args}));`); esperado.push(`retorna: ${valorTexto(s.retornos?.[k++])}`); }
@@ -539,7 +543,8 @@ export function generarTest(t, retornos, variable = 'L') {
   esperado.push(`lista: [${lista.join(', ')}]`,
     `head: ${valorTexto(lista[0])}, tail: ${valorTexto(lista.at(-1))}` + (conCurrent ? `, current: ${valorTexto(s.current)}` : ''),
     'enlaces: bien');
-  return { codigo: lineas.join('\n'), esperado: esperado.join('\n') };
+  if (conOtra) { lineas.push('resultadoOtra(otra);'); esperado.push('otra: vacía'); }
+  return { codigo: lineas.filter(Boolean).join('\n'), esperado: esperado.join('\n') };
 }
 
 // Parámetros de cada función del .h (prototipos y definiciones): Map nombre → [{nombre, base, ptr}].
@@ -594,9 +599,9 @@ export function describirTest(t, ej = null) {
   const e = t.entrada ?? {}, s = t.salida ?? {};
   const lista = l => `[${(l ?? []).join(', ')}]`;
   const entrada = e.lista === null || e.lista === undefined ? 'sin lista'
-    : `${lista(e.lista)}${Number.isInteger(e.current) ? `, current en ${e.lista[e.current]}` : ''}`;
+    : `${lista(e.lista)}${Number.isInteger(e.current) ? `, current en ${e.lista[e.current]}` : ''}${Array.isArray(e.otra) ? ` y otra ${lista(e.otra)}` : ''}`;
   const llamadas = t.llamadas.map(([f, a]) => `${f}(${a !== undefined ? a : ''})`).join(', ');
   const rets = (s.retornos ?? []).map(valorTexto);
-  const salida = (rets.length ? `retorna ${rets.join(', ')}; ` : '') + `queda ${lista(s.lista)}` + ('current' in s ? `, current en ${valorTexto(s.current)}` : '');
+  const salida = (rets.length ? `retorna ${rets.join(', ')}; ` : '') + `queda ${lista(s.lista)}` + ('current' in s ? `, current en ${valorTexto(s.current)}` : '') + (Array.isArray(e.otra) ? ' y otra vacía' : '');
   return { entrada, llamadas, salida };
 }
