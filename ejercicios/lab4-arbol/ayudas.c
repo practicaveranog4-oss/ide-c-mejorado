@@ -105,6 +105,11 @@ void retornoNodo(TreeNode * n) {
     printf("\n");
 }
 
+// Lo que retornó una función que retorna un número (contarHojas): «retorna: 2».
+void retornoEntero(long n) {
+    printf("retorna: %ld\n", n);
+}
+
 // El subárbol en preorden: «5239(1273, 8213(6980, -))» (- es un hijo NULL; una hoja va sola).
 static int malos;
 static void sub(TreeNode * n, int prof) {

@@ -42,6 +42,10 @@ function cota(t, k) {
   while (x) { if (x.k === k) return k; if (k < x.k) { ub = x; x = x.l; } else x = x.r; }
   return ub ? ub.k : null;
 }
+// extras (#74)
+const maximo = x => { if (!x) return null; while (x.r) x = x.r; return x; };
+const hojas = x => !x ? 0 : !x.l && !x.r ? 1 : hojas(x.l) + hojas(x.r);
+function eliminarRaiz(t) { if (t.root) { t.current = t.root; quitar(t, t.root); } }
 const preorden = n => n ? [n.k, ...preorden(n.l), ...preorden(n.r)] : [];
 const camino = (t, ruta) => ruta.split('->').slice(1).reduce((x, c) => x && (c === 'left' ? x.l : x.r), t.root);
 
@@ -60,13 +64,16 @@ function T(nombre, arbol, llamada, { current, revisarCurrent = true } = {}) {
     else if (f === 'firstTreeMap') retornos.push(primero(t));
     else if (f === 'nextTreeMap') retornos.push(siguiente(t));
     else if (f === 'upperBound') retornos.push(cota(t, a));
+    else if (f === 'maximum') retornos.push(maximo(camino(t, 'root' + a.replace(/^root/, '')))?.k ?? null);
+    else if (f === 'contarHojas') retornos.push(hojas(camino(t, 'root' + a.replace(/^root/, ''))));
+    else if (f === 'eliminarRaiz') eliminarRaiz(t);
   }
   const entrada = { arbol };
   if (current != null) entrada.current = current;
   const salida = {};
   if (retornos.length) salida.retornos = retornos;
   salida.arbol = preorden(t.root);
-  if (revisarCurrent && !llamadas.some(([f]) => f === 'minimum')) salida.current = t.current ? t.current.k : null;
+  if (revisarCurrent && !llamadas.some(([f]) => ['minimum', 'maximum', 'contarHojas'].includes(f))) salida.current = t.current ? t.current.k : null;
   return { nombre, entrada, llamadas, salida };
 }
 
@@ -145,11 +152,43 @@ const pasos = [
       T('8214 es mayor que todas: retorna NULL', B, ['upperBound', 8214], { revisarCurrent: false }),
     ],
     plantillas: { upperBound: 'Pair * upperBound(TreeMap * tree, void * key) {\n\n}\n' } },
+  // ---------- ejercicios extra (#74): opcionales, no cuentan en el avance del lab ----------
+  { titulo: 'Extra 1. maximum', funciones: ['maximum'], extra: true,
+    enunciado: 'Implementa `TreeNode * maximum(TreeNode * x)`: retorna el nodo con la **mayor** clave del subárbol que parte en `x`. Es el espejo de `minimum`: baja por `right` hasta que no haya más. Si `x` no tiene hijo derecho, retorna `x`; si `x` es `NULL`, retorna `NULL`.',
+    tests: [
+      T('el máximo de todo el árbol es 8213', B, ['maximum', 'root']),
+      T('con 9000 en el árbol, el máximo es 9000', [...B, 9000], ['maximum', 'root']),
+      T('8213 no tiene hijo derecho: retorna el mismo nodo', B, ['maximum', 'root->right']),
+      T('el máximo del subárbol de 1273 es 2000', [...B, 2000], ['maximum', 'root->left']),
+      T('maximum de NULL retorna NULL', [], ['maximum', 'root']),
+    ],
+    plantillas: { maximum: 'TreeNode * maximum(TreeNode * x) {\n\n}\n' } },
+  { titulo: 'Extra 2. contarHojas', funciones: ['contarHojas'], extra: true,
+    enunciado: 'Implementa `int contarHojas(TreeNode * x)`: retorna cuántas **hojas** (nodos sin hijos) tiene el subárbol que parte en `x`.\n\nSe resuelve con **recursión**: si `x` es `NULL`, hay 0; si `x` no tiene hijos, es una hoja (1); si no, la cantidad es la suma de las hojas de sus dos subárboles (`contarHojas(x->left) + contarHojas(x->right)`). El árbol no cambia.',
+    tests: [
+      T('el árbol del enunciado tiene 2 hojas (1273 y 6980)', B, ['contarHojas', 'root']),
+      T('con 2000 y 9000 hay 3 hojas', [...B, 2000, 9000], ['contarHojas', 'root']),
+      T('un solo nodo es una hoja', [5239], ['contarHojas', 'root']),
+      T('un árbol vacío tiene 0', [], ['contarHojas', 'root']),
+      T('solo el subárbol de 8213: 1 hoja', B, ['contarHojas', 'root->right']),
+      T('una «lista» hacia la derecha: 1 hoja', [10, 20, 30, 40], ['contarHojas', 'root']),
+    ],
+    plantillas: { contarHojas: 'int contarHojas(TreeNode * x) {\n   return 0;\n}\n' } },
+  { titulo: 'Extra 3. eliminarRaiz', funciones: ['eliminarRaiz'], extra: true,
+    enunciado: 'Implementa `void eliminarRaiz(TreeMap * tree)`: elimina la **raíz** del árbol (actividad de la semana 7 del curso). Si el árbol está vacío, no hace nada.\n\nUsa tu `removeNode(tree, tree->root)`: ya resuelve los tres casos (sin hijos, un hijo, dos hijos). Piensa qué pasa en cada uno cuando el nodo es la raíz: con dos hijos, la raíz toma la clave de su sucesor; con un hijo, el hijo pasa a ser `root` (y su `parent` queda en `NULL`); sin hijos, el árbol queda vacío.',
+    tests: [
+      T('la raíz tiene dos hijos: 6980 sube a la raíz', B, ['eliminarRaiz'], { revisarCurrent: false }),
+      T('la raíz tiene solo hijo derecho: 8213 es la nueva raíz', [5239, 8213, 6980], ['eliminarRaiz'], { revisarCurrent: false }),
+      T('la raíz tiene solo hijo izquierdo: 1273 es la nueva raíz', [5239, 1273, 900], ['eliminarRaiz'], { revisarCurrent: false }),
+      T('un solo nodo: el árbol queda vacío', [5239], ['eliminarRaiz'], { revisarCurrent: false }),
+      T('un árbol vacío no cambia', [], ['eliminarRaiz'], { revisarCurrent: false }),
+    ],
+    plantillas: { eliminarRaiz: 'void eliminarRaiz(TreeMap * tree) {\n\n}\n' } },
 ];
 const ej = {
   id: 'lab4-arbol',
   titulo: 'Lab 4. Árbol binario de búsqueda (mapa ordenado)',
-  descripcion: 'Implementa un mapa ordenado con un árbol binario de búsqueda, una función a la vez en treemap.c. Las que no escribas usan la implementación del curso, así puedes probar cada una por separado. createTreeNode, is_equal y eraseTreeMap están en treemap.h. En los tests las claves son int y los valores, palabras.',
+  descripcion: 'Implementa un mapa ordenado con un árbol binario de búsqueda, una función a la vez en treemap.c, y después 3 ejercicios extra opcionales. Las que no escribas usan la implementación del curso, así puedes probar cada una por separado. createTreeNode, is_equal y eraseTreeMap están en treemap.h. En los tests las claves son int y los valores, palabras.',
   archivos: [{ nombre: 'treemap.c', editable: true }, { nombre: 'treemap.h', editable: false }, { nombre: 'ayudas.c', editable: false }],
   ocultos: ['oculto/treemap_ref.c.enc', 'oculto/vis.c'],
   alumno: 'treemap.c',
@@ -165,10 +204,12 @@ const ej = {
     { cat: 'Control', texto: 'while (⟨TreeNode *⟩->left != NULL) {', bloque: true },
     { cat: 'Asignar', texto: '⟨TreeMap *⟩->lower_than = lower_than;' },
   ],
-  funciones: ['createTreeMap', 'searchTreeMap', 'insertTreeMap', 'minimum', 'removeNode', 'firstTreeMap', 'nextTreeMap', 'upperBound'],
+  funciones: ['createTreeMap', 'searchTreeMap', 'insertTreeMap', 'minimum', 'removeNode', 'firstTreeMap', 'nextTreeMap', 'upperBound', 'maximum', 'contarHojas', 'eliminarRaiz'],
   visual: { archivo: 'oculto/vis.c', variable: 'tree', tipo: 'TreeMap', textos: true, clases: { Pair: 5 } },
   solucion: 'oculto/solucion.enc',
   pasos,
 };
+// SOLO=1: solo imprime la salida esperada de los extra (para escribir sus descripciones)
+if (process.env.SOLO) { for (const p of pasos.filter(p => p.extra)) for (const t of p.tests) console.log(JSON.stringify([t.nombre, t.salida])); process.exit(0); }
 writeFileSync(process.argv[2] ?? new URL('../ejercicios/lab4-arbol/ejercicio.json', import.meta.url), JSON.stringify(describir(ej, 'lab4-arbol'), null, 2) + '\n');
 for (const p of pasos) for (const t of p.tests) console.log(p.titulo, '|', t.nombre, '|', JSON.stringify(t.salida));

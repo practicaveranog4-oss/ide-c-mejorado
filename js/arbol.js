@@ -46,6 +46,8 @@ export function textoArbol(n) {
 //   entrada: {arbol: [5239, 1273, 8213, 6980] (preorden; [] vacío; null: lo crea createTreeMap), current: 6980 (clave)}
 //   llamadas: [["searchTreeMap", 8213]] · [["insertTreeMap", 900]] · [["minimum", "root->left"]] · [["createTreeMap"]]
 //   salida: {retornos: [6980 o null], arbol: [preorden final], current: clave o null (si no viene, no se revisa)}
+// Funciones que retornan un número (extras del Lab 4, #74): se muestra con retornoEntero.
+const CUENTAS = new Set(['contarHojas']);
 export function generarTestArbol(t, retornos, variable = 'tree') {
   const e = t.entrada ?? {}, s = t.salida ?? {};
   const lineas = [];
@@ -67,6 +69,7 @@ export function generarTestArbol(t, retornos, variable = 'tree') {
     else llamada = `${f}(${[variable, ...args.map((a, i) => i === 0 ? `entero(${a})` : a)].join(', ')}${f === 'insertTreeMap' ? `, texto("${palabraDe(args[0])}")` : ''})`;
     if (/^TreeMap \*$/.test(tipo)) lineas.push(`TreeMap * ${variable} = ${llamada};`);
     else if (tipo === 'void') lineas.push(`${llamada};`);
+    else if (/^(int|long)$/.test(tipo)) { lineas.push(`retornoEntero(${llamada});`); esperado.push(`retorna: ${s.retornos?.[k++]}`); }
     else {
       lineas.push(`${/TreeNode/.test(tipo) ? 'retornoNodo' : 'retorno'}(${llamada});`);
       esperado.push(`retorna: ${textoRetorno(s.retornos?.[k++])}`);
@@ -119,7 +122,9 @@ export function estadoSalidaArbol(t) {
 export const vacioArbol = estado => !estado?.arbol && !(estado?.nodos ?? []).length;
 export function textoEsperadoArbol(t) {
   const s = t.salida ?? {};
-  const partes = (s.retornos ?? []).map(r => r === null ? '↩ retorna NULL' : `↩ retorna ${/minimum/.test(t.llamadas?.[0]?.[0] ?? '') ? 'el nodo' : 'el par'} ${esc(r)} (${esc(palabraDe(r))})`);
+  const f = t.llamadas?.[0]?.[0] ?? '';
+  const partes = (s.retornos ?? []).map(r => r === null ? '↩ retorna NULL' : CUENTAS.has(f) ? `↩ retorna ${esc(r)}`
+    : `↩ retorna ${/^(minimum|maximum)$/.test(f) ? 'el nodo' : 'el par'} ${esc(r)} (${esc(palabraDe(r))})`);
   if ('current' in s) partes.push(`current = ${esc(valorTexto(s.current))}`);
   return partes.map(p => `<span class="ret">${p}</span>`).join(' ');
 }
