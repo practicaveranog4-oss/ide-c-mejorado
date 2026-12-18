@@ -34,5 +34,21 @@
  "la mayor más abajo: desde 9000 sube hasta la raíz y retorna NULL": "Entra: el árbol de la figura (con 9000 a la derecha de 8213) y current en 9000, la mayor. Se espera: subir dos niveles siempre desde la derecha, llegar a parent NULL y retornar NULL.",
  "con current en NULL retorna NULL": "Entra: el árbol de la figura con current en NULL (por ejemplo, tras una búsqueda fallida). Se espera: retornar NULL sin caerse (cuidado con current->right).",
  "dos hijos (8213), el sucesor 9000 es su hijo derecho": "Entra: el árbol de la figura y la clave 8213, que tiene dos hijos. Su sucesor (9000) es directamente su hijo derecho, sin hijos a la izquierda. Se espera: 9000 queda en lugar de 8213, con 6980 a su izquierda.",
- "dos hijos (5239), el sucesor 6980 tiene hijo derecho (7000)": "Entra: el árbol de la figura y la raíz 5239. Su sucesor (6980) tiene un hijo derecho (7000). Se espera: 6980 sube a la raíz y 7000 toma el lugar que dejó 6980, a la izquierda de 8213 (con su parent bien)."
+ "dos hijos (5239), el sucesor 6980 tiene hijo derecho (7000)": "Entra: el árbol de la figura y la raíz 5239. Su sucesor (6980) tiene un hijo derecho (7000). Se espera: 6980 sube a la raíz y 7000 toma el lugar que dejó 6980, a la izquierda de 8213 (con su parent bien).",
+ "maximum|el máximo de todo el árbol es 8213": "Entra: el nodo raíz (5239) del árbol de la figura. Se espera: bajar por right hasta 8213, que no tiene hijo derecho, y retornarlo.",
+ "maximum|con 9000 en el árbol, el máximo es 9000": "Entra: la raíz de un árbol con 9000 a la derecha de 8213. Se espera: retornar el nodo 9000 (hay que seguir bajando mientras haya right).",
+ "maximum|8213 no tiene hijo derecho: retorna el mismo nodo": "Entra: el nodo 8213 (su hijo es izquierdo, 6980). Se espera: retornar el mismo 8213; no se baja por left.",
+ "maximum|el máximo del subárbol de 1273 es 2000": "Entra: el nodo 1273, con 2000 como hijo derecho. Se espera: retornar 2000: el máximo de ese subárbol, no del árbol entero.",
+ "maximum|maximum de NULL retorna NULL": "Entra: la raíz de un árbol vacío (NULL). Se espera: retornar NULL sin seguir x->right.",
+ "contarHojas|el árbol del enunciado tiene 2 hojas (1273 y 6980)": "Entra: la raíz del árbol de la figura. Se espera: retornar 2. 5239 y 8213 tienen hijos, así que no son hojas.",
+ "contarHojas|con 2000 y 9000 hay 3 hojas": "Entra: el árbol con 2000 bajo 1273 y 9000 bajo 8213. Se espera: retornar 3 (2000, 6980 y 9000); 1273 dejó de ser hoja.",
+ "contarHojas|un solo nodo es una hoja": "Entra: un árbol de un solo nodo. Se espera: retornar 1.",
+ "contarHojas|un árbol vacío tiene 0": "Entra: la raíz NULL de un árbol vacío. Se espera: retornar 0 (el caso base de la recursión).",
+ "contarHojas|solo el subárbol de 8213: 1 hoja": "Entra: el nodo 8213. Se espera: contar solo su subárbol: 1 hoja (6980).",
+ "contarHojas|una «lista» hacia la derecha: 1 hoja": "Entra: 10, 20, 30, 40, cada uno hijo derecho del anterior. Se espera: retornar 1; solo 40 no tiene hijos.",
+ "eliminarRaiz|la raíz tiene dos hijos: 6980 sube a la raíz": "Entra: el árbol de la figura. Se espera: que la raíz tome el par de su sucesor (6980, el mínimo de la derecha) y ese nodo se saque: queda 6980 con 1273 y 8213.",
+ "eliminarRaiz|la raíz tiene solo hijo derecho: 8213 es la nueva raíz": "Entra: 5239 con solo hijo derecho 8213 (que tiene a 6980). Se espera: que root pase a 8213 y su parent quede en NULL.",
+ "eliminarRaiz|la raíz tiene solo hijo izquierdo: 1273 es la nueva raíz": "Entra: 5239 con solo hijo izquierdo 1273 (que tiene a 900). Se espera: que root pase a 1273 y su parent quede en NULL.",
+ "eliminarRaiz|un solo nodo: el árbol queda vacío": "Entra: un árbol de un solo nodo. Se espera: que root quede en NULL.",
+ "eliminarRaiz|un árbol vacío no cambia": "Entra: un árbol vacío (root en NULL). Se espera: que siga vacío, sin seguir ningún puntero NULL."
 }
