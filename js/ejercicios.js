@@ -59,6 +59,20 @@ export function guardar(ej, archivos) {
   try { localStorage.setItem(clave(ej.id), JSON.stringify(editables)); } catch { /* sin almacenamiento */ }
 }
 
+// Modo profesor (#78): la copia guardada se hizo sobre una solución; si la solución cambió
+// (p. ej. se agregaron ejercicios), esa copia ya no sirve. Guarda una huella de la solución y
+// retorna true si la copia guardada es de otra (o de antes de guardar huellas).
+export function solucionCambio(ej, solucion) {
+  let h = 2166136261;   // FNV-1a de 32 bits: basta para notar un cambio
+  for (let i = 0; i < solucion.length; i++) h = Math.imul(h ^ solucion.charCodeAt(i), 16777619) >>> 0;
+  const huella = h.toString(16), k = clave(ej.id) + ':solucion';
+  try {
+    const antes = localStorage.getItem(k), hayCopia = localStorage.getItem(clave(ej.id)) !== null;
+    localStorage.setItem(k, huella);
+    return hayCopia && antes !== huella;
+  } catch { return false; }
+}
+
 export function borrarGuardado(ej) {
   try { localStorage.removeItem(clave(ej.id)); } catch { /* sin almacenamiento */ }
 }

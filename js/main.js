@@ -1,7 +1,7 @@
 // IDE C: arranque, ejercicios, pasos, ▶ Play y tests.
 import { Editor } from './editor.js?v=202612181408';
 import { Runner } from './runner.js?v=202612181408';
-import { listaEjercicios, cargarEjercicio, archivosGuardados, guardar, borrarGuardado, MODO_PROFESOR, cargarSolucion } from './ejercicios.js?v=202612181408';
+import { listaEjercicios, cargarEjercicio, archivosGuardados, guardar, borrarGuardado, solucionCambio, MODO_PROFESOR, cargarSolucion } from './ejercicios.js?v=202612181408';
 import { traducirMensaje } from './mensajes.js?v=202612181408';
 import { modeloDe } from './modelos.js?v=202612181408';
 const MOD = () => modeloDe(E?.ej);   // cómo se dibuja y compara la estructura del ejercicio
@@ -332,7 +332,12 @@ async function abrirEjercicio(id, fn = null) {
   $('ejercicio').value = id;
   try { localStorage.setItem('ide-c:ej', id); } catch { /* sin almacenamiento */ }
   prepararTests(E.ej, E.originales);   // tests declarativos (entrada, llamadas, salida) → código y salida esperada
-  if (MODO_PROFESOR && E.ej.solucion) E.originales[E.ej.alumno] = solucionCompleta(E.ej, E.originales[E.ej.alumno], await pedirSolucion(E.ej));
+  let solucionNueva = false;
+  if (MODO_PROFESOR && E.ej.solucion) {
+    const sol = await pedirSolucion(E.ej);
+    if (solucionCambio(E.ej, sol)) { borrarGuardado(E.ej); solucionNueva = true; }   // #78: la copia era de otra solución
+    E.originales[E.ej.alumno] = solucionCompleta(E.ej, E.originales[E.ej.alumno], sol);
+  }
   archivos = archivosGuardados(E.ej, E.originales);
   estadoPasos = E.ej.pasos.map(() => null);
   okPasos = E.ej.pasos.map(() => null);
@@ -352,6 +357,7 @@ async function abrirEjercicio(id, fn = null) {
   $('resumen-tests').textContent = '';
   asistente.dibujar();
   actualizarURL(k >= 0 ? fn : null);
+  if (solucionNueva) estado('La solución del curso se actualizó: se cargó la nueva (la copia que tenías guardada de este lab era de la anterior).');
 }
 
 // La URL dice qué se está viendo (?ej=…&funcion=…), para copiarla y compartir esa función.
