@@ -105,3 +105,8 @@ void mostrarCola(const char * nombre, Queue * C) {
     if (n) printf("] (frente: %d)\n", primero);
     else printf("] (frente: ninguno)\n");
 }
+
+// Lo que retornó una función que retorna un número: «retorna: 6».
+void retornoEntero(long n) {
+    printf("retorna: %ld\n", n);
+}

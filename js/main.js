@@ -1283,7 +1283,8 @@ function mostrarPaso() {
     + `<div><h4>Esperado</h4><pre>${lineasMarcadas(vis.test.esperado, vis.salidaFinal ?? '')}</pre></div>`
     + `<div><h4>Obtenido</h4><pre>${vis.salidaFinal?.trim() ? lineasMarcadas(vis.salidaFinal, vis.test.esperado) : '<span class="vacio">(nada)</span>'}</pre></div></div></details>` : '';
   // las variables de tu función en este paso (como fichas: suma = 6) y lo que retorna
-  pintarVariables(c && !c.error && dentro ? c.estado : null, i);
+  // (en el test, después de llamar a tu función, solo lo que retornó: «↩ retorna 9»)
+  pintarVariables(c && !c.error && (dentro || c.estado?.vars?.some(v => v.nombre === 'return')) ? c.estado : null, i);
   // la línea de tiempo: paso n de m y qué pasó en él
   $('vivo-barra').hidden = false;
   $('vivo-barra').max = cuadros.length; $('vivo-barra').min = 1; $('vivo-barra').value = Math.max(1, i + 1);
