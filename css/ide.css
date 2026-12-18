@@ -101,7 +101,7 @@ main#codigo.sin-izq .pasos, main#codigo.sin-der .panel { overflow: hidden; paddi
 
 .centro { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .barra-editor { display: flex; align-items: flex-end; border-bottom: 1px solid var(--borde); background: var(--fondo); }
-.pestanas { display: flex; gap: 2px; padding: 6px 8px 0; background: var(--fondo); overflow-x: auto; flex: 1; min-width: 0; }
+.pestanas { display: flex; gap: 2px; padding: 6px 8px 0; background: var(--fondo); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; flex: 1; min-width: 0; }   /* sin barra: las flechas ▲▼ que aparecían no hacían nada; si no caben, se desplazan con Shift + rueda */
 .ajustes { display: flex; gap: 3px; padding: 4px 6px; flex: none; }
 .ajustes button { padding: 2px 7px; font-size: 13px; }
 .ajustes button.activo { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
