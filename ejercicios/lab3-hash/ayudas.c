@@ -111,3 +111,21 @@ void resultado(HashMap * map, int conCurrent) {
     if (conCurrent) printf(", current: %ld", map->current);
     printf("\n");
 }
+
+// Lo que retornó una función que retorna un número (sizeValidos): «retorna: 5».
+void retornoEntero(long n) {
+    printf("retorna: %ld\n", n);
+}
+
+// El texto de contarPalabras: una copia en memoria dinámica (la función la puede cortar con strtok).
+char * textoTemporal(const char * t) {
+    char * copia = (char *)malloc(strlen(t) + 1);
+    strcpy(copia, t);
+    return copia;
+}
+
+// Al volver de contarPalabras, el texto «deja de existir»: se llena con # (si una clave quedó
+// apuntando dentro del texto, en vez de a una copia, se verá como ###).
+void borrarTexto(char * t, int n) {
+    memset(t, '#', n);
+}
