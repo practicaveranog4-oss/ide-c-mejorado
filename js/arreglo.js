@@ -38,7 +38,7 @@ export function generarTestArreglo(t, retornos) {
     const as = [...args, ...extra.map(String)].join(', ');
     if (/^List \*$/.test(tipo)) { lineas.push(`List * L = ${f}(${as});`, 'nombrar(L, "L", 0);'); }
     else if (tipo === 'void') lineas.push(`${f}(${as});`);
-    else { lineas.push(`printf("retorna: %d\\n", ${f}(${as}));`); esperado.push(`retorna: ${valorTexto(s.retornos?.[k++])}`); }
+    else { lineas.push(`retornoEntero(${f}(${as}));`); esperado.push(`retorna: ${valorTexto(s.retornos?.[k++])}`); }
   }
   if (Array.isArray(s.lista)) {
     lineas.push('mostrarLista("lista", L);');

@@ -201,3 +201,11 @@ int __volcarv(int linea, List * L, int nv, ...) {
     __volcarCon("VISF", linea, NULL, NULL, nv < 16 ? nv : 16, nombres, ptrs, tipos, ents, dbls);   // las List * llegan como variables (8)
     return 0;
 }
+
+// Después de cada línea del test, desde la que muestra lo que retornó la función: el valor va como «return»,
+// para que el dibujo lo marque hasta el final del test. tipo: el código de volcado (2: entero, en n).
+int __volcarr(int linea, List * L, int tipo, void * p, long n) {
+    const char * nombres[1] = {"return"}; void * ptrs[1] = {p}; int tipos[1] = {tipo}; long ents[1] = {n}; double dbls[1] = {0};
+    __volcarCon("VIS", linea, NULL, NULL, 1, nombres, ptrs, tipos, ents, dbls);
+    return 0;
+}

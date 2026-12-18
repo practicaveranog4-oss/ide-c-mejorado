@@ -354,20 +354,44 @@ export function conRevision(L, n, tipos, est, punteros = null) {
 // Test: agrega «__volcar(n, L)» después de cada instrucción (desde que L existe) y en la condición
 // de cada for/while (con -n). n es el número de línea del test (desde 1).
 // Sin variable (Lab 1: varias listas y pilas, que el test nombra con nombrar()), desde la primera línea y con 0.
-export function instrumentar(codigo, variable) {
+// codigos: el código de volcado de lo que imprime cada función de retorno de ayudas.c ({retorno: 1, retornoEntero: 2}):
+// desde la línea que muestra lo que retornó la función, los volcados lo llevan como «return», para que el dibujo
+// lo marque hasta el final del test (no solo dentro de la función).
+export function instrumentar(codigo, variable, codigos = {}) {
   const lineas = codigo.split('\n'), m = enmascarar(codigo).split('\n');
   const decl = new RegExp(`\\b[A-Za-z_]\\w*\\s*\\*\\s*${variable}\\b`);
   let existe = !variable;
   if (!variable) variable = '0';
+  let ret = null, nr = 0;   // {codigo, nombre}: el último retorno mostrado
+  const vol = n => ret ? `__volcarr(${n}, ${variable}, ${ret.codigo}, ${ret.codigo === 2 ? `(void *)0, (long)${ret.nombre}` : `(void *)${ret.nombre}, 0L`})` : `__volcar(${n}, ${variable})`;
   return lineas.map((l, i) => {
+    // retorno(f(...)); → el valor se guarda en __retN y se muestra igual
+    const r = /^(\s*)(retorno|retornoNodo|retornoEntero)\((.*)\);\s*$/.exec(m[i]);
+    if (r && codigos[r[2]] != null) {
+      const nombre = `__ret${++nr}`, entero = r[2] === 'retornoEntero';
+      l = `${r[1]}${entero ? 'long' : 'void *'} ${nombre} = ${entero ? '' : '(void *)'}(${l.slice(r[1].length + r[2].length + 1, l.lastIndexOf(')'))}); ${r[2]}(${nombre});`;
+      ret = { codigo: codigos[r[2]], nombre };
+      m[i] = enmascarar(l);
+    }
     // __voy(n): «ahora se ejecuta la línea n» (si el programa se cae, la última marca dice dónde)
-    if (!existe && decl.test(m[i])) { existe = true; return conVolcado(l, m[i], `__volcar(${i + 1}, ${variable});`, `__voy(${i + 1});`) ?? l; }
+    if (!existe && decl.test(m[i])) { existe = true; return conVolcado(l, m[i], `${vol(i + 1)};`, `__voy(${i + 1});`) ?? l; }
     if (!existe) return l;
     let L = l, M = m[i];
-    const c = condicionConVolcado(L, M, `__voy(${i + 1}), __volcar(-${i + 1}, ${variable})`, `__voy(${i + 1})`);
+    const c = condicionConVolcado(L, M, `__voy(${i + 1}), ${vol(-(i + 1))}`, `__voy(${i + 1})`);
     if (c) { L = c; M = enmascarar(c); }
-    return conVolcado(L, M, `__volcar(${i + 1}, ${variable});`, `__voy(${i + 1});`) ?? L;
+    return conVolcado(L, M, `${vol(i + 1)};`, `__voy(${i + 1});`) ?? L;
   }).join('\n');
+}
+
+// Qué código de volcado lleva lo que imprime cada función de retorno, según el modelo del lab
+// (0 nodo o par del mapa, 1 dato void *, 2 entero; en el árbol, un Pair * va con su código de visual.clases).
+function codigosDeRetorno(ej) {
+  const m = ej.modelo ?? 'lista';
+  if (m === 'lista') return { retorno: 1 };
+  if (m === 'tabla') return { retorno: 0, retornoEntero: 2 };
+  if (m === 'arbol') return { retorno: ej.visual?.clases?.Pair ?? 0, retornoNodo: 0, retornoEntero: 2 };
+  if (m === 'arreglo') return { retornoEntero: 2 };
+  return {};
 }
 
 // Las variables puntero (no int ni double) con el tipo al que apuntan: para revisar «*p» (#51).
@@ -440,6 +464,13 @@ export function instrumentarFuncion(texto, nombre, ej, revisar = true, soloRevis
     // la variable de un for (for (long i = …; …) {): se ve dentro del ciclo, también en su condición
     const vFor = /\bfor\s*\(\s*(?:const\s+|unsigned\s+|signed\s+)?(int|long|short|size_t)\s+([A-Za-z_]\w*)\s*=/.exec(linea);
     if (vFor && /\{\s*$/.test(linea)) vars.push({ nombre: vFor[2], tipo: vFor[1], prof: antes + 1, clase: 'int' });
+    // un for sin llaves (for (long i = 0; …; i++)\n  if (…) n++;): i se ve en su condición y en la línea siguiente
+    // (su cuerpo), y deja de verse después (fuera del for, i no existe y el volcado no compilaría)
+    else if (vFor && /\)\s*$/.test(linea)) {
+      const cuerpo = m.findIndex((x, j) => j > i && x.trim());
+      if (cuerpo > i && cuerpo < l1) vars.push({ nombre: vFor[2], tipo: vFor[1], prof: antes + 1, clase: 'int',
+        ...(m[cuerpo].trim().startsWith('{') ? {} : { hasta: cuerpo }) });   // con la { en la línea siguiente: hasta su }
+    }
     let L = lineas[i], M = m[i];
     const c = soloRevision ? null : condicionConVolcado(L, M, `__voyf(${i + 1}), ${volcado(-(i + 1))}`, `__voyf(${i + 1})`);
     if (c) { L = c; M = enmascarar(c); }
@@ -450,6 +481,7 @@ export function instrumentarFuncion(texto, nombre, ej, revisar = true, soloRevis
     const sigueElse = /\}\s*$/.test(M) && /^\s*else\b/.test(m.slice(i + 1).find(x => x.trim()) ?? '');
     lineas[i] = soloRevision || sigueElse ? L : conVolcado(L, M, volcado(i + 1) + ';', `__voyf(${i + 1});`, ret) ?? L;
     if (revisar) lineas[i] = conRevision(lineas[i], i + 1, new Map(vars.map(x => [x.nombre, x.tipo])), ej.estructuras ?? {}, punterosDe(vars));
+    vars = vars.filter(x => x.hasta == null || x.hasta > i);   // la variable de un for sin llaves, después de su cuerpo
   }
   return lineas.join('\n');
 }
@@ -458,7 +490,7 @@ export function instrumentarFuncion(texto, nombre, ej, revisar = true, soloRevis
 // detalle: funciones del estudiante para dibujar también por dentro (lista de nombres, o null).
 export function armarVisual(ej, archivos, ocultos, test, detalle = null) {
   const v = ej.visual;
-  const t = { ...test, codigo: `int __volcar(int, ${v.tipo} *);\n${instrumentar(test.codigo, v.variable)}` };   // (los prototipos de __voy van en __programa.c)
+  const t = { ...test, codigo: `int __volcar(int, ${v.tipo} *);\nint __volcarr(int, ${v.tipo} *, int, void *, long);\n${instrumentar(test.codigo, v.variable, codigosDeRetorno(ej))}` };   // (los prototipos de __voy van en __programa.c)
   let alumno = archivos[ej.alumno] ?? '';
   for (const f of [].concat(detalle ?? [])) alumno = instrumentarFuncion(alumno, f, ej);
   const conDetalle = detalle ? { ...archivos, [ej.alumno]: alumno } : archivos;
