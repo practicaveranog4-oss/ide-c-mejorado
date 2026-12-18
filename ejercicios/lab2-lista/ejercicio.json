@@ -1,12 +1,15 @@
 {
   "id": "lab2-lista",
   "titulo": "Lab 2. Implementación de una lista enlazada",
-  "descripcion": "Implementa una lista enlazada doble, una función a la vez en list.c (con los comandos o con el teclado). Las funciones que no escribas usan la implementación del curso, así puedes probar cada una por separado. Los tests usan las funciones auxiliares de ayudas.c.",
+  "descripcion": "Implementa una lista enlazada doble, una función a la vez en list.c (con los comandos o con el teclado), y después 3 ejercicios extra opcionales. Las funciones que no escribas usan la implementación del curso, así puedes probar cada una por separado. Los tests usan las funciones auxiliares de ayudas.c.",
   "dataarcade": "https://practicaveranog4-oss.github.io/DataArcade/#/listas",
   "dataarcadeFunciones": {
     "pushFront": "https://practicaveranog4-oss.github.io/DataArcade/#/listas?nivel=1",
     "pushCurrent": "https://practicaveranog4-oss.github.io/DataArcade/#/listas?nivel=2",
-    "popCurrent": "https://practicaveranog4-oss.github.io/DataArcade/#/listas?nivel=3"
+    "popCurrent": "https://practicaveranog4-oss.github.io/DataArcade/#/listas?nivel=3",
+    "moverAlFinal": "https://practicaveranog4-oss.github.io/DataArcade/#/listas",
+    "pushSorted": "https://practicaveranog4-oss.github.io/DataArcade/#/listas",
+    "concatenar": "https://practicaveranog4-oss.github.io/DataArcade/#/listas"
   },
   "archivos": [
     {
@@ -60,7 +63,10 @@
     "popFront",
     "popBack",
     "popCurrent",
-    "cleanList"
+    "cleanList",
+    "moverAlFinal",
+    "pushSorted",
+    "concatenar"
   ],
   "pasos": [
     {
@@ -978,6 +984,444 @@
       "plantillas": {
         "popCurrent": "void * popCurrent(List * list) {\n\n}\n"
       }
+    },
+    {
+      "titulo": "Extra 1. moverAlFinal",
+      "funciones": [
+        "moverAlFinal"
+      ],
+      "extra": true,
+      "enunciado": "Implementa `void moverAlFinal(List * list)`: mueve el nodo `current` al **final** de la lista. Es el mismo nodo: no crees uno nuevo ni copies el dato; cambia los enlaces. `current` sigue apuntando a ese nodo, que ahora es `tail`.\n\nSi `current` es NULL o ya es el último, la lista no cambia. Piénsalo en dos partes: primero **desenlaza** el nodo de donde está (como en `popCurrent`, pero sin `free`) y después **enlázalo** después de `tail`. Si era el primero, `head` cambia.",
+      "plantillas": {
+        "moverAlFinal": "void moverAlFinal(List * list) {\n\n}\n"
+      },
+      "tests": [
+        {
+          "nombre": "mueve un nodo del medio al final",
+          "entrada": {
+            "lista": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "current": 1
+          },
+          "llamadas": [
+            [
+              "moverAlFinal"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              1,
+              3,
+              4,
+              2
+            ],
+            "current": 2
+          },
+          "descripcion": "Entra: la lista de la figura con current en el 2. Se espera: que el 2 quede al final, con sus vecinos unidos en los dos sentidos, tail en el 2 y current todavía en él."
+        },
+        {
+          "nombre": "mueve el primero: head cambia",
+          "entrada": {
+            "lista": [
+              1,
+              2,
+              3
+            ],
+            "current": 0
+          },
+          "llamadas": [
+            [
+              "moverAlFinal"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              2,
+              3,
+              1
+            ],
+            "current": 1
+          },
+          "descripcion": "Entra: current en el primero. Se espera: que head pase al 2 (con prev en NULL) y el 1 quede como tail."
+        },
+        {
+          "nombre": "con dos nodos se intercambian",
+          "entrada": {
+            "lista": [
+              1,
+              2
+            ],
+            "current": 0
+          },
+          "llamadas": [
+            [
+              "moverAlFinal"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              2,
+              1
+            ],
+            "current": 1
+          },
+          "descripcion": "Entra: [1, 2] con current en el 1. Se espera: [2, 1]: el 2 es head y el 1 es tail."
+        },
+        {
+          "nombre": "si current ya es el último, no cambia",
+          "entrada": {
+            "lista": [
+              1,
+              2,
+              3
+            ],
+            "current": 2
+          },
+          "llamadas": [
+            [
+              "moverAlFinal"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              1,
+              2,
+              3
+            ],
+            "current": 3
+          },
+          "descripcion": "Entra: current en el último. Se espera: que la lista quede igual (y que tail->next siga en NULL, sin ciclos)."
+        },
+        {
+          "nombre": "una lista de un solo nodo",
+          "entrada": {
+            "lista": [
+              5
+            ],
+            "current": 0
+          },
+          "llamadas": [
+            [
+              "moverAlFinal"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              5
+            ],
+            "current": 5
+          },
+          "descripcion": "Entra: un solo nodo, que es head, tail y current. Se espera: que no cambie."
+        },
+        {
+          "nombre": "sin current, no cambia",
+          "entrada": {
+            "lista": [
+              1,
+              2,
+              3
+            ]
+          },
+          "llamadas": [
+            [
+              "moverAlFinal"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              1,
+              2,
+              3
+            ],
+            "current": null
+          },
+          "descripcion": "Entra: current en NULL. Se espera: que la lista no cambie y no seguir un puntero NULL."
+        }
+      ]
+    },
+    {
+      "titulo": "Extra 2. pushSorted",
+      "funciones": [
+        "pushSorted"
+      ],
+      "extra": true,
+      "enunciado": "Implementa `void pushSorted(List * list, void * data)`: la lista está **ordenada de menor a mayor** (de punteros a enteros). Inserta el dato en el lugar que le corresponde, para que siga ordenada. Si hay iguales, el nuevo va después de ellos.\n\nCrea el nodo con `createNode(data)`. Recorre desde `head` hasta el primer nodo con un dato **mayor** (compara `*(int *)aux->data` con `*(int *)data`) e inserta antes de él; si no hay ninguno mayor, va al final. Ojo con los casos de `head`, de `tail` y de la lista vacía.",
+      "plantillas": {
+        "pushSorted": "void pushSorted(List * list, void * data) {\n\n}\n"
+      },
+      "tests": [
+        {
+          "nombre": "inserta en el medio",
+          "entrada": {
+            "lista": [
+              1,
+              2,
+              4,
+              5
+            ]
+          },
+          "llamadas": [
+            [
+              "pushSorted",
+              3
+            ]
+          ],
+          "salida": {
+            "lista": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          "descripcion": "Entra: [1, 2, 4, 5] y el dato 3. Se espera: que el 3 quede entre el 2 y el 4, enlazado en los dos sentidos."
+        },
+        {
+          "nombre": "el menor va al comienzo: head cambia",
+          "entrada": {
+            "lista": [
+              2,
+              4
+            ]
+          },
+          "llamadas": [
+            [
+              "pushSorted",
+              1
+            ]
+          ],
+          "salida": {
+            "lista": [
+              1,
+              2,
+              4
+            ]
+          },
+          "descripcion": "Entra: [2, 4] y el 1. Se espera: que el 1 sea el nuevo head (con prev en NULL) y el 2 apunte con prev al 1."
+        },
+        {
+          "nombre": "el mayor va al final: tail cambia",
+          "entrada": {
+            "lista": [
+              2,
+              4
+            ]
+          },
+          "llamadas": [
+            [
+              "pushSorted",
+              9
+            ]
+          ],
+          "salida": {
+            "lista": [
+              2,
+              4,
+              9
+            ]
+          },
+          "descripcion": "Entra: [2, 4] y el 9. Se espera: que el 9 sea el nuevo tail. Si el recorrido llega a NULL, hay que insertar después de tail."
+        },
+        {
+          "nombre": "en una lista vacía",
+          "entrada": {
+            "lista": []
+          },
+          "llamadas": [
+            [
+              "pushSorted",
+              7
+            ]
+          ],
+          "salida": {
+            "lista": [
+              7
+            ]
+          },
+          "descripcion": "Entra: una lista vacía y el 7. Se espera: que el 7 sea head y tail a la vez."
+        },
+        {
+          "nombre": "con un dato repetido",
+          "entrada": {
+            "lista": [
+              1,
+              3,
+              5
+            ]
+          },
+          "llamadas": [
+            [
+              "pushSorted",
+              3
+            ]
+          ],
+          "salida": {
+            "lista": [
+              1,
+              3,
+              3,
+              5
+            ]
+          },
+          "descripcion": "Entra: [1, 3, 5] y otro 3. Se espera: [1, 3, 3, 5]."
+        },
+        {
+          "nombre": "varias inserciones seguidas",
+          "entrada": {
+            "lista": []
+          },
+          "llamadas": [
+            [
+              "pushSorted",
+              5
+            ],
+            [
+              "pushSorted",
+              1
+            ],
+            [
+              "pushSorted",
+              3
+            ]
+          ],
+          "salida": {
+            "lista": [
+              1,
+              3,
+              5
+            ]
+          },
+          "descripcion": "Entra: una lista vacía; se insertan 5, 1 y 3. Se espera: que quede [1, 3, 5]."
+        }
+      ]
+    },
+    {
+      "titulo": "Extra 3. concatenar",
+      "funciones": [
+        "concatenar"
+      ],
+      "extra": true,
+      "enunciado": "Implementa `void concatenar(List * list, List * otra)`: pasa todos los nodos de `otra` al **final** de `list`, sin crear nodos nuevos: basta con unir el `tail` de `list` con el `head` de `otra` (en los dos sentidos) y actualizar `tail`. Al terminar, `otra` queda **vacía**: `head`, `tail` y `current` en NULL (sus nodos ahora son de `list`).\n\nCasos a cuidar: `otra` vacía (no cambia nada) y `list` vacía (su `head` pasa a ser el de `otra`). En el dibujo se ve `list`; los nodos de `otra` aparecen cuando quedan unidos a ella.",
+      "plantillas": {
+        "concatenar": "void concatenar(List * list, List * otra) {\n\n}\n"
+      },
+      "tests": [
+        {
+          "nombre": "une [1, 2] con [3, 4]",
+          "entrada": {
+            "lista": [
+              1,
+              2
+            ],
+            "otra": [
+              3,
+              4
+            ]
+          },
+          "llamadas": [
+            [
+              "concatenar"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "descripcion": "Entra: list = [1, 2] y otra = [3, 4]. Se espera: [1, 2, 3, 4], con el prev del 3 en el 2, tail en el 4 y otra vacía (head, tail y current en NULL)."
+        },
+        {
+          "nombre": "otra vacía: list no cambia",
+          "entrada": {
+            "lista": [
+              1,
+              2
+            ],
+            "otra": []
+          },
+          "llamadas": [
+            [
+              "concatenar"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              1,
+              2
+            ]
+          },
+          "descripcion": "Entra: otra vacía. Se espera: que list quede igual (sin seguir otra->head, que es NULL)."
+        },
+        {
+          "nombre": "list vacía: queda la otra",
+          "entrada": {
+            "lista": [],
+            "otra": [
+              3,
+              4
+            ]
+          },
+          "llamadas": [
+            [
+              "concatenar"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              3,
+              4
+            ]
+          },
+          "descripcion": "Entra: list vacía y otra = [3, 4]. Se espera: que head y tail de list pasen a ser los de otra, y otra quede vacía."
+        },
+        {
+          "nombre": "las dos vacías",
+          "entrada": {
+            "lista": [],
+            "otra": []
+          },
+          "llamadas": [
+            [
+              "concatenar"
+            ]
+          ],
+          "salida": {
+            "lista": []
+          },
+          "descripcion": "Entra: dos listas vacías. Se espera: que las dos sigan vacías."
+        },
+        {
+          "nombre": "un nodo con un nodo",
+          "entrada": {
+            "lista": [
+              7
+            ],
+            "otra": [
+              8
+            ]
+          },
+          "llamadas": [
+            [
+              "concatenar"
+            ]
+          ],
+          "salida": {
+            "lista": [
+              7,
+              8
+            ]
+          },
+          "descripcion": "Entra: list = [7] y otra = [8]. Se espera: [7, 8], con tail en el 8 y otra vacía."
+        }
+      ]
     }
   ],
   "migrar": [

@@ -110,3 +110,15 @@ void resultado(List * L, int conCurrent) {
     if (n != L->tail) { printf("problema: tail no apunta al último nodo\n"); return; }
     printf("bien\n");
 }
+
+// La segunda lista de concatenar (otra), al final del test:
+//   otra: vacía                           (head, tail y current en NULL)
+//   otra: head 3, tail 4, current NULL    (si le queda algo)
+void resultadoOtra(List * otra) {
+    if (otra == NULL || !valido(otra)) { printf("otra: NULL o basura\n"); return; }
+    if (otra->head == NULL && otra->tail == NULL && otra->current == NULL) { printf("otra: vacía\n"); return; }
+    printf("otra: head "); nodo(otra->head);
+    printf(", tail "); nodo(otra->tail);
+    printf(", current "); nodo(otra->current);
+    printf("\n");
+}
