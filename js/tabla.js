@@ -10,9 +10,15 @@ const valorTexto = v => v === null || v === undefined ? 'NULL' : String(v);
 const valida = k => k != null && !String(k).startsWith('~');
 const cadena = s => `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 
+// Funciones cuyo 2.º argumento es el valor (un int que se pasa como entero(v)), y las que reciben un
+// texto que pueden modificar (extras del Lab 3, #74).
+const CON_VALOR = new Set(['insertMap', 'updateMap']);
+const TEXTO_MODIFICABLE = new Set(['contarPalabras']);
+
 // ---------- Tests declarativos ----------
 //   entrada: {tabla: ["olla", null, "~cesa", ...] (null: casilla vacía; "~…": par inválido), current: 0}
 //            o {tabla: null}: la tabla la crea la llamada (createMap)
+//            size: 3 (opcional): deja map->size con otro número, para revisar que la función no lo use
 //   llamadas: [["insertMap", "gato", 7]] · [["searchMap", "carro"]] · [["createMap", 10]] · [["enlarge"]]
 //   salida: {retornos: ["carro"], tabla: [...] ("~": par inválido), size: 6, current: 7 (si no viene, no se revisa)}
 export function generarTestTabla(t, retornos, variable = 'map') {
@@ -25,15 +31,21 @@ export function generarTestTabla(t, retornos, variable = 'map') {
     if (e.valores) lineas.push(`int valores[] = {${e.valores.map(x => x ?? 0).join(', ')}};`);
     lineas.push(`HashMap * ${variable} = tablaCon(${e.tabla.length}, t, ${e.valores ? 'valores' : 'NULL'});`);
     if (Number.isInteger(e.current)) lineas.push(`${variable}->current = ${e.current};`);
+    if (Number.isInteger(e.size)) lineas.push(`${variable}->size = ${e.size};   // size desactualizado a propósito`);
   }
   const esperado = [];
-  let k = 0;
+  let k = 0, nt = 0;
   for (const [f, ...args] of t.llamadas ?? []) {
     const tipo = retornos.get(f) ?? 'void';
-    const as = args.map((a, i) => typeof a === 'string' ? cadena(a) : f === 'insertMap' && i === 1 ? `entero(${a})` : String(a));
+    // un texto que la función puede modificar (contarPalabras lo corta con strtok): en un arreglo, no un literal
+    const textos = args.map((a, i) => typeof a === 'string' && TEXTO_MODIFICABLE.has(f) && i === 0 ? `texto${nt++}` : null);
+    // (en memoria dinámica que se borra al volver: si la función guarda punteros a él sin copiar, se nota)
+    textos.forEach((x, i) => { if (x) lineas.push(`char * ${x} = textoTemporal(${cadena(args[i])});`); });
+    const as = args.map((a, i) => textos[i] ?? (typeof a === 'string' ? cadena(a) : CON_VALOR.has(f) && i === 1 ? `entero(${a})` : String(a)));
     const lista = [creada ? variable : null, ...as].filter(Boolean).join(', ');
     if (/^HashMap \*$/.test(tipo)) lineas.push(`HashMap * ${variable} = ${f}(${as.join(', ')});`);
-    else if (tipo === 'void') lineas.push(`${f}(${lista});`);
+    else if (tipo === 'void') lineas.push(`${f}(${lista});`, ...textos.map((x, i) => x ? `borrarTexto(${x}, ${String(args[i]).length});` : null).filter(Boolean));
+    else if (/^(long|int)$/.test(tipo)) { lineas.push(`retornoEntero(${f}(${lista}));`); esperado.push(`retorna: ${s.retornos?.[k++]}`); }
     else { lineas.push(`retorno(${f}(${lista}));`); esperado.push(`retorna: ${textoRetornoTabla(s, s.retornos?.[k++])}`); }
   }
   const conCurrent = 'current' in s;
@@ -62,7 +74,7 @@ function textoRetornoTabla(s, r) {
 export function describirTestTabla(t) {
   const e = t.entrada ?? {}, s = t.salida ?? {};
   const tabla = l => `[${(l ?? []).map(x => x == null ? '-' : valida(x) ? x : '~').join(', ')}]`;
-  const entrada = !Array.isArray(e.tabla) ? 'sin tabla' : tabla(e.tabla) + (Number.isInteger(e.current) ? `, current = ${e.current}` : '');
+  const entrada = !Array.isArray(e.tabla) ? 'sin tabla' : tabla(e.tabla) + (Number.isInteger(e.current) ? `, current = ${e.current}` : '') + (Number.isInteger(e.size) ? `, size = ${e.size} (desactualizado)` : '');
   const llamadas = t.llamadas.map(([f, ...a]) => `${f}(${a.map(x => typeof x === 'string' ? `"${x}"` : x).join(', ')})`).join(', ');
   const rets = (s.retornos ?? []).map(valorTexto);
   const salida = (rets.length ? `retorna ${rets.join(', ')}; ` : '') + `queda ${tabla(s.tabla)}, size ${s.size}` + ('current' in s ? `, current = ${s.current}` : '');
@@ -84,7 +96,7 @@ export function estadoDeTabla(tabla, current, size, valores) {
 }
 export function estadoEntradaTabla(t) {
   const e = t.entrada ?? {};
-  return Array.isArray(e.tabla) ? estadoDeTabla(e.tabla, Number.isInteger(e.current) ? e.current : -1, undefined, e.valores) : null;
+  return Array.isArray(e.tabla) ? estadoDeTabla(e.tabla, Number.isInteger(e.current) ? e.current : -1, Number.isInteger(e.size) ? e.size : undefined, e.valores) : null;
 }
 export function estadoSalidaTabla(t) {
   const s = t.salida ?? {};

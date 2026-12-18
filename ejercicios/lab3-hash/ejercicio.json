@@ -1,7 +1,7 @@
 {
   "id": "lab3-hash",
   "titulo": "Lab 3. Tabla hash (mapa)",
-  "descripcion": "Implementa un mapa con una tabla hash (direccionamiento abierto con sondeo lineal), una función a la vez en hashmap.c. Las funciones que no escribas usan la implementación del curso, así puedes probar cada una por separado. createPair, hash e is_equal están en hashmap.h. En los dibujos, ~ es un par inválido (key NULL).",
+  "descripcion": "Implementa un mapa con una tabla hash (direccionamiento abierto con sondeo lineal), una función a la vez en hashmap.c, y después 3 ejercicios extra opcionales. Las funciones que no escribas usan la implementación del curso, así puedes probar cada una por separado. createPair, hash e is_equal están en hashmap.h. En los dibujos, ~ es un par inválido (key NULL).",
   "archivos": [
     {
       "nombre": "hashmap.c",
@@ -77,7 +77,10 @@
     "eraseMap",
     "firstMap",
     "nextMap",
-    "enlarge"
+    "enlarge",
+    "updateMap",
+    "sizeValidos",
+    "contarPalabras"
   ],
   "visual": {
     "archivo": "oculto/vis.c",
@@ -1977,6 +1980,1029 @@
       ],
       "plantillas": {
         "enlarge": "void enlarge(HashMap * map) {\n\n}\n"
+      }
+    },
+    {
+      "titulo": "Extra 1. updateMap",
+      "funciones": [
+        "updateMap"
+      ],
+      "extra": true,
+      "enunciado": "Implementa `void updateMap(HashMap * map, char * key, void * value)`: si la clave ya está, **cambia su valor** por `value` (sin insertar otro par ni cambiar `size`); si no está, inserta el par. En los dos casos `current` queda en la posición del par.\n\nPuedes usar tus funciones: `searchMap` te da el par (y deja `current` en él); si retorna `NULL`, usa `insertMap`.",
+      "tests": [
+        {
+          "nombre": "la clave está: «carro» pasa a valer 20",
+          "entrada": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ]
+          },
+          "llamadas": [
+            [
+              "updateMap",
+              "carro",
+              20
+            ]
+          ],
+          "salida": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              20,
+              1,
+              null
+            ],
+            "size": 6,
+            "current": 7
+          },
+          "descripcion": "Entra: la tabla de la figura; «carro» (casilla 7) vale 2. Se espera: que su valor pase a 20, sin insertar otro par: size sigue en 6 y current en 7."
+        },
+        {
+          "nombre": "la clave no está: inserta «gato» (hash 3)",
+          "entrada": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ]
+          },
+          "llamadas": [
+            [
+              "updateMap",
+              "gato",
+              7
+            ]
+          ],
+          "salida": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              "gato",
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              7,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
+            "size": 7,
+            "current": 3
+          },
+          "descripcion": "Entra: la tabla sin «gato». Se espera: insertarlo en la casilla 3 con valor 7; size pasa a 7 y current a 3."
+        },
+        {
+          "nombre": "la clave está después de una colisión: «mano» (casilla 9)",
+          "entrada": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "casa",
+              "mano"
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              8
+            ]
+          },
+          "llamadas": [
+            [
+              "updateMap",
+              "mano",
+              30
+            ]
+          ],
+          "salida": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "casa",
+              "mano"
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              30
+            ],
+            "size": 7,
+            "current": 9
+          },
+          "descripcion": "Entra: «mano» está en la casilla 9 (su hash es 7). Se espera: cambiar su valor a 30. Hay que buscar avanzando, no solo mirar la casilla del hash."
+        },
+        {
+          "nombre": "una clave invalidada no cuenta: «casa» se inserta de nuevo",
+          "entrada": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "~casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ]
+          },
+          "llamadas": [
+            [
+              "updateMap",
+              "casa",
+              12
+            ]
+          ],
+          "salida": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              12,
+              null
+            ],
+            "size": 6,
+            "current": 8
+          },
+          "descripcion": "Entra: en la casilla 8 hay un par inválido (era «casa»). Se espera: que «casa» no se encuentre y se inserte de nuevo con valor 12 (reutilizando la casilla 8); size pasa a 6."
+        }
+      ],
+      "plantillas": {
+        "updateMap": "void updateMap(HashMap * map, char * key, void * value) {\n\n}\n"
+      }
+    },
+    {
+      "titulo": "Extra 2. sizeValidos",
+      "funciones": [
+        "sizeValidos"
+      ],
+      "extra": true,
+      "enunciado": "Implementa `long sizeValidos(HashMap * map)`: retorna cuántos pares **válidos** hay, **recorriendo** el arreglo `buckets` (de 0 a `capacity - 1`), sin usar `map->size`. Una casilla cuenta si no es `NULL` y su par tiene `key != NULL`.\n\nSirve para revisar que `size` esté al día. En el último test `size` está mal a propósito: si retornas `map->size`, falla.",
+      "tests": [
+        {
+          "nombre": "cuenta los 6 pares de la tabla",
+          "entrada": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ]
+          },
+          "llamadas": [
+            [
+              "sizeValidos"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              6
+            ],
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
+            "size": 6
+          },
+          "descripcion": "Entra: la tabla de la figura, con 6 pares. Se espera: retornar 6 sin cambiar la tabla."
+        },
+        {
+          "nombre": "un par inválido no cuenta",
+          "entrada": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "~cesa",
+              null,
+              "saco",
+              "carro",
+              "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ]
+          },
+          "llamadas": [
+            [
+              "sizeValidos"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              5
+            ],
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "~",
+              null,
+              "saco",
+              "carro",
+              "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              null,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
+            "size": 5
+          },
+          "descripcion": "Entra: la casilla 4 tiene un par inválido (key NULL). Se espera: retornar 5. Una casilla ocupada no basta: el par debe tener key."
+        },
+        {
+          "nombre": "una tabla vacía tiene 0",
+          "entrada": {
+            "tabla": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "valores": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "llamadas": [
+            [
+              "sizeValidos"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              0
+            ],
+            "tabla": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "valores": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "size": 0
+          },
+          "descripcion": "Entra: 10 casillas NULL. Se espera: retornar 0 sin seguir ningún puntero NULL."
+        },
+        {
+          "nombre": "solo pares inválidos: 0",
+          "entrada": {
+            "tabla": [
+              "~olla",
+              null,
+              "~case",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "llamadas": [
+            [
+              "sizeValidos"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              0
+            ],
+            "tabla": [
+              "~",
+              null,
+              "~",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "valores": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "size": 0
+          },
+          "descripcion": "Entra: dos pares inválidos y el resto vacío. Se espera: retornar 0."
+        },
+        {
+          "nombre": "size desactualizado (dice 0): igual hay que contar",
+          "entrada": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
+            "size": 0
+          },
+          "llamadas": [
+            [
+              "sizeValidos"
+            ]
+          ],
+          "salida": {
+            "retornos": [
+              6
+            ],
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "casa",
+              null
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              null
+            ],
+            "size": 0
+          },
+          "descripcion": "Entra: la tabla de 6 pares, pero con map->size en 0 a propósito. Se espera: retornar 6, contando en el arreglo. Si retornas map->size, falla."
+        }
+      ],
+      "plantillas": {
+        "sizeValidos": "long sizeValidos(HashMap * map) {\n   return 0;\n}\n"
+      }
+    },
+    {
+      "titulo": "Extra 3. contarPalabras",
+      "funciones": [
+        "contarPalabras"
+      ],
+      "extra": true,
+      "enunciado": "Implementa `void contarPalabras(HashMap * map, char * texto)`: cuenta cuántas veces aparece cada palabra del texto (separadas por espacios). Cada palabra es una clave y su valor es un `int *` con la cantidad.\n\nPara cada palabra: si ya está en el mapa (`searchMap`), suma 1 al entero de su valor (`(*(int *)par->value)++`); si no, insértala con un entero nuevo que valga 1 (`malloc(sizeof(int))`). La clave tiene que ser una **copia** de la palabra en memoria nueva (`malloc(strlen(palabra) + 1)` y `strcpy`): la palabra apunta dentro de `texto`, y ese texto deja de existir después (en los tests se borra con # al volver).\n\nPara separar las palabras puedes usar `strtok(texto, \" \")` y después `strtok(NULL, \" \")` (está en `string.h`; modifica el texto, y eso aquí se puede). Es la actividad de la semana 6 del curso.",
+      "tests": [
+        {
+          "nombre": "«gato perro gato»: gato 2, perro 1",
+          "entrada": {
+            "tabla": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "valores": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "llamadas": [
+            [
+              "contarPalabras",
+              "gato perro gato"
+            ]
+          ],
+          "salida": {
+            "tabla": [
+              null,
+              null,
+              null,
+              "gato",
+              null,
+              null,
+              null,
+              null,
+              "perro",
+              null
+            ],
+            "valores": [
+              null,
+              null,
+              null,
+              2,
+              null,
+              null,
+              null,
+              null,
+              1,
+              null
+            ],
+            "size": 2
+          },
+          "descripcion": "Entra: una tabla vacía y el texto «gato perro gato». Se espera: «gato» en la casilla 3 con valor 2 y «perro» en la 8 con valor 1; size 2. Si una clave sale como «###…», guardaste un puntero dentro del texto en vez de una copia de la palabra."
+        },
+        {
+          "nombre": "con colisión: «sol mar sol sol»",
+          "entrada": {
+            "tabla": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "valores": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "llamadas": [
+            [
+              "contarPalabras",
+              "sol mar sol sol"
+            ]
+          ],
+          "salida": {
+            "tabla": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "sol",
+              "mar",
+              null,
+              null
+            ],
+            "valores": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              3,
+              1,
+              null,
+              null
+            ],
+            "size": 2
+          },
+          "descripcion": "Entra: una tabla vacía. «sol» y «mar» tienen hash 6. Se espera: «sol» en la 6 con valor 3 y «mar» en la 7 con valor 1."
+        },
+        {
+          "nombre": "una sola palabra",
+          "entrada": {
+            "tabla": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "valores": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "llamadas": [
+            [
+              "contarPalabras",
+              "yo"
+            ]
+          ],
+          "salida": {
+            "tabla": [
+              null,
+              null,
+              null,
+              null,
+              "yo",
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "valores": [
+              null,
+              null,
+              null,
+              null,
+              1,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "size": 1
+          },
+          "descripcion": "Entra: el texto «yo». Se espera: «yo» en la casilla 4 con valor 1."
+        },
+        {
+          "nombre": "un texto vacío no cambia la tabla",
+          "entrada": {
+            "tabla": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "valores": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "llamadas": [
+            [
+              "contarPalabras",
+              ""
+            ]
+          ],
+          "salida": {
+            "tabla": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "valores": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "size": 0
+          },
+          "descripcion": "Entra: el texto vacío. Se espera: que la tabla siga vacía (sin insertar una palabra vacía)."
+        },
+        {
+          "nombre": "suma a lo que ya estaba: gato tenía 2",
+          "entrada": {
+            "tabla": [
+              null,
+              null,
+              null,
+              "gato",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "valores": [
+              null,
+              null,
+              null,
+              2,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "llamadas": [
+            [
+              "contarPalabras",
+              "gato"
+            ]
+          ],
+          "salida": {
+            "tabla": [
+              null,
+              null,
+              null,
+              "gato",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "valores": [
+              null,
+              null,
+              null,
+              3,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "size": 1
+          },
+          "descripcion": "Entra: «gato» ya está con valor 2. Se espera: que pase a 3, sin insertar otro par."
+        },
+        {
+          "nombre": "muchas palabras distintas: la tabla crece (enlarge)",
+          "entrada": {
+            "tabla": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "valores": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "llamadas": [
+            [
+              "contarPalabras",
+              "uno dos tres oso ojo rio sal mal"
+            ]
+          ],
+          "salida": {
+            "tabla": [
+              null,
+              null,
+              "rio",
+              null,
+              "sal",
+              "oso",
+              "tres",
+              null,
+              "ojo",
+              null,
+              "mal",
+              null,
+              null,
+              null,
+              "uno",
+              null,
+              null,
+              null,
+              "dos",
+              null
+            ],
+            "valores": [
+              null,
+              null,
+              1,
+              null,
+              1,
+              1,
+              1,
+              null,
+              1,
+              null,
+              1,
+              null,
+              null,
+              null,
+              1,
+              null,
+              null,
+              null,
+              1,
+              null
+            ],
+            "size": 8
+          },
+          "descripcion": "Entra: 8 palabras distintas en una tabla de 10. Se espera: que al pasar de 7 pares se agrande a 20 casillas (insertMap llama a enlarge) y queden las 8 con valor 1."
+        }
+      ],
+      "plantillas": {
+        "contarPalabras": "void contarPalabras(HashMap * map, char * texto) {\n\n}\n"
       }
     }
   ]

@@ -24,18 +24,28 @@ function search(m, k) { let p = h(k, m.t.length), n = 0; while (m.t[p] != null &
 function erase(m, k) { if (search(m, k) == null) return; const p = m.current; m.t[p] = '~' + k; m.size--; }
 function first(m) { for (let i = 0; i < m.t.length; i++) if (valido(m.t[i])) { m.current = i; return m.t[i]; } return null; }
 function next(m) { for (let i = m.current + 1; i < m.t.length; i++) if (valido(m.t[i])) { m.current = i; return m.t[i]; } return null; }
-const F = { insertMap: insert, searchMap: search, eraseMap: erase, firstMap: first, nextMap: next, enlarge };
+// extras (#74)
+function update(m, k, v) { if (search(m, k) != null) m.v[m.current] = v; else insert(m, k, v); }
+function contar(m, texto) {
+  for (const w of texto.split(' ').filter(Boolean)) {
+    if (search(m, w) != null) m.v[m.current]++; else insert(m, w, 1);
+  }
+}
+const sizeValidos = m => m.t.filter(valido).length;
+const F = { insertMap: insert, searchMap: search, eraseMap: erase, firstMap: first, nextMap: next, enlarge,
+  updateMap: update, contarPalabras: contar, sizeValidos };
 
 const B = () => ['olla', null, 'case', null, 'cesa', null, 'saco', 'carro', 'casa', null];
 const con = (cambios) => { const t = B(); for (const [i, k] of Object.entries(cambios)) t[i] = k; return t; };
 // test(nombre, entrada {tabla, current}, llamada [f, ...args], opciones {current: revisar current})
-function T(nombre, tabla, llamada, { current, revisarCurrent = true } = {}) {
-  const entrada = { tabla, valores: tabla.map(k => k == null ? null : valorDe(k)) };
+function T(nombre, tabla, llamada, { current, revisarCurrent = true, valores, size } = {}) {
+  const entrada = { tabla, valores: valores ?? tabla.map(k => k == null ? null : valorDe(k)) };
   if (current != null) entrada.current = current;
-  const m = { t: [...tabla], v: [...entrada.valores], size: tabla.filter(valido).length, current: current ?? -1 };
+  if (size != null) entrada.size = size;   // map->size desactualizado (sizeValidos)
+  const m = { t: [...tabla], v: [...entrada.valores], size: size ?? tabla.filter(valido).length, current: current ?? -1 };
   const r = F[llamada[0]](m, llamada[1], llamada[2]);
   const salida = {};
-  if (['searchMap', 'firstMap', 'nextMap'].includes(llamada[0])) salida.retornos = [r];
+  if (['searchMap', 'firstMap', 'nextMap', 'sizeValidos'].includes(llamada[0])) salida.retornos = [r];
   salida.tabla = m.t.map(k => k && k.startsWith('~') ? '~' : k);
   salida.valores = m.t.map((k, i) => valido(k) ? m.v[i] : null);   // el valor de cada par válido
   salida.size = m.size;
@@ -107,11 +117,42 @@ const pasos = [
       T('los pares inválidos no se reinsertan', con({ 4: '~cesa' }), ['enlarge'], { revisarCurrent: false }),
     ],
     plantillas: { enlarge: 'void enlarge(HashMap * map) {\n\n}\n' } },
+  // ---------- ejercicios extra (#74): opcionales, no cuentan en el avance del lab ----------
+  { titulo: 'Extra 1. updateMap', funciones: ['updateMap'], extra: true,
+    enunciado: 'Implementa `void updateMap(HashMap * map, char * key, void * value)`: si la clave ya está, **cambia su valor** por `value` (sin insertar otro par ni cambiar `size`); si no está, inserta el par. En los dos casos `current` queda en la posición del par.\n\nPuedes usar tus funciones: `searchMap` te da el par (y deja `current` en él); si retorna `NULL`, usa `insertMap`.',
+    tests: [
+      T('la clave está: «carro» pasa a valer 20', B(), ['updateMap', 'carro', 20]),
+      T('la clave no está: inserta «gato» (hash 3)', B(), ['updateMap', 'gato', 7]),
+      T('la clave está después de una colisión: «mano» (casilla 9)', con({ 9: 'mano' }), ['updateMap', 'mano', 30]),
+      T('una clave invalidada no cuenta: «casa» se inserta de nuevo', con({ 8: '~casa' }), ['updateMap', 'casa', 12]),
+    ],
+    plantillas: { updateMap: 'void updateMap(HashMap * map, char * key, void * value) {\n\n}\n' } },
+  { titulo: 'Extra 2. sizeValidos', funciones: ['sizeValidos'], extra: true,
+    enunciado: 'Implementa `long sizeValidos(HashMap * map)`: retorna cuántos pares **válidos** hay, **recorriendo** el arreglo `buckets` (de 0 a `capacity - 1`), sin usar `map->size`. Una casilla cuenta si no es `NULL` y su par tiene `key != NULL`.\n\nSirve para revisar que `size` esté al día. En el último test `size` está mal a propósito: si retornas `map->size`, falla.',
+    tests: [
+      T('cuenta los 6 pares de la tabla', B(), ['sizeValidos'], { revisarCurrent: false }),
+      T('un par inválido no cuenta', con({ 4: '~cesa' }), ['sizeValidos'], { revisarCurrent: false }),
+      T('una tabla vacía tiene 0', Array(10).fill(null), ['sizeValidos'], { revisarCurrent: false }),
+      T('solo pares inválidos: 0', ['~olla', null, '~case', null, null, null, null, null, null, null], ['sizeValidos'], { revisarCurrent: false }),
+      T('size desactualizado (dice 0): igual hay que contar', B(), ['sizeValidos'], { revisarCurrent: false, size: 0 }),
+    ],
+    plantillas: { sizeValidos: 'long sizeValidos(HashMap * map) {\n   return 0;\n}\n' } },
+  { titulo: 'Extra 3. contarPalabras', funciones: ['contarPalabras'], extra: true,
+    enunciado: 'Implementa `void contarPalabras(HashMap * map, char * texto)`: cuenta cuántas veces aparece cada palabra del texto (separadas por espacios). Cada palabra es una clave y su valor es un `int *` con la cantidad.\n\nPara cada palabra: si ya está en el mapa (`searchMap`), suma 1 al entero de su valor (`(*(int *)par->value)++`); si no, insértala con un entero nuevo que valga 1 (`malloc(sizeof(int))`). La clave tiene que ser una **copia** de la palabra en memoria nueva (`malloc(strlen(palabra) + 1)` y `strcpy`): la palabra apunta dentro de `texto`, y ese texto deja de existir después (en los tests se borra con # al volver).\n\nPara separar las palabras puedes usar `strtok(texto, " ")` y después `strtok(NULL, " ")` (está en `string.h`; modifica el texto, y eso aquí se puede). Es la actividad de la semana 6 del curso.',
+    tests: [
+      T('«gato perro gato»: gato 2, perro 1', Array(10).fill(null), ['contarPalabras', 'gato perro gato'], { revisarCurrent: false }),
+      T('con colisión: «sol mar sol sol»', Array(10).fill(null), ['contarPalabras', 'sol mar sol sol'], { revisarCurrent: false }),
+      T('una sola palabra', Array(10).fill(null), ['contarPalabras', 'yo'], { revisarCurrent: false }),
+      T('un texto vacío no cambia la tabla', Array(10).fill(null), ['contarPalabras', ''], { revisarCurrent: false }),
+      T('suma a lo que ya estaba: gato tenía 2', con({ 3: 'gato' }).map((k, i) => i === 3 ? 'gato' : null), ['contarPalabras', 'gato'], { revisarCurrent: false, valores: [null, null, null, 2, null, null, null, null, null, null] }),
+      T('muchas palabras distintas: la tabla crece (enlarge)', Array(10).fill(null), ['contarPalabras', 'uno dos tres oso ojo rio sal mal'], { revisarCurrent: false }),
+    ],
+    plantillas: { contarPalabras: 'void contarPalabras(HashMap * map, char * texto) {\n\n}\n' } },
 ];
 const ej = {
   id: 'lab3-hash',
   titulo: 'Lab 3. Tabla hash (mapa)',
-  descripcion: 'Implementa un mapa con una tabla hash (direccionamiento abierto con sondeo lineal), una función a la vez en hashmap.c. Las funciones que no escribas usan la implementación del curso, así puedes probar cada una por separado. createPair, hash e is_equal están en hashmap.h. En los dibujos, ~ es un par inválido (key NULL).',
+  descripcion: 'Implementa un mapa con una tabla hash (direccionamiento abierto con sondeo lineal), una función a la vez en hashmap.c, y después 3 ejercicios extra opcionales. Las funciones que no escribas usan la implementación del curso, así puedes probar cada una por separado. createPair, hash e is_equal están en hashmap.h. En los dibujos, ~ es un par inválido (key NULL).',
   archivos: [{ nombre: 'hashmap.c', editable: true }, { nombre: 'hashmap.h', editable: false }, { nombre: 'ayudas.c', editable: false }],
   ocultos: ['oculto/hashmap_ref.c.enc', 'oculto/vis.c'],
   alumno: 'hashmap.c',
@@ -121,10 +162,12 @@ const ej = {
   estructuras: { HashMap: { buckets: 'Pair **', size: 'long', capacity: 'long', current: 'long' }, Pair: { key: 'char *', value: 'void *' } },
   constructores: [{ nombre: 'createPair', tipo: 'Pair', params: ['char *', 'void *'] }],
   llamadas: [{ nombre: 'insertMap', params: ['HashMap *', 'char *', 'void *'] }, { nombre: 'enlarge', params: ['HashMap *'] }, { nombre: 'searchMap', params: ['HashMap *', 'char *'], retorno: 'Pair *' }],
-  funciones: ['createMap', 'insertMap', 'searchMap', 'eraseMap', 'firstMap', 'nextMap', 'enlarge'],
+  funciones: ['createMap', 'insertMap', 'searchMap', 'eraseMap', 'firstMap', 'nextMap', 'enlarge', 'updateMap', 'sizeValidos', 'contarPalabras'],
   visual: { archivo: 'oculto/vis.c', variable: 'map', tipo: 'HashMap', textos: true },
   solucion: 'oculto/solucion.enc',
   pasos,
 };
+// SOLO=1: solo imprime la salida esperada de los extra (para escribir sus descripciones)
+const SOLO = process.env.SOLO; if (SOLO) { for (const p of pasos.filter(p => p.extra)) for (const t of p.tests) console.log(JSON.stringify([t.nombre, t.salida])); process.exit(0); }
 writeFileSync(process.argv[2] ?? new URL('../ejercicios/lab3-hash/ejercicio.json', import.meta.url), JSON.stringify(describir(ej, 'lab3-hash'), null, 2) + '\n');
 for (const p of pasos) for (const t of p.tests) console.log(p.titulo, '|', t.nombre, '|', JSON.stringify(t.salida));
