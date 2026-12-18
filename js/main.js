@@ -357,7 +357,8 @@ async function abrirEjercicio(id, fn = null) {
   $('resumen-tests').textContent = '';
   asistente.dibujar();
   actualizarURL(k >= 0 ? fn : null);
-  if (solucionNueva) estado('La solución del curso se actualizó: se cargó la nueva (la copia que tenías guardada de este lab era de la anterior).');
+  // (en el panel izquierdo y no en la barra de estado: ahí lo tapan al tiro los tests que se corren solos)
+  $('aviso-solucion').hidden = !solucionNueva;
 }
 
 // La URL dice qué se está viendo (?ej=…&funcion=…), para copiarla y compartir esa función.
@@ -1380,6 +1381,7 @@ irPestana(pestanaInicial);
 // ---------- Inicio ----------
 
 $('modo-profesor').hidden = !MODO_PROFESOR;
+$('cerrar-aviso-solucion').onclick = () => { $('aviso-solucion').hidden = true; };
 // ⋯ Modo profesor: entra (pide la contraseña) o vuelve al modo normal, en el mismo lab
 {
   const u = new URL(location.href);
