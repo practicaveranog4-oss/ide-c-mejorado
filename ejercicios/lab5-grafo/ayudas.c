@@ -127,7 +127,7 @@ void retornoAristas(List * L) {
 
 // Lo que retornó getAdjacentLabels: «retorna: [Lima, Bogota]», y si es una lista nueva o la
 // misma lista de aristas del nodo (que no se debe entregar: tiene Edge *, no textos).
-void retornoEtiquetas(Graph * g, const char * label, List * L) {
+void retornoEtiquetas(List * L, Graph * g, const char * label) {
     if (L == NULL) { printf("retorna: NULL\n"); return; }
     if (!valido(L)) { printf("retorna: basura\n"); return; }
     MapPair * par = map_search(g->adjacencyMap, (void *)label);

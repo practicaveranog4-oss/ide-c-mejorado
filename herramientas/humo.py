@@ -13,7 +13,7 @@ from playwright.async_api import async_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8010'
 CAPS = sys.argv[2] if len(sys.argv) > 2 else '/tmp/humo'
-LABS = {'lab1-tda': 'sumaLista', 'lab2-lista': 'pushFront', 'lab3-hash': 'insertMap', 'lab4-arbol': 'insertTreeMap'}
+LABS = {'lab1-tda': 'sumaLista', 'lab2-lista': 'pushFront', 'lab3-hash': 'insertMap', 'lab4-arbol': 'insertTreeMap', 'lab5-grafo': 'addEdge'}
 CHROME = '/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None
 fallas = []
 

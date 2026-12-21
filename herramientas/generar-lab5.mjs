@@ -110,7 +110,7 @@ const ej = {
   descripcion: 'Implementa un grafo dirigido con listas de adyacencia, una función a la vez en graph.c. El grafo es un mapa: la clave es el nombre de cada nodo y el valor, su lista de aristas (Edge *, con destino y peso). Usa el mapa y la lista del curso solo con sus operaciones (map.h y list.h). Las funciones que no escribas usan la implementación del curso, así puedes probar cada una por separado.',
   archivos: [{ nombre: 'graph.c', editable: true }, { nombre: 'graph.h', editable: false }, { nombre: 'map.h', editable: false }, { nombre: 'list.h', editable: false },
     { nombre: 'map.c', editable: false }, { nombre: 'list.c', editable: false }, { nombre: 'ayudas.c', editable: false }],
-  ocultos: ['oculto/graph_ref.c.enc'],
+  ocultos: ['oculto/graph_ref.c.enc', 'oculto/vis.c'],
   alumno: 'graph.c',
   referencia: 'oculto/graph_ref.c.enc',
   compilar: ['list.c', 'map.c'],
@@ -130,6 +130,10 @@ const ej = {
     { nombre: 'getEdges', params: ['Graph *', 'char *'], retorno: 'List *' },
   ],
   funciones: ['createGraph', 'addNode', 'addEdge', 'getEdges', 'getWeight', 'getAdjacentLabels'],
+  // 👁 Ver: el grafo clásico (cada nodo en su lugar fijo, como un mapa) y sus listas de adyacencia en un desplegable.
+  // clases: Edge * se vuelca como nodo (0); MapPair * (5) y List * (6) con su propio código.
+  visual: { archivo: 'oculto/vis.c', variable: 'g', tipo: 'Graph', textos: true, clases: { MapPair: 5, List: 6 },
+    posiciones: { Santiago: [80, 270], Lima: [190, 140], Quito: [310, 50], Bogota: [330, 225], Miami: [480, 110], 'Nueva York': [610, 40] } },
   comandos: [
     { cat: 'Memoria', texto: 'Graph * ⟨=g|grafo⟩ = (Graph *)malloc(sizeof(Graph));' },
     { cat: 'Memoria', texto: 'Edge * ⟨=e|arista⟩ = (Edge *)malloc(sizeof(Edge));' },

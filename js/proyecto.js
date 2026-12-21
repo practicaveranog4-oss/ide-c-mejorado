@@ -367,10 +367,20 @@ export function instrumentar(codigo, variable, codigos = {}) {
   const vol = n => ret ? `__volcarr(${n}, ${variable}, ${ret.codigo}, ${ret.codigo === 2 ? `(void *)0, (long)${ret.nombre}` : `(void *)${ret.nombre}, 0L`})` : `__volcar(${n}, ${variable})`;
   return lineas.map((l, i) => {
     // retorno(f(...)); → el valor se guarda en __retN y se muestra igual
-    const r = /^(\s*)(retorno|retornoNodo|retornoEntero)\((.*)\);\s*$/.exec(m[i]);
+    // (el valor es el primer argumento; los demás se dejan: retornoEtiquetas(f(...), g, "Lima") en el Lab 5)
+    const r = /^(\s*)([A-Za-z_]\w*)\((.*)\);\s*$/.exec(m[i]);
     if (r && codigos[r[2]] != null) {
-      const nombre = `__ret${++nr}`, entero = r[2] === 'retornoEntero';
-      l = `${r[1]}${entero ? 'long' : 'void *'} ${nombre} = ${entero ? '' : '(void *)'}(${l.slice(r[1].length + r[2].length + 1, l.lastIndexOf(')'))}); ${r[2]}(${nombre});`;
+      const nombre = `__ret${++nr}`, entero = codigos[r[2]] === 2;
+      const dentro = l.slice(r[1].length + r[2].length + 1, l.lastIndexOf(')'));
+      let p = 0, corte = dentro.length;   // la primera coma fuera de paréntesis y de textos
+      for (let k = 0, q = false; k < dentro.length; k++) {
+        const ch = dentro[k];
+        if (ch === '"' && dentro[k - 1] !== '\\') q = !q;
+        else if (!q && ch === '(') p++;
+        else if (!q && ch === ')') p--;
+        else if (!q && ch === ',' && !p) { corte = k; break; }
+      }
+      l = `${r[1]}${entero ? 'long' : 'void *'} ${nombre} = ${entero ? '' : '(void *)'}(${dentro.slice(0, corte)}); ${r[2]}(${nombre}${dentro.slice(corte)});`;
       ret = { codigo: codigos[r[2]], nombre };
       m[i] = enmascarar(l);
     }
@@ -392,6 +402,7 @@ function codigosDeRetorno(ej) {
   if (m === 'tabla') return { retorno: 0, retornoEntero: 2 };
   if (m === 'arbol') return { retorno: ej.visual?.clases?.Pair ?? 0, retornoNodo: 0, retornoEntero: 2 };
   if (m === 'arreglo') return { retornoEntero: 2 };
+  if (m === 'grafo') return { retornoEntero: 2, retornoAristas: 6, retornoEtiquetas: 6 };
   return {};
 }
 
@@ -627,7 +638,8 @@ export function prepararTests(ej, archivos) {
   const gen = ej.modelo === 'tabla' ? generarTestTabla : ej.modelo === 'arbol' ? generarTestArbol : ej.modelo === 'arreglo' ? generarTestArreglo : ej.modelo === 'grafo' ? generarTestGrafo : generarTest;
   const params = parametrosDelH(h);
   const variable = ej.visual?.variable ?? (ej.modelo === 'grafo' ? 'g' : 'L');
-  for (const p of ej.pasos) for (const t of p.tests) if (t.llamadas) Object.assign(t, gen(t, retornos, variable), { modelo: ej.modelo ?? 'lista', variable, entradas: entradasDe(t, params, ej.visual?.tipo) });
+  for (const p of ej.pasos) for (const t of p.tests) if (t.llamadas) Object.assign(t, gen(t, retornos, variable), { modelo: ej.modelo ?? 'lista', variable, entradas: entradasDe(t, params, ej.visual?.tipo) },
+    ej.visual?.posiciones ? { posiciones: ej.visual.posiciones } : {});
 }
 
 // Descripción corta de un test declarativo (para mostrarlo en vez del código).

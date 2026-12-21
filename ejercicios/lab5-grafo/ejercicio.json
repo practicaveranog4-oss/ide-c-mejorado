@@ -33,7 +33,8 @@
     }
   ],
   "ocultos": [
-    "oculto/graph_ref.c.enc"
+    "oculto/graph_ref.c.enc",
+    "oculto/vis.c"
   ],
   "alumno": "graph.c",
   "referencia": "oculto/graph_ref.c.enc",
@@ -131,6 +132,42 @@
     "getWeight",
     "getAdjacentLabels"
   ],
+  "visual": {
+    "archivo": "oculto/vis.c",
+    "variable": "g",
+    "tipo": "Graph",
+    "textos": true,
+    "clases": {
+      "MapPair": 5,
+      "List": 6
+    },
+    "posiciones": {
+      "Santiago": [
+        80,
+        270
+      ],
+      "Lima": [
+        190,
+        140
+      ],
+      "Quito": [
+        310,
+        50
+      ],
+      "Bogota": [
+        330,
+        225
+      ],
+      "Miami": [
+        480,
+        110
+      ],
+      "Nueva York": [
+        610,
+        40
+      ]
+    }
+  },
   "comandos": [
     {
       "cat": "Memoria",
