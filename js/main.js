@@ -350,6 +350,7 @@ async function abrirEjercicio(id, fn = null) {
   pintarDataArcade();
   // celular: «Ver» (la ventana de ejecución) solo en los labs con dibujo
   $('pestana-ver').hidden = !E.ej.visual;
+  $('tab-ejecucion').hidden = !E.ej.visual;   // sin visualización (p. ej. el Lab 5 por ahora), sin pestaña Ejecución
   editor.cargar(E.ej.archivos.map(a => ({ nombre: a.nombre, texto: archivos[a.nombre], editable: a.editable })));
   // ?funcion=pushFront (p. ej. desde DataArcade): abre esa función, como si se hubiera elegido arriba
   const k = fn ? E.ej.pasos.findIndex(p => p.funciones.includes(fn)) : -1;

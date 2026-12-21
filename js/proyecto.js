@@ -4,6 +4,7 @@
 import { generarTestArbol, describirTestArbol } from './arbol.js?v=202612181645';
 import { generarTestTabla, describirTestTabla } from './tabla.js?v=202612181645';
 import { generarTestArreglo, describirTestArreglo } from './arreglo.js?v=202612181645';
+import { generarTestGrafo, describirTestGrafo } from './grafo.js?v=202612181645';
 
 // Tipo de un campo de struct en ej.estructuras: «Node» (puntero a Node, forma corta), «Pair **»,
 // «long», «char *»… → {base, ptr}.
@@ -404,7 +405,7 @@ const punterosDe = vars => new Map(vars.filter(x => x.clase && x.clase !== 'int'
 export function instrumentarFuncion(texto, nombre, ej, revisar = true, soloRevision = false) {
   const fn = funcionesDelArchivo(texto).find(f => f.nombre === nombre);
   if (!fn) return texto;
-  const v = ej.visual, nodo = Object.keys(ej.estructuras ?? {}).find(t => t !== v.tipo);
+  const v = ej.visual ?? {}, nodo = Object.keys(ej.estructuras ?? {}).find(t => t !== v.tipo);
   const lineas = texto.split('\n'), m = enmascarar(texto).split('\n');
   const lineaDe = pos => texto.slice(0, pos).split('\n').length - 1;   // 0-based
   const l0 = lineaDe(fn.cuerpo), l1 = lineaDe(fn.fin);
@@ -623,9 +624,10 @@ export function prepararTests(ej, archivos) {
   // los tipos de retorno salen del .h y, para las funciones que no están en él (Lab 1), de las plantillas
   const plantillas = ej.pasos.flatMap(p => Object.values(p.plantillas ?? {})).join('\n').replace(/\{[^{}]*\}/g, ';');
   const retornos = new Map([...retornosDelH(plantillas), ...retornosDelH(h)]);
-  const gen = ej.modelo === 'tabla' ? generarTestTabla : ej.modelo === 'arbol' ? generarTestArbol : ej.modelo === 'arreglo' ? generarTestArreglo : generarTest;
+  const gen = ej.modelo === 'tabla' ? generarTestTabla : ej.modelo === 'arbol' ? generarTestArbol : ej.modelo === 'arreglo' ? generarTestArreglo : ej.modelo === 'grafo' ? generarTestGrafo : generarTest;
   const params = parametrosDelH(h);
-  for (const p of ej.pasos) for (const t of p.tests) if (t.llamadas) Object.assign(t, gen(t, retornos, ej.visual?.variable ?? 'L'), { modelo: ej.modelo ?? 'lista', variable: ej.visual?.variable ?? 'L', entradas: entradasDe(t, params, ej.visual?.tipo) });
+  const variable = ej.visual?.variable ?? (ej.modelo === 'grafo' ? 'g' : 'L');
+  for (const p of ej.pasos) for (const t of p.tests) if (t.llamadas) Object.assign(t, gen(t, retornos, variable), { modelo: ej.modelo ?? 'lista', variable, entradas: entradasDe(t, params, ej.visual?.tipo) });
 }
 
 // Descripción corta de un test declarativo (para mostrarlo en vez del código).
@@ -634,6 +636,7 @@ export function describirTest(t, ej = null) {
   if ((ej?.modelo ?? t.modelo) === 'tabla') return describirTestTabla(t);
   if ((ej?.modelo ?? t.modelo) === 'arbol') return describirTestArbol(t);
   if ((ej?.modelo ?? t.modelo) === 'arreglo') return describirTestArreglo(t);
+  if ((ej?.modelo ?? t.modelo) === 'grafo') return describirTestGrafo(t);
   const e = t.entrada ?? {}, s = t.salida ?? {};
   const lista = l => `[${(l ?? []).join(', ')}]`;
   const entrada = e.lista === null || e.lista === undefined ? 'sin lista'
