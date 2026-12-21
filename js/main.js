@@ -889,7 +889,9 @@ function htmlVeredicto() {
   if (vis.sinEscribir) return `<div class="v-titulo">✎ Aún no escribes tu <code>${esc(E.ej.pasos[vis.paso].funciones.join(', '))}</code>${resumen}</div><p class="v-texto">Abajo: la entrada y cómo debe quedar al final.</p>`;
   if (vis.seCayo) {
     const dentro = !!(u?.error && u.dentro);
-    const donde = !u?.error ? '' : dentro ? ` en la línea ${u.linea} de tu <code>${esc(u.fn?.nombre ?? '')}</code>` : ` en la línea ${u.linea} del test`;
+    // (si la línea no es de esa función, por ejemplo is_equal_string, que llama el mapa: «de graph.c»)
+    const enFn = u?.fn && u.linea >= u.fn.cabecera && u.linea <= u.fn.fin;
+    const donde = !u?.error ? '' : dentro ? (enFn ? ` en la línea ${u.linea} de tu <code>${esc(u.fn.nombre)}</code>` : ` en la línea ${u.linea} de ${esc(E.ej.alumno)}`) : ` en la línea ${u.linea} del test`;
     return `<div class="v-titulo v-mal">💥 Tu programa se cae${donde}${resumen}</div>${u?.error ? htmlDiagnostico(u, dentro) : ''}`
       + (vis.error && !u?.error ? `<p class="v-texto">${esc(vis.error)}</p>` : '')
       + `<p class="v-lugar">${dentro ? enlaceLinea(u.linea, `Ir a la línea ${u.linea} de ${esc(E.ej.alumno)} ›`) : lugarFn(fn)}</p>`;

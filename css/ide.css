@@ -834,3 +834,21 @@ header h1 { display: flex; align-items: center; gap: 8px; }
 .aviso-solucion { margin: 8px 0 4px; padding: 8px 10px; border: 1px solid var(--acento); border-radius: 8px; background: color-mix(in srgb, var(--acento) 10%, transparent); font-size: 13px; line-height: 1.4; display: flex; gap: 8px; align-items: flex-start; }
 .aviso-solucion[hidden] { display: none; }
 .aviso-solucion button { margin-left: auto; border: none; background: none; font-size: 16px; line-height: 1; cursor: pointer; color: inherit; padding: 0 2px; }
+
+/* Lab 5 (grafo): el grafo clásico y, en un desplegable, sus listas de adyacencia (#75) */
+svg.memoria .grafo-label { font-size: 17px; text-anchor: middle; }
+svg.memoria .grafo-label.chico { font-size: 14px; }
+svg.memoria .peso { font-size: 16px; text-anchor: middle; fill: var(--texto); paint-order: stroke; stroke: var(--panel); stroke-width: 5px; stroke-linejoin: round; }
+svg.memoria .peso.destacado { fill: var(--c-current); font-weight: 700; }
+svg.memoria .peso.mal-texto { fill: #cf222e; font-weight: 700; }
+svg.memoria path.flecha.gruesa { stroke-width: 3; stroke-dasharray: none; }
+svg.memoria .nodo.destacado { stroke: var(--c-current); stroke-width: 3.5; }
+details.grafo-listas { margin-top: 8px; border: 1px solid var(--borde); border-radius: 8px; padding: 4px 8px; background: var(--panel); }
+details.grafo-listas > summary { cursor: pointer; font-size: 13px; color: var(--suave); padding: 4px 0; }
+.grafo-dibujo { display: block; width: 100%; min-width: 0; }
+/* en la ventana de ejecución, el grafo ocupa el alto que queda (como los dibujos de los otros labs) y el desplegable va debajo */
+.vivo-fila > .grafo-dibujo { flex: 1 1 auto; height: 100%; display: flex; flex-direction: column; }
+.vivo-fila > .grafo-dibujo > svg.memoria.grafo { flex: 1 1 auto; min-height: 140px; width: 100%; height: 100%; margin: 0 auto; }
+.vivo-fila > .grafo-dibujo > details { flex: none; max-height: 45%; overflow: auto; }
+svg.memoria .grafo-rot { font-size: 15px; }
+svg.memoria .grafo-caja { font-size: 15px; font-weight: 400; }

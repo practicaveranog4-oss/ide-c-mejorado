@@ -6,7 +6,7 @@ import { svgTabla, estadoEntradaTabla, estadoSalidaTabla, textoEsperadoTabla, es
 
 import { svgArreglo, estadoEntradaArreglo, estadoSalidaArreglo, textoEsperadoArreglo, vacioArreglo, esperadoArreglo, compararArreglo, nombresFallasArreglo, htmlVariablesArreglo, diagnosticarArreglo } from './arreglo.js?v=202612211237';
 import { palabraDe, svgArbol, estadoEntradaArbol, estadoSalidaArbol, textoEsperadoArbol, esperadoArbol, compararArbol, nombresFallasArbol, lugaresArbol, diagnosticarArbol, htmlVariablesArbol, vacioArbol } from './arbol.js?v=202612211237';
-import { svgGrafo, estadoEntradaGrafo, estadoSalidaGrafo, textoEsperadoGrafo, vacioGrafo } from './grafo.js?v=202612211237';
+import { svgGrafo, estadoEntradaGrafo, estadoSalidaGrafo, textoEsperadoGrafo, vacioGrafo, compararGrafo, nombresFallasGrafo, esperadoGrafo, htmlVariablesGrafo, usarPosiciones } from './grafo.js?v=202612211237';
 
 const esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const LISTA = {
@@ -70,22 +70,21 @@ const ARREGLO = {
   vacio: vacioArreglo,
   opcionesMini: { escala: 0.75 },
 };
-// Lab 5 (grafo): por ahora, el dibujo del detalle de cada test (las listas de adyacencia).
-// 👁 Ver (vis.c, comparar, diagnosticar) viene en la segunda parte del #75.
+// Lab 5 (grafo): el grafo clásico y, en un desplegable, sus listas de adyacencia.
 const GRAFO = {
-  esperado: () => ({}),
+  esperado: esperadoGrafo,
   textoEsperado: textoEsperadoGrafo,
   svg: svgGrafo,
   sinEntrada: 'sin grafo',
   estadoEntrada: estadoEntradaGrafo,
   estadoSalida: estadoSalidaGrafo,
-  comparar: () => ({ fallas: [] }),
-  nombresFallas: {},
+  comparar: compararGrafo,
+  nombresFallas: nombresFallasGrafo,
   lugares: () => new Map(),
   diagnosticar: () => null,
-  htmlVariables: () => '',
+  htmlVariables: htmlVariablesGrafo,
   vacio: vacioGrafo,
-  opcionesMini: { escala: 0.7 },
+  opcionesMini: { escala: 0.6 },
 };
 // Las entradas de la llamada (key = 7010, data = 7, x → nodo) se agregan como variables al estado de entrada.
 function conEntradas(M) {
@@ -117,4 +116,8 @@ LISTA.anotado = anotado(LISTA);
 TABLA.anotado = anotado(TABLA);
 ARBOL.anotado = anotado(ARBOL);
 ARREGLO.anotado = anotado(ARREGLO);
-export const modeloDe = ej => ej?.modelo === 'tabla' ? TABLA : ej?.modelo === 'arbol' ? ARBOL : ej?.modelo === 'arreglo' ? ARREGLO : ej?.modelo === 'grafo' ? GRAFO : LISTA;
+GRAFO.anotado = anotado(GRAFO);
+export const modeloDe = ej => {
+  if (ej?.modelo === 'grafo') usarPosiciones(ej.visual?.posiciones);   // los lugares fijos de los nodos (como un mapa)
+  return ej?.modelo === 'tabla' ? TABLA : ej?.modelo === 'arbol' ? ARBOL : ej?.modelo === 'arreglo' ? ARREGLO : ej?.modelo === 'grafo' ? GRAFO : LISTA;
+};

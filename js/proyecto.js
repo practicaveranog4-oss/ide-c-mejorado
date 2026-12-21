@@ -197,6 +197,16 @@ function base(ej, archivos, ocultos) {
   return files;
 }
 
+// Funciones de texto con un puntero NULL (strcmp(e->target, NULL), strlen(NULL)…): con gcc el programa se cae;
+// el intérprete lee la dirección 0 y sigue (#51). Se revisan antes de llamarlas, en todo el programa (también
+// is_equal_string, que llama el mapa), y se detiene como con «*p». string.h va antes, para que su prototipo no
+// pase por el #define.
+const TEXTOS_CK = '#include <string.h>\n'
+  + '#define strcmp(a, b) strcmp((const char *)__ckn((void *)(a), __LINE__), (const char *)__ckn((void *)(b), __LINE__))\n'
+  + '#define strncmp(a, b, n) strncmp((const char *)__ckn((void *)(a), __LINE__), (const char *)__ckn((void *)(b), __LINE__), n)\n'
+  + '#define strlen(a) strlen((const char *)__ckn((void *)(a), __LINE__))\n'
+  + '#define strcpy(a, b) strcpy((char *)__ckn((void *)(a), __LINE__), (const char *)__ckn((void *)(b), __LINE__))\n';
+
 // Programa para los tests: cada test es una función __test_N; se llaman una por una.
 // revision: con la revisión de punteros en las funciones del estudiante (si se puede compilar así).
 export function armarTests(ej, archivos, ocultos, tests, revision = false) {
@@ -208,7 +218,7 @@ export function armarTests(ej, archivos, ocultos, tests, revision = false) {
   const d = defines(ej, archivos);
   if (files[ej.alumno] != null) files[ej.alumno] = sinPlantillas(ej, files[ej.alumno]);
   files[TESTS] = tests.map((t, i) => `void __test_${i}(void) {\n${t.codigo}\n}\n`).join('\n');
-  files[PROGRAMA] = (files['__ck.c'] ? 'void * __ck(void *, int);\nvoid * __ckn(void *, int);\n' : '') + `${d.texto}#include "${ej.alumno}"\n` + (ej.compilar ?? []).map(c => `#include "${c}"\n`).join('') + `#include "${REF}"\n` + (files['__ck.c'] ? '#include "__ck.c"\n' : '') +
+  files[PROGRAMA] = (files['__ck.c'] ? 'void * __ck(void *, int);\nvoid * __ckn(void *, int);\n' + TEXTOS_CK : '') + `${d.texto}#include "${ej.alumno}"\n` + (ej.compilar ?? []).map(c => `#include "${c}"\n`).join('') + `#include "${REF}"\n` + (files['__ck.c'] ? '#include "__ck.c"\n' : '') +
     (ej.ayudas ? `#include "${AYUDAS}"\n` : '') + `#include "${TESTS}"\n`;
   return { files, propias: d.propias, prelude: `#include "${PROGRAMA}"`,
     calls: tests.map((t, i) => ({ id: i, code: `__test_${i}();` })) };
@@ -367,10 +377,20 @@ export function instrumentar(codigo, variable, codigos = {}) {
   const vol = n => ret ? `__volcarr(${n}, ${variable}, ${ret.codigo}, ${ret.codigo === 2 ? `(void *)0, (long)${ret.nombre}` : `(void *)${ret.nombre}, 0L`})` : `__volcar(${n}, ${variable})`;
   return lineas.map((l, i) => {
     // retorno(f(...)); → el valor se guarda en __retN y se muestra igual
-    const r = /^(\s*)(retorno|retornoNodo|retornoEntero)\((.*)\);\s*$/.exec(m[i]);
+    // (el valor es el primer argumento; los demás se dejan: retornoEtiquetas(f(...), g, "Lima") en el Lab 5)
+    const r = /^(\s*)([A-Za-z_]\w*)\((.*)\);\s*$/.exec(m[i]);
     if (r && codigos[r[2]] != null) {
-      const nombre = `__ret${++nr}`, entero = r[2] === 'retornoEntero';
-      l = `${r[1]}${entero ? 'long' : 'void *'} ${nombre} = ${entero ? '' : '(void *)'}(${l.slice(r[1].length + r[2].length + 1, l.lastIndexOf(')'))}); ${r[2]}(${nombre});`;
+      const nombre = `__ret${++nr}`, entero = codigos[r[2]] === 2;
+      const dentro = l.slice(r[1].length + r[2].length + 1, l.lastIndexOf(')'));
+      let p = 0, corte = dentro.length;   // la primera coma fuera de paréntesis y de textos
+      for (let k = 0, q = false; k < dentro.length; k++) {
+        const ch = dentro[k];
+        if (ch === '"' && dentro[k - 1] !== '\\') q = !q;
+        else if (!q && ch === '(') p++;
+        else if (!q && ch === ')') p--;
+        else if (!q && ch === ',' && !p) { corte = k; break; }
+      }
+      l = `${r[1]}${entero ? 'long' : 'void *'} ${nombre} = ${entero ? '' : '(void *)'}(${dentro.slice(0, corte)}); ${r[2]}(${nombre}${dentro.slice(corte)});`;
       ret = { codigo: codigos[r[2]], nombre };
       m[i] = enmascarar(l);
     }
@@ -392,6 +412,7 @@ function codigosDeRetorno(ej) {
   if (m === 'tabla') return { retorno: 0, retornoEntero: 2 };
   if (m === 'arbol') return { retorno: ej.visual?.clases?.Pair ?? 0, retornoNodo: 0, retornoEntero: 2 };
   if (m === 'arreglo') return { retornoEntero: 2 };
+  if (m === 'grafo') return { retornoEntero: 2, retornoAristas: 6, retornoEtiquetas: 6 };
   return {};
 }
 
@@ -510,7 +531,7 @@ export function armarVisual(ej, archivos, ocultos, test, detalle = null) {
   // prototipo de malloc no pase por el #define.
   prog.files['__programa.c'] = '#define IDE_VISUAL 1\n#include <stdlib.h>\n#include <stdio.h>\n#include <string.h>\n'
     + 'int __voy(int);\nint __voyf(int);\nvoid * __ck(void *, int);\nvoid * __ckn(void *, int);\n'
-    + 'void __liberar(void *);\nvoid * __reservar(unsigned long);\nvoid * __reservarc(unsigned long, unsigned long);\n'
+    + TEXTOS_CK + 'void __liberar(void *);\nvoid * __reservar(unsigned long);\nvoid * __reservarc(unsigned long, unsigned long);\n'
     + '#define free(p) __liberar(p)\n#define malloc(n) __reservar(n)\n#define calloc(a, b) __reservarc(a, b)\n'
     + (h ? `#include "${h}"\n` : '') + `int __volcarv(int, ${v.tipo} *, int, ...);\n`
     + prog.files['__programa.c'] + '#include "__vis.c"\n';
@@ -627,7 +648,8 @@ export function prepararTests(ej, archivos) {
   const gen = ej.modelo === 'tabla' ? generarTestTabla : ej.modelo === 'arbol' ? generarTestArbol : ej.modelo === 'arreglo' ? generarTestArreglo : ej.modelo === 'grafo' ? generarTestGrafo : generarTest;
   const params = parametrosDelH(h);
   const variable = ej.visual?.variable ?? (ej.modelo === 'grafo' ? 'g' : 'L');
-  for (const p of ej.pasos) for (const t of p.tests) if (t.llamadas) Object.assign(t, gen(t, retornos, variable), { modelo: ej.modelo ?? 'lista', variable, entradas: entradasDe(t, params, ej.visual?.tipo) });
+  for (const p of ej.pasos) for (const t of p.tests) if (t.llamadas) Object.assign(t, gen(t, retornos, variable), { modelo: ej.modelo ?? 'lista', variable, entradas: entradasDe(t, params, ej.visual?.tipo) },
+    ej.visual?.posiciones ? { posiciones: ej.visual.posiciones } : {});
 }
 
 // Descripción corta de un test declarativo (para mostrarlo en vez del código).
