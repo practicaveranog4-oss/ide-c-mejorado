@@ -2,5 +2,6 @@
   { "id": "lab1-tda", "titulo": "Lab 1. Uso de listas y pilas" },
   { "id": "lab2-lista", "titulo": "Lab 2. Lista enlazada" },
   { "id": "lab3-hash", "titulo": "Lab 3. Tabla hash" },
-  { "id": "lab4-arbol", "titulo": "Lab 4. Árbol binario de búsqueda" }
+  { "id": "lab4-arbol", "titulo": "Lab 4. Árbol binario de búsqueda" },
+  { "id": "lab5-grafo", "titulo": "Lab 5. Grafo" }
 ]

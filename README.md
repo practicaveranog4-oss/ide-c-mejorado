@@ -144,6 +144,17 @@ El árbol se da por sus claves en preorden (insertarlas en ese orden arma el mis
 
 `null` es una casilla vacía y `"~cesa"` (en la entrada) o `"~"` (en la salida) un par inválido (key NULL). Se arma con `tablaCon` de `ayudas.c` y se revisan las claves de cada casilla, **el valor de cada par** (línea `valores: olla 4, case 6, …`), `size`, `capacity` y `current` (si viene); lo que retorna una función sale con su valor (`retorna: carro, valor 2`). El generador agrega `entrada.valores` y `salida.valores` (un número por casilla, `null` si no hay par válido): en la entrada cada clave tiene un valor fijo (`VALOR` en `generar-lab3.mjs`), al insertar se usa el que se pasa, una clave repetida no cambia su valor y `enlarge` reubica cada par con el suyo. Los tests del Lab 3 se generan con `node herramientas/generar-lab3.mjs` (calcula la salida simulando la referencia) y se validan con `probar-nativo.mjs`. La función `hash` usa `unsigned long long`, para dar lo mismo en gcc y en el navegador.
 
+### Lab 5 (grafo)
+
+```json
+{ "nombre": "agrega la ruta Santiago → Lima (230)",
+  "entrada": { "grafo": [["Santiago", []], ["Lima", []]] },
+  "llamadas": [["addEdge", "Santiago", "Lima", 230]],
+  "salida": { "grafo": [["Santiago", [["Lima", 230]]], ["Lima", []]] } }
+```
+
+Es el `Lab5_graph` del curso: grafo dirigido con listas de adyacencia sobre el mapa y la lista del curso (`map.c`, `list.c`, que se compilan como el `arraylist.c` del Lab 1; en `map.c` se quitó la segunda definición de `Node` y `struct List`, porque en IDE C todo se compila junto). `struct Graph`, `is_equal_string` y `destroyGraph` vienen en `graph.c`, como en el curso. El grafo se escribe como sus nodos en orden de inserción, cada uno con sus aristas `[destino, peso]` (`null`: lo crea `createGraph`); `ayudas.c` lo arma sin usar las funciones del estudiante (`grafoCon`, `aristaCon`) y lo imprime (`nodos: …` y una línea `Santiago -> Lima 230, Bogota 350` por nodo). Los textos que `addNode` y `addEdge` deben copiar van en memoria que se llena con `#` al volver (como en `contarPalabras`). `getAdjacentLabels` revisa que la lista sea nueva y que tenga textos y no `Edge *`. Los tests se generan con `node herramientas/generar-lab5.mjs` (con el grafo de rutas del `test.c` del curso). Por ahora el lab no tiene 👁 Ver (sin `visual`): el dibujo de las listas de adyacencia sale en el detalle de cada test (`js/grafo.js`); la ventana de ejecución viene en la segunda parte de #75.
+
 ## Ejercicios extra (#74)
 
 Además de los ejercicios del curso, cada lab trae **ejercicios extra opcionales** (los eligió Mati con el profesor, 17/12): Lab 1, 5; Labs 2, 3 y 4, 3 cada uno.
@@ -254,7 +265,7 @@ Para cambiar la contraseña: descifrar con la antigua y cifrar con la nueva.
 
 ## Pendiente
 
-- Labs: hoy están los Labs 1 a 4 (`ejercicios/index.json`), cada uno con sus ejercicios extra. Falta el **Lab 5, grafos** (#75), por ahora con sus ejercicios originales.
+- Labs: Labs 1 a 4 con sus ejercicios extra, y el Lab 5 (grafo) con sus ejercicios originales; al Lab 5 le falta 👁 Ver (#75).
 - Registro, entregas e historial: después de tener todos los labs; idea del profesor, sin servidor y en planillas (#76).
 - Celular: pulir el soporte (pantallas chicas, teclado).
 - Visualización: marcar nodos liberados en la tabla hash y el árbol (en la lista ya se marcan).
