@@ -110,10 +110,20 @@ void retornoEntero(long n) {
     printf("retorna: %ld\n", n);
 }
 
-// Lo que retornó getEdges: «retorna: [Lima 230, Bogota 350]» (o NULL).
-void retornoAristas(List * L) {
+// La lista de aristas de un nodo, como está en el mapa (o NULL si el nodo no existe).
+static List * suLista(Graph * g, const char * label) {
+    if (g == NULL || label == NULL) return NULL;
+    MapPair * par = map_search(g->adjacencyMap, (void *)label);
+    return par ? (List *)par->value : NULL;
+}
+
+// Lo que retornó getEdges: «retorna: [Lima 230, Bogota 350]» (o NULL), y si es la lista del
+// mapa o una copia (debe ser la misma lista).
+void retornoAristas(List * L, Graph * g, const char * label) {
     if (L == NULL) { printf("retorna: NULL\n"); return; }
     if (!valido(L)) { printf("retorna: basura\n"); return; }
+    List * suya = suLista(g, label);
+    if (suya != NULL && L != suya) { printf("retorna: otra lista (debe ser la misma lista de aristas que está en el mapa)\n"); return; }
     printf("retorna: [");
     int n = 0;
     for (Edge * e = (Edge *)list_first(L); e != NULL && n < 50; e = (Edge *)list_next(L), n++) {
@@ -130,8 +140,7 @@ void retornoAristas(List * L) {
 void retornoEtiquetas(List * L, Graph * g, const char * label) {
     if (L == NULL) { printf("retorna: NULL\n"); return; }
     if (!valido(L)) { printf("retorna: basura\n"); return; }
-    MapPair * par = map_search(g->adjacencyMap, (void *)label);
-    List * suyas = par ? (List *)par->value : NULL;
+    List * suyas = suLista(g, label);
     if (L == suyas) { printf("retorna: la misma lista de aristas del nodo (debe ser una lista nueva)\n"); return; }
     printf("retorna: [");
     int n = 0;

@@ -24,5 +24,10 @@
  "los vecinos de Santiago: Lima y Bogota": "Entra: el grafo de las rutas. Se espera: una lista nueva con los textos Lima y Bogota. Si sale «(un Edge *, no su target)», agregaste la arista en vez de su campo target.",
  "los vecinos de Lima, en el orden de sus aristas": "Entra: el grafo de las rutas. Se espera: una lista nueva con Bogota y Miami, en el orden de las aristas de Lima; la lista de aristas de Lima no cambia.",
  "un nodo sin aristas: lista vacía": "Entra: el grafo de las rutas; Nueva York no tiene aristas. Se espera: una lista nueva, vacía.",
- "getAdjacentLabels|un nodo que no existe: NULL": "Entra: el grafo de las rutas y el nombre Quito. Se espera: retornar NULL, igual que getEdges."
+ "getAdjacentLabels|un nodo que no existe: NULL": "Entra: el grafo de las rutas y el nombre Quito. Se espera: retornar NULL, igual que getEdges.",
+ "addNode|con NULL no hace nada (ni se cae)": "Entra: un grafo con Santiago; se llama addNode(g, NULL) y addNode(NULL, \"Lima\"). Se espera: el grafo igual y que el programa no se caiga. Si se cae, falta revisar que g y label no sean NULL (la primera línea).",
+ "addEdge|con NULL no hace nada (ni se cae)": "Entra: Santiago → Lima (230); se llama addEdge con src NULL, con dest NULL y con el grafo NULL. Se espera: el grafo igual y que el programa no se caiga. Si se cae o aparece una arista nueva, falta revisar g, src y dest (la primera línea).",
+ "getEdges|con NULL retorna NULL (sin caerse)": "Entra: el grafo de las rutas; se llama getEdges(g, NULL) y getEdges(NULL, \"Santiago\"). Se espera: NULL las dos veces, sin caerse. Si se cae, falta revisar g y label (la primera línea).",
+ "getWeight|con NULL retorna -1 (sin caerse)": "Entra: el grafo de las rutas; se llama getWeight con label2 NULL, con label1 NULL y con el grafo NULL. Se espera: -1 las tres veces, sin caerse. Si se cae en strcmp, falta revisar que label2 no sea NULL (la primera línea).",
+ "getAdjacentLabels|con NULL retorna NULL (sin caerse)": "Entra: el grafo de las rutas; se llama getAdjacentLabels(g, NULL) y getAdjacentLabels(NULL, \"Santiago\"). Se espera: NULL las dos veces, sin caerse. Si se cae, falta revisar g y label (la primera línea)."
 }

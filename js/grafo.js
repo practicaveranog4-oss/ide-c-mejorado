@@ -24,6 +24,9 @@ function textoRetorno(f, r) {
   return String(r);
 }
 
+// Una llamada [f, ...args] puede terminar con {grafo: null}: se llama con el grafo NULL (addNode(NULL, "Lima")).
+const partes = todos => ({ sinGrafo: todos.some(a => a && typeof a === 'object'), args: todos.filter(a => !(a && typeof a === 'object')) });
+
 // {codigo, esperado} de un test declarativo del grafo.
 export function generarTestGrafo(t, retornos, variable = 'g') {
   const e = t.entrada ?? {}, s = t.salida ?? {};
@@ -36,11 +39,13 @@ export function generarTestGrafo(t, retornos, variable = 'g') {
     for (const [n, as] of e.grafo) for (const [d, w] of as) lineas.push(`aristaCon(${variable}, ${cadena(n)}, ${cadena(d)}, ${w});`);
   }
   let k = 0, nt = 0;
-  for (const [f, ...args] of t.llamadas ?? []) {
+  for (const [f, ...todos] of t.llamadas ?? []) {
     if (f === 'createGraph') { lineas.push(`Graph * ${variable} = createGraph();`); continue; }
+    const { sinGrafo, args } = partes(todos);
     // los textos: en memoria que se borra al volver (si la función debe copiarlos) o literales
     const temporales = [];
     const as = args.map(a => {
+      if (a === null) return 'NULL';
       if (typeof a !== 'string') return String(a);
       if (!COPIAN.has(f)) return cadena(a);
       const nombre = `texto${++nt}`;
@@ -48,10 +53,10 @@ export function generarTestGrafo(t, retornos, variable = 'g') {
       temporales.push([nombre, a.length]);
       return nombre;
     });
-    const llamada = `${f}(${[variable, ...as].join(', ')})`;
+    const llamada = `${f}(${[sinGrafo ? 'NULL' : variable, ...as].join(', ')})`;
     const r = s.retornos?.[k];
     if (f === 'getWeight') { lineas.push(`retornoEntero(${llamada});`); esperado.push(`retorna: ${textoRetorno(f, r)}`); k++; }
-    else if (f === 'getEdges') { lineas.push(`retornoAristas(${llamada});`); esperado.push(`retorna: ${textoRetorno(f, r)}`); k++; }
+    else if (f === 'getEdges') { lineas.push(`retornoAristas(${llamada}, ${variable}, ${as[0]});`); esperado.push(`retorna: ${textoRetorno(f, r)}`); k++; }
     else if (f === 'getAdjacentLabels') { lineas.push(`retornoEtiquetas(${llamada}, ${variable}, ${as[0]});`); esperado.push(`retorna: ${textoRetorno(f, r)}`); k++; }
     else lineas.push(`${llamada};`);
     for (const [nombre, n] of temporales) lineas.push(`borrarTexto(${nombre}, ${n});   // el texto deja de existir`);
@@ -65,7 +70,11 @@ export function generarTestGrafo(t, retornos, variable = 'g') {
 export function describirTestGrafo(t) {
   const e = t.entrada ?? {}, s = t.salida ?? {};
   const g = grafo => grafo == null ? 'sin grafo' : grafo.length ? grafo.map(([n, as]) => `${n}${as.length ? ` → ${as.map(([d, w]) => `${d} (${w})`).join(', ')}` : ''}`).join('; ') : 'grafo vacío';
-  const llamadas = (t.llamadas ?? []).map(([f, ...a]) => f === 'createGraph' ? 'g = createGraph()' : `${f}(${['g', ...a.map(x => typeof x === 'string' ? `"${x}"` : x)].join(', ')})`).join('; ');
+  const llamadas = (t.llamadas ?? []).map(([f, ...todos]) => {
+    if (f === 'createGraph') return 'g = createGraph()';
+    const { sinGrafo, args } = partes(todos);
+    return `${f}(${[sinGrafo ? 'NULL' : 'g', ...args.map(x => x === null ? 'NULL' : typeof x === 'string' ? `"${x}"` : x)].join(', ')})`;
+  }).join('; ');
   let k = 0;
   const rets = (t.llamadas ?? []).filter(([f]) => ['getWeight', 'getEdges', 'getAdjacentLabels'].includes(f)).map(([f]) => textoRetorno(f, s.retornos?.[k++]));
   return { entrada: g(e.grafo), llamadas, salida: (rets.length ? `retorna ${rets.join(', ')}; ` : '') + `queda ${g(s.grafo)}` };

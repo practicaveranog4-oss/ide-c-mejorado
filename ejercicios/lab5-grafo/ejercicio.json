@@ -294,7 +294,7 @@
       "funciones": [
         "addNode"
       ],
-      "enunciado": "Implementa `void addNode(Graph* g, const char* label)`: agrega un **nodo** (vértice) al grafo.\n\n- Primero revisa si el nodo ya existe en `g->adjacencyMap` (`map_search`). Si existe, no hace nada.\n- Si no existe, crea una **copia** del texto `label` (`malloc(strlen(label) + 1)` y `strcpy`), una **lista vacía** para sus aristas (`list_create()`) e inserta el par (copia, lista) en el mapa (`map_insert`).\n\nLa copia es necesaria: el `label` que recibes puede dejar de existir después (en los tests se borra con # al volver).",
+      "enunciado": "Implementa `void addNode(Graph* g, const char* label)`: agrega un **nodo** (vértice) al grafo.\n\n- Primero revisa si el nodo ya existe en `g->adjacencyMap` (`map_search`). Si existe, no hace nada.\n- Si no existe, crea una **copia** del texto `label` (`malloc(strlen(label) + 1)` y `strcpy`), una **lista vacía** para sus aristas (`list_create()`) e inserta el par (copia, lista) en el mapa (`map_insert`).\n\nLa copia es necesaria: el `label` que recibes puede dejar de existir después (en los tests se borra con # al volver).\n\nSi `g` o `label` es `NULL`, no hace nada: eso revisa la primera línea, que ya viene escrita (no la borres).",
       "plantillas": {
         "addNode": "void addNode(Graph* g, const char* label) {\n    if (!g || !label) return;\n\n}\n"
       },
@@ -456,6 +456,39 @@
             ]
           },
           "descripcion": "Entra: un grafo con Miami. Se espera: el nodo «Nueva York» completo (strcpy copia el texto entero, con su espacio)."
+        },
+        {
+          "nombre": "con NULL no hace nada (ni se cae)",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "addNode",
+              null
+            ],
+            [
+              "addNode",
+              "Lima",
+              {
+                "grafo": null
+              }
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                []
+              ]
+            ]
+          },
+          "descripcion": "Entra: un grafo con Santiago; se llama addNode(g, NULL) y addNode(NULL, \"Lima\"). Se espera: el grafo igual y que el programa no se caiga. Si se cae, falta revisar que g y label no sean NULL (la primera línea)."
         }
       ]
     },
@@ -464,7 +497,7 @@
       "funciones": [
         "addEdge"
       ],
-      "enunciado": "Implementa `void addEdge(Graph* g, const char* src, const char* dest, int weight)`: agrega una **arista dirigida** de `src` a `dest` con peso `weight`.\n\n- Busca en el mapa la lista de aristas de `src` (`map_search`: el valor del par es esa lista). Si `src` no existe, termina.\n- Reserva memoria para un `Edge` nuevo; asígnale `weight` y una **copia** de `dest` en `target`.\n- Agrégalo al **final** de la lista de aristas de `src` (`list_pushBack`).\n\nComo en el curso, no se revisa que `dest` sea un nodo del grafo.",
+      "enunciado": "Implementa `void addEdge(Graph* g, const char* src, const char* dest, int weight)`: agrega una **arista dirigida** de `src` a `dest` con peso `weight`.\n\n- Busca en el mapa la lista de aristas de `src` (`map_search`: el valor del par es esa lista). Si `src` no existe, termina.\n- Reserva memoria para un `Edge` nuevo; asígnale `weight` y una **copia** de `dest` en `target`.\n- Agrégalo al **final** de la lista de aristas de `src` (`list_pushBack`).\n\nComo en el curso, no se revisa que `dest` sea un nodo del grafo. Si `g`, `src` o `dest` es `NULL`, no hace nada (la primera línea, que ya viene escrita).",
       "plantillas": {
         "addEdge": "void addEdge(Graph* g, const char* src, const char* dest, int weight) {\n    if (!g || !src || !dest) return;\n\n}\n"
       },
@@ -749,6 +782,67 @@
             ]
           },
           "descripcion": "Entra: el grafo de las rutas; se agrega Miami → Santiago (500). Se espera: que Miami quede con Nueva York 180 y después Santiago 500."
+        },
+        {
+          "nombre": "con NULL no hace nada (ni se cae)",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "addEdge",
+              null,
+              "Lima",
+              100
+            ],
+            [
+              "addEdge",
+              "Santiago",
+              null,
+              100
+            ],
+            [
+              "addEdge",
+              "Santiago",
+              "Lima",
+              100,
+              {
+                "grafo": null
+              }
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                []
+              ]
+            ]
+          },
+          "descripcion": "Entra: Santiago → Lima (230); se llama addEdge con src NULL, con dest NULL y con el grafo NULL. Se espera: el grafo igual y que el programa no se caiga. Si se cae o aparece una arista nueva, falta revisar g, src y dest (la primera línea)."
         }
       ]
     },
@@ -757,7 +851,7 @@
       "funciones": [
         "getEdges"
       ],
-      "enunciado": "Implementa `List* getEdges(Graph* g, const char* label)`: busca el nodo `label` en el mapa y retorna su **lista de aristas** (los `Edge *` que salen de él). Si el nodo no existe, retorna `NULL`.\n\nRetorna la misma lista que está en el mapa (no una copia).",
+      "enunciado": "Implementa `List* getEdges(Graph* g, const char* label)`: busca el nodo `label` en el mapa y retorna su **lista de aristas** (los `Edge *` que salen de él). Si el nodo no existe, retorna `NULL`.\n\nRetorna la misma lista que está en el mapa (no una copia). Si `g` o `label` es `NULL`, retorna `NULL` (la primera línea, que ya viene escrita).",
       "plantillas": {
         "getEdges": "List* getEdges(Graph* g, const char* label) {\n    if (!g || !label) return NULL;\n\n    return NULL;\n}\n"
       },
@@ -1247,6 +1341,131 @@
             ]
           },
           "descripcion": "Entra: el grafo de las rutas y el nombre Quito, que no es un nodo. Se espera: retornar NULL."
+        },
+        {
+          "nombre": "con NULL retorna NULL (sin caerse)",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "getEdges",
+              null
+            ],
+            [
+              "getEdges",
+              "Santiago",
+              {
+                "grafo": null
+              }
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              null,
+              null
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas; se llama getEdges(g, NULL) y getEdges(NULL, \"Santiago\"). Se espera: NULL las dos veces, sin caerse. Si se cae, falta revisar g y label (la primera línea)."
         }
       ]
     },
@@ -1255,7 +1474,7 @@
       "funciones": [
         "getWeight"
       ],
-      "enunciado": "Implementa `int getWeight(Graph* g, const char* label1, const char* label2)`: retorna el **peso** de la arista de `label1` a `label2`.\n\n- Obtén la lista de aristas de `label1` (puedes usar tu `getEdges`).\n- Recórrela (`list_first`, `list_next`) y compara el `target` de cada arista con `label2` (`strcmp(...) == 0`).\n- Si coinciden, retorna su `weight`. Si el origen no existe o la lista se termina sin encontrarlo, retorna `-1`.\n\nEl grafo es **dirigido**: que exista A → B no significa que exista B → A.",
+      "enunciado": "Implementa `int getWeight(Graph* g, const char* label1, const char* label2)`: retorna el **peso** de la arista de `label1` a `label2`.\n\n- Obtén la lista de aristas de `label1` (puedes usar tu `getEdges`).\n- Recórrela (`list_first`, `list_next`) y compara el `target` de cada arista con `label2` (`strcmp(...) == 0`).\n- Si coinciden, retorna su `weight`. Si el origen no existe o la lista se termina sin encontrarlo, retorna `-1`.\n\nEl grafo es **dirigido**: que exista A → B no significa que exista B → A. Si `g` o algún texto es `NULL`, retorna `-1` (la primera línea, que ya viene escrita).",
       "plantillas": {
         "getWeight": "int getWeight(Graph* g, const char* label1, const char* label2) {\n    if (!g || !label1 || !label2) return -1;\n\n    // Si no existe el origen o terminamos de iterar sin encontrar el destino\n    return -1;\n}\n"
       },
@@ -1851,6 +2070,139 @@
           "descripcion": "Entra: el grafo de las rutas y el origen Quito. Se espera: retornar -1 sin seguir una lista NULL."
         },
         {
+          "nombre": "con NULL retorna -1 (sin caerse)",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "getWeight",
+              "Santiago",
+              null
+            ],
+            [
+              "getWeight",
+              null,
+              "Lima"
+            ],
+            [
+              "getWeight",
+              "Lima",
+              "Miami",
+              {
+                "grafo": null
+              }
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              -1,
+              -1,
+              -1
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas; se llama getWeight con label2 NULL, con label1 NULL y con el grafo NULL. Se espera: -1 las tres veces, sin caerse. Si se cae en strcmp, falta revisar que label2 no sea NULL (la primera línea)."
+        },
+        {
           "nombre": "las rutas del curso, de principio a fin",
           "entrada": {
             "grafo": null
@@ -2005,7 +2357,7 @@
       "funciones": [
         "getAdjacentLabels"
       ],
-      "enunciado": "Implementa `List* getAdjacentLabels(Graph* g, const char* label)`: retorna una **lista nueva** con solo los **nombres** (los `char *`) de los nodos adyacentes a `label`, en el orden de sus aristas.\n\n- Obtén la lista de aristas de `label`. Si el nodo no existe, retorna `NULL`.\n- Crea una lista nueva (`list_create()`).\n- Recorre las aristas y agrega a la lista nueva solo el campo `target` de cada una (no el `Edge *`).\n- Retorna la lista nueva. La lista de aristas del nodo no cambia.",
+      "enunciado": "Implementa `List* getAdjacentLabels(Graph* g, const char* label)`: retorna una **lista nueva** con solo los **nombres** (los `char *`) de los nodos adyacentes a `label`, en el orden de sus aristas.\n\n- Obtén la lista de aristas de `label`. Si el nodo no existe, retorna `NULL`.\n- Crea una lista nueva (`list_create()`).\n- Recorre las aristas y agrega a la lista nueva solo el campo `target` de cada una (no el `Edge *`).\n- Retorna la lista nueva. La lista de aristas del nodo no cambia.\n\nSi `g` o `label` es `NULL`, retorna `NULL` (la primera línea, que ya viene escrita).",
       "plantillas": {
         "getAdjacentLabels": "// Retorna una nueva List* que contiene elementos de tipo char* (las etiquetas)\nList* getAdjacentLabels(Graph* g, const char* label) {\n    if (!g || !label) return NULL;\n\n    return NULL;\n}\n"
       },
@@ -2483,6 +2835,131 @@
             ]
           },
           "descripcion": "Entra: el grafo de las rutas y el nombre Quito. Se espera: retornar NULL, igual que getEdges."
+        },
+        {
+          "nombre": "con NULL retorna NULL (sin caerse)",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "getAdjacentLabels",
+              null
+            ],
+            [
+              "getAdjacentLabels",
+              "Santiago",
+              {
+                "grafo": null
+              }
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              null,
+              null
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas; se llama getAdjacentLabels(g, NULL) y getAdjacentLabels(NULL, \"Santiago\"). Se espera: NULL las dos veces, sin caerse. Si se cae, falta revisar g y label (la primera línea)."
         }
       ]
     }
