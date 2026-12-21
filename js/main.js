@@ -1,14 +1,14 @@
 // IDE C: arranque, ejercicios, pasos, ▶ Play y tests.
-import { Editor } from './editor.js?v=202612181645';
-import { Runner } from './runner.js?v=202612181645';
-import { listaEjercicios, cargarEjercicio, archivosGuardados, guardar, borrarGuardado, solucionCambio, MODO_PROFESOR, cargarSolucion } from './ejercicios.js?v=202612181645';
-import { traducirMensaje } from './mensajes.js?v=202612181645';
-import { modeloDe } from './modelos.js?v=202612181645';
+import { Editor } from './editor.js?v=202612211237';
+import { Runner } from './runner.js?v=202612211237';
+import { listaEjercicios, cargarEjercicio, archivosGuardados, guardar, borrarGuardado, solucionCambio, MODO_PROFESOR, cargarSolucion } from './ejercicios.js?v=202612211237';
+import { traducirMensaje } from './mensajes.js?v=202612211237';
+import { modeloDe } from './modelos.js?v=202612211237';
 const MOD = () => modeloDe(E?.ej);   // cómo se dibuja y compara la estructura del ejercicio
-import { prepararTests, describirTest, armarTests, mismaSalida, solucionCompleta, agregarPlantilla, funcionesDefinidas, funcionesPropias, funcionesDelArchivo, armarVisual, leerVolcados, normalizar, mensajes as mensajesCompilador } from './proyecto.js?v=202612181645';
-import { Asistente, NOMBRES_SUGERIDOS } from './asistente.js?v=202612181645';
-import { activarDivisores } from './divisores.js?v=202612181645';
-import { correrTests, htmlResultados, htmlTest, lineasMarcadas } from './tests.js?v=202612181645';
+import { prepararTests, describirTest, armarTests, mismaSalida, solucionCompleta, agregarPlantilla, funcionesDefinidas, funcionesPropias, funcionesDelArchivo, armarVisual, leerVolcados, normalizar, mensajes as mensajesCompilador } from './proyecto.js?v=202612211237';
+import { Asistente, NOMBRES_SUGERIDOS } from './asistente.js?v=202612211237';
+import { activarDivisores } from './divisores.js?v=202612211237';
+import { correrTests, htmlResultados, htmlTest, lineasMarcadas } from './tests.js?v=202612211237';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
