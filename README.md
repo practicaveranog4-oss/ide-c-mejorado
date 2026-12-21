@@ -83,6 +83,7 @@ Y, como en los otros labs: los tests se generan con su `herramientas/generar-lab
 En los tests y en 👁 Ver, las funciones del estudiante se compilan con una revisión que detiene el programa con «💥 El test se cae» (el intérprete del navegador no siempre lo hace solo):
 - `p->campo` con `p` NULL, basura o liberado (`__ck`).
 - `*p` con `p` NULL (`__ckn`, #51): solo para variables puntero de un tipo conocido y cuando el `*` es unario (no en `int *p` ni en `a * b`). En el Lab 1, la nota dice cuál variable es NULL (por ejemplo, `pop` de una pila vacía).
+- `strcmp`, `strncmp`, `strlen` y `strcpy` con un texto NULL (`TEXTOS_CK` en `proyecto.js`): con gcc el programa se cae, y el intérprete leía la dirección 0 y seguía. Es un `#define` antes de incluir el archivo del estudiante, así que también cubre `is_equal_string` (que llama el mapa) y los demás archivos del programa.
 
 Si el código del estudiante no compila con la revisión, se prueba sin ella.
 
@@ -153,7 +154,9 @@ El árbol se da por sus claves en preorden (insertarlas en ese orden arma el mis
   "salida": { "grafo": [["Santiago", [["Lima", 230]]], ["Lima", []]] } }
 ```
 
-Es el `Lab5_graph` del curso: grafo dirigido con listas de adyacencia sobre el mapa y la lista del curso (`map.c`, `list.c`, que se compilan como el `arraylist.c` del Lab 1; en `map.c` se quitó la segunda definición de `Node` y `struct List`, porque en IDE C todo se compila junto). `struct Graph`, `is_equal_string` y `destroyGraph` vienen en `graph.c`, como en el curso. El grafo se escribe como sus nodos en orden de inserción, cada uno con sus aristas `[destino, peso]` (`null`: lo crea `createGraph`); `ayudas.c` lo arma sin usar las funciones del estudiante (`grafoCon`, `aristaCon`) y lo imprime (`nodos: …` y una línea `Santiago -> Lima 230, Bogota 350` por nodo). Los textos que `addNode` y `addEdge` deben copiar van en memoria que se llena con `#` al volver (como en `contarPalabras`). `getAdjacentLabels` revisa que la lista sea nueva y que tenga textos y no `Edge *`. Los tests se generan con `node herramientas/generar-lab5.mjs` (con el grafo de rutas del `test.c` del curso). Por ahora el lab no tiene 👁 Ver (sin `visual`): el dibujo de las listas de adyacencia sale en el detalle de cada test (`js/grafo.js`); la ventana de ejecución viene en la segunda parte de #75.
+Es el `Lab5_graph` del curso: grafo dirigido con listas de adyacencia sobre el mapa y la lista del curso (`map.c`, `list.c`, que se compilan como el `arraylist.c` del Lab 1; en `map.c` se quitó la segunda definición de `Node` y `struct List`, porque en IDE C todo se compila junto). `struct Graph`, `is_equal_string` y `destroyGraph` vienen en `graph.c`, como en el curso. El grafo se escribe como sus nodos en orden de inserción, cada uno con sus aristas `[destino, peso]` (`null`: lo crea `createGraph`); `ayudas.c` lo arma sin usar las funciones del estudiante (`grafoCon`, `aristaCon`) y lo imprime (`nodos: …` y una línea `Santiago -> Lima 230, Bogota 350` por nodo). Los textos que `addNode` y `addEdge` deben copiar van en memoria que se llena con `#` al volver (como en `contarPalabras`). `getAdjacentLabels` revisa que la lista sea nueva y que tenga textos y no `Edge *`. `getEdges` debe retornar la misma lista del mapa (`retornoAristas` dice si es otra). Cada función tiene un test «con NULL» (un texto NULL y el grafo NULL, como `["addNode", "Lima", {"grafo": null}]`): sin la primera línea que trae la plantilla (`if (!g || !label) return;`), el programa se cae. Los tests se generan con `node herramientas/generar-lab5.mjs` (con el grafo de rutas del `test.c` del curso).
+
+👁 Ver (`oculto/vis.c`, dibujo en `js/grafo.js`) muestra el **grafo clásico**: cada nodo es un círculo en un lugar fijo (`visual.posiciones` en `ejercicio.json`, como un mapa; un nodo sin lugar va a una grilla abajo), cada arista una flecha con su peso (curva si también existe la contraria) y un destino que no es nodo, un círculo punteado. Las variables de la función se marcan sobre él (`par` y `label` en su nodo, `e` en su arista) y, al comparar, lo distinto va en rojo. Las **listas de adyacencia** (cada nodo con su fila `[destino | peso]`, como en memoria) van en un desplegable bajo el grafo, que recuerda si se dejó abierto. `vis.c` vuelca los `Edge *`, `MapPair *` y `List *` de las variables (códigos 0, 5 y 6). Si el programa se cae, `diagnosticarGrafo` explica el puntero NULL (`par` de `map_search`, `e` al final de la lista, `g`) o el texto NULL que llegó a `strcmp`.
 
 ## Ejercicios extra (#74)
 
@@ -192,7 +195,7 @@ Se recorre **paso a paso**, como un depurador: Inicio, Atrás, Adelante, Final y
 
 Cómo funciona: `js/proyecto.js` (`instrumentar`) agrega `__volcar(línea, L);` después de cada instrucción del test; `oculto/vis.c` imprime una línea `@@VIS` con la lista en JSON (revisa cada puntero antes de seguirlo); `js/visual.js` la dibuja en SVG. En `ejercicio.json`, la clave `visual` indica el archivo del volcado, la variable y su tipo.
 
-Dentro de las funciones del estudiante se ven también **sus variables**: los punteros a nodos como etiquetas amarillas en el dibujo, y los enteros, `double` y datos `void *` (con el entero al que apuntan) como fichas sobre el dibujo. Antes de cada `return` se guarda lo que retorna y se destaca («↩ retorna 6»). La variable de un `for` también se ve, con o sin llaves (`for (long i = 0; …; i++)` + una línea): en la tabla hash, un entero que vale un índice se marca sobre su casilla.
+Dentro de las funciones del estudiante se ven también **sus variables**: los punteros a nodos como etiquetas amarillas en el dibujo, y los enteros, `double` y datos `void *` (con el entero al que apuntan) como fichas sobre el dibujo. Antes de cada `return` se guarda lo que retorna y se destaca («↩ retorna 6»). La variable de un `for` también se ve, con o sin llaves (`for (long i = 0; …; i++)` + una línea), y también si es un puntero de un tipo que se dibuja (`for (Edge * e = …; e != NULL; …)`): en la tabla hash, un entero que vale un índice se marca sobre su casilla.
 
 **Lo que retornó, hasta el final del test (#85):** la línea del test que imprime lo que retornó la función (`retorno(f(...))`, `retornoNodo`, `retornoEntero`) guarda el valor en `__retN`, y desde ahí los volcados del test usan `__volcarr` (en cada `vis.c`), que lo agrega como `return`: la ficha «↩ retorna 9» y el nodo o par retornado (pintado) se ven hasta el último paso, también en «Tu resultado» cuando el test falla. Qué código de volcado lleva cada función de retorno lo dice `codigosDeRetorno` (`js/proyecto.js`), según el modelo del lab.
 
@@ -265,7 +268,7 @@ Para cambiar la contraseña: descifrar con la antigua y cifrar con la nueva.
 
 ## Pendiente
 
-- Labs: Labs 1 a 4 con sus ejercicios extra, y el Lab 5 (grafo) con sus ejercicios originales; al Lab 5 le falta 👁 Ver (#75).
+- Labs: Labs 1 a 4 con sus ejercicios extra, y el Lab 5 (grafo) con sus ejercicios originales y 👁 Ver; faltan los extra del Lab 5 (#75).
 - Registro, entregas e historial: después de tener todos los labs; idea del profesor, sin servidor y en planillas (#76).
 - Celular: pulir el soporte (pantallas chicas, teclado).
 - Visualización: marcar nodos liberados en la tabla hash y el árbol (en la lista ya se marcan).

@@ -128,15 +128,8 @@ const ej = {
   modelo: 'grafo',
   estructuras: { Graph: { adjacencyMap: 'Map *' }, Edge: { target: 'char *', weight: 'int' }, MapPair: { key: 'void *', value: 'void *' } },
   constructores: [],
+  // (las operaciones del mapa y la lista ya están como comandos, con sus tipos: en Llamar, solo getEdges)
   llamadas: [
-    { nombre: 'map_create', params: ['funcion'], retorno: 'Map *' },
-    { nombre: 'map_search', params: ['Map *', 'void *'], retorno: 'MapPair *' },
-    { nombre: 'map_insert', params: ['Map *', 'void *', 'void *'] },
-    { nombre: 'list_create', params: [], retorno: 'List *' },
-    { nombre: 'list_pushBack', params: ['List *', 'void *'] },
-    { nombre: 'list_first', params: ['List *'], retorno: 'void *' },
-    { nombre: 'list_next', params: ['List *'], retorno: 'void *' },
-    { nombre: 'list_size', params: ['List *'], retorno: 'int' },
     { nombre: 'getEdges', params: ['Graph *', 'char *'], retorno: 'List *' },
   ],
   funciones: ['createGraph', 'addNode', 'addEdge', 'getEdges', 'getWeight', 'getAdjacentLabels'],

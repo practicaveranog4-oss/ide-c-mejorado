@@ -6,7 +6,7 @@ import { svgTabla, estadoEntradaTabla, estadoSalidaTabla, textoEsperadoTabla, es
 
 import { svgArreglo, estadoEntradaArreglo, estadoSalidaArreglo, textoEsperadoArreglo, vacioArreglo, esperadoArreglo, compararArreglo, nombresFallasArreglo, htmlVariablesArreglo, diagnosticarArreglo } from './arreglo.js?v=202612211344';
 import { palabraDe, svgArbol, estadoEntradaArbol, estadoSalidaArbol, textoEsperadoArbol, esperadoArbol, compararArbol, nombresFallasArbol, lugaresArbol, diagnosticarArbol, htmlVariablesArbol, vacioArbol } from './arbol.js?v=202612211344';
-import { svgGrafo, estadoEntradaGrafo, estadoSalidaGrafo, textoEsperadoGrafo, vacioGrafo, compararGrafo, nombresFallasGrafo, esperadoGrafo, htmlVariablesGrafo, usarPosiciones } from './grafo.js?v=202612211344';
+import { svgGrafo, estadoEntradaGrafo, estadoSalidaGrafo, textoEsperadoGrafo, vacioGrafo, compararGrafo, nombresFallasGrafo, esperadoGrafo, htmlVariablesGrafo, usarPosiciones, diagnosticarGrafo } from './grafo.js?v=202612211344';
 
 const esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const LISTA = {
@@ -81,7 +81,7 @@ const GRAFO = {
   comparar: compararGrafo,
   nombresFallas: nombresFallasGrafo,
   lugares: () => new Map(),
-  diagnosticar: () => null,
+  diagnosticar: diagnosticarGrafo,
   htmlVariables: htmlVariablesGrafo,
   vacio: vacioGrafo,
   opcionesMini: { escala: 0.6 },

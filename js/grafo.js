@@ -169,6 +169,46 @@ export function esperadoGrafo(estado, salida) {
 }
 
 // ---------- Variables ----------
+// Por qué se cayó el programa en una línea (👁 Ver): el puntero NULL o con basura que la línea sigue
+// (par->value, e->target, g->adjacencyMap) o el texto NULL que le pasa a strcmp / strlen / strcpy.
+export function diagnosticarGrafo(linea, estado, nombre = 'g') {
+  if (!estado) return null;
+  const vars = estado.vars ?? [];
+  const c = s => `<code>${esc(s)}</code>`;
+  // qué es cada nombre: {clase, valor} (valor null: NULL; '?': basura; otro: apunta a algo)
+  const queEs = n => {
+    if (n === nombre) return { clase: 'grafo', valor: estado.grafo === null ? null : estado.grafo === '?' ? '?' : 1 };
+    const v = vars.find(x => x.nombre === n);
+    if (!v) return null;
+    for (const k of ['arista', 'par', 'lista', 'texto', 'dato']) if (k in v) return { clase: k, valor: v[k] };
+    return null;
+  };
+  const sin = linea.replace(/"(?:\\.|[^"\\])*"/g, '""').replace(/\/\/.*$/, '').replace(/\(\s*(?:const\s+)?(?:char|Edge|List|MapPair|Graph|void)\s*\*\s*\)/g, '');
+  // 1. a->campo con a NULL o basura
+  for (const m of sin.matchAll(/\b([A-Za-z_]\w*)\s*->\s*([A-Za-z_]\w*)/g)) {
+    if (/(->|\.)\s*$/.test(sin.slice(0, m.index))) continue;
+    const q = queEs(m[1]);
+    if (!q || (q.valor !== null && q.valor !== '?')) continue;
+    const hace = `la línea hace ${c(`${m[1]}->${m[2]}`)}`;
+    if (q.valor === '?') return q.clase === 'grafo'
+      ? `${c(m[1])} tiene basura: todavía no apunta a un grafo (¿falta ${c(`${m[1]} = (Graph *)malloc(sizeof(Graph))`)}?), y ${hace}.`
+      : `${c(m[1])} tiene basura (no se inicializó o apunta a memoria inválida), y ${hace}.`;
+    if (q.clase === 'grafo') return `${c(m[1])} es NULL, y ${hace}. La primera línea de la función (${c(`if (!${m[1]} || …) return`)}) es la que revisa eso: no la borres.`;
+    if (q.clase === 'par') return `${c(m[1])} es NULL, y ${hace}. ${c('map_search')} retorna NULL cuando el nodo no está en el mapa: revisa ${c(`if (${m[1]} == NULL)`)} antes de usarlo.`;
+    if (q.clase === 'arista') return `${c(m[1])} es NULL, y ${hace}. ${c('list_first')} y ${c('list_next')} retornan NULL cuando no quedan aristas: el ciclo debe seguir solo mientras ${c(`${m[1]} != NULL`)}.`;
+    return `${c(m[1])} es NULL, y ${hace} (no se puede seguir un puntero NULL).`;
+  }
+  // 2. un texto NULL en strcmp, strlen, strcpy (con gcc, el programa se cae)
+  for (const m of sin.matchAll(/\b(strcmp|strncmp|strlen|strcpy)\s*\(([^()]*)\)/g)) {
+    for (const a of m[2].split(',').map(x => x.trim())) {
+      if (/^key[12]$/.test(a)) return `el mapa llama a ${c('is_equal_string')} para comparar los nombres, y le llegó un texto NULL (desde ${c('map_search')} o ${c('map_insert')}). Revisa que el texto que buscas no sea NULL: eso hace la primera línea de tu función.`;
+      const q = queEs(a);
+      if (q?.clase === 'texto' && q.valor === null) return `${c(a)} es NULL, y ${c(m[1])} no puede leer un texto NULL. La primera línea de la función revisa que los textos no sean NULL: no la borres.`;
+    }
+  }
+  return null;
+}
+
 export function htmlVariablesGrafo(estado) {
   const e = normalizar(estado), vars = e?.vars ?? [];
   const nodoDeLista = L => e.nodos.find(n => n.lista === L)?.label;
