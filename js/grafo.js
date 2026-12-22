@@ -329,7 +329,7 @@ export function svgGrafo(estado, nombre = 'g', opciones = {}) {
     // la zona para tocar queda dentro del círculo: las flechas que salen del borde no se toman como suyas
     if (i >= 0) toque(x - R * 0.7, y - R * 0.7, Math.round(R * 1.4), Math.round(R * 1.4), [...(exprNodo.get(i) ?? []), `map_search(${nombre}->adjacencyMap, "${label}")`]);
     if (dest) {
-      const et = varsDeNodo.get(i).join(', '), w = Math.max(24, et.length * 7.5 + 10);
+      const et = varsDeNodo.get(i).join(', '), w = Math.max(24, et.length * 8.6 + 12);
       s.push(`<rect x="${x - w / 2}" y="${y - R - 22}" width="${w}" height="17" rx="3" class="etiqueta"/><text x="${x}" y="${y - R - 9}" class="var">${esc(et)}</text>`);
     }
     if (i >= 0 && !Array.isArray(e.nodos[i].aristas)) s.push(`<text x="${x}" y="${y + R + 14}" class="nota-svg mal-texto" text-anchor="middle">lista ${e.nodos[i].aristas === null ? 'NULL' : '?'}</text>`);

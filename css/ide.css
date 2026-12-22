@@ -886,3 +886,34 @@ body.sin-animaciones svg.memoria [class*="anim-"] { animation: none !important; 
 svg.memoria .anim-desliza { animation: anim-desliza 420ms ease-in-out both; }
 @keyframes anim-desliza { from { transform: translate(var(--dx), var(--dy)); } to { transform: none; } }
 svg.memoria .anim-visita.anim-llega, svg.memoria .anim-visita-dentro.anim-llega { animation-delay: 320ms; }
+
+/* ---------- Pulido de animaciones (#90) ---------- */
+/* velocidad de ▶ Reproducir */
+.vivo-vel { flex: none; height: 24px; min-width: 34px; padding: 0 6px; border: 1px solid var(--borde); border-radius: 6px;
+  background: var(--panel); color: var(--suave); font: 600 12px system-ui, sans-serif; cursor: pointer; }
+.vivo-vel:hover { color: var(--acento); border-color: var(--acento); }
+/* ↩ retorna: más grande y llamativo, y aparece con un salto */
+.vivo-vars .retorno { padding: 3px 12px; font-size: 15px; font-weight: 700; color: #6a3fc4; border-width: 2px;
+  background: color-mix(in srgb, #8250df 14%, var(--panel)); box-shadow: 0 1px 4px color-mix(in srgb, #8250df 35%, transparent); }
+:root[data-theme="dark"] .vivo-vars .retorno { color: #c7a8ff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .vivo-vars .retorno { color: #c7a8ff; } }
+.vivo-vars .anim-retorno { animation: anim-retorno 480ms cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes anim-retorno { 0% { transform: scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.vivo-vars tr.anim-ficha { animation: anim-ficha 420ms ease-out; }
+@keyframes anim-ficha { 35% { transform: scale(1.12); } }
+/* dónde se cae: la línea en rojo con un temblor, la variable culpable y la ventana */
+.linea-cae { background: color-mix(in srgb, var(--mal) 30%, transparent) !important; }
+.linea-cae-wrap { animation: anim-tiembla 420ms ease-in-out; }
+.vivo-vars tr.culpable { border: 2px solid var(--mal) !important; background: var(--mal-bg) !important; animation: anim-tiembla 420ms ease-in-out 2; }
+.vivo-vars tr.culpable td:last-child code { color: var(--mal); }
+svg.memoria text.culpable { fill: var(--mal); font-weight: 700; animation: anim-tiembla 420ms ease-in-out 2; transform-box: fill-box; }
+.vivo-cuerpo.cae { animation: anim-cae 600ms ease-out; border-radius: 6px; }
+@keyframes anim-tiembla { 0%, 100% { transform: none; } 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@keyframes anim-cae { 0% { box-shadow: inset 0 0 0 3px var(--mal); } 100% { box-shadow: inset 0 0 0 0 transparent; } }
+body.sin-animaciones .linea-cae-wrap, body.sin-animaciones .vivo-vars tr, body.sin-animaciones .vivo-vars .retorno, body.sin-animaciones svg.memoria text.culpable, body.sin-animaciones .vivo-cuerpo.cae { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .linea-cae-wrap, .vivo-vars tr, .vivo-vars .retorno, svg.memoria text.culpable, .vivo-cuerpo.cae { animation: none !important; } }
+/* No compila: el primer mensaje a la vista y el resto plegado, sin tapar todo el panel */
+.compilacion { max-height: 45vh; overflow: auto; }
+.compilacion .n-mensajes { font-weight: 400; color: var(--suave); }
+.compilacion details.mas-mensajes { margin-top: 4px; }
+.compilacion details.mas-mensajes > summary { cursor: pointer; font-family: system-ui, sans-serif; font-size: 12px; color: var(--suave); }
