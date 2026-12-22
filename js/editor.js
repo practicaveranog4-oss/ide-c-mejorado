@@ -83,13 +83,20 @@ export class Editor {
   }
 
   // Marca (o desmarca, con linea null) la línea que se está ejecutando en la visualización.
-  marcarEjecucion(nombre, linea) {
-    if (this.marca) { this.marca.doc.removeLineClass(this.marca.linea, 'background', 'linea-ejecucion'); this.marca = null; }
+  // (cae: la línea donde se cayó el programa, en rojo y con un temblor corto)
+  marcarEjecucion(nombre, linea, cae = false) {
+    if (this.marca) {
+      this.marca.doc.removeLineClass(this.marca.linea, 'background', 'linea-ejecucion');
+      this.marca.doc.removeLineClass(this.marca.linea, 'background', 'linea-cae');
+      this.marca.doc.removeLineClass(this.marca.linea, 'wrap', 'linea-cae-wrap');
+      this.marca = null;
+    }
     if (!linea) return;
     const d = this.docs.get(nombre);
     if (!d) return;
     if (this.actual !== nombre) this.abrir(nombre);
-    d.doc.addLineClass(linea - 1, 'background', 'linea-ejecucion');
+    d.doc.addLineClass(linea - 1, 'background', cae ? 'linea-cae' : 'linea-ejecucion');
+    if (cae) d.doc.addLineClass(linea - 1, 'wrap', 'linea-cae-wrap');
     this.marca = { doc: d.doc, linea: linea - 1 };
     this.cm.scrollIntoView({ line: linea - 1, ch: 0 }, 60);
   }

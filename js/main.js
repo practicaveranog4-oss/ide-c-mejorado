@@ -534,8 +534,12 @@ function htmlCompilacion(lista, titulo, avisos = false) {
     const t = traducirMensaje(m.texto);   // en castellano, con el original en chico
     return t.texto ? `<div>${donde}${esc(t.texto)} <span class="original" title="Mensaje original del compilador">(${esc(m.texto)})</span></div>`
       : `<div>${donde}${esc(m.texto)}</div>`;
-  }).join('');
-  return `<div class="compilacion${avisos ? ' avisos' : ''}"><h4>${titulo}</h4>${lineas}</div>`;
+  });
+  // (el primer mensaje a la vista; el resto, plegado: una lista larga en rojo espanta y tapa el panel)
+  const [primero, ...resto] = lineas;
+  const n = lista.length;
+  return `<div class="compilacion${avisos ? ' avisos' : ''}"><h4>${titulo}${n > 1 ? ` <span class="n-mensajes">· ${n} mensajes</span>` : ''}</h4>${primero}`
+    + (resto.length ? `<details class="mas-mensajes"><summary>Ver ${resto.length === 1 ? 'el otro mensaje' : `los otros ${resto.length} mensajes`}</summary>${resto.join('')}</details>` : '') + '</div>';
 }
 
 function mostrarCompilacion(contenedor, lista, ok) {
@@ -978,7 +982,24 @@ $('vivo-inicio').onclick = () => { detenerReproduccion(); if (vis) pasoVivo(-vis
 $('vivo-fin').onclick = () => { detenerReproduccion(); if (vis) pasoVivo(vis.cuadros.length - 1 - vis.i); };
 // Reproducir (#90): avanza solo, un paso por segundo (con la animación de cada paso), hasta el final.
 // Se detiene con cualquier otro control, al cambiar de test o al volver a ejecutar.
-const PASO_MS = 1000;
+// velocidad: ½×, 1× o 2× (se recuerda)
+const VELOCIDADES = [0.5, 1, 2];
+let velocidad = 1;
+try { velocidad = VELOCIDADES.includes(+localStorage.getItem('ide-c:velocidad')) ? +localStorage.getItem('ide-c:velocidad') : 1; } catch { /* sin almacenamiento */ }
+const pasoMs = () => 1000 / velocidad;
+const rotularVelocidad = () => { $('vivo-vel').textContent = velocidad === 0.5 ? '½×' : `${velocidad}×`; $('vivo-vel').title = `Velocidad de la reproducción: ${velocidad === 0.5 ? 'lenta' : velocidad === 1 ? 'normal' : 'rápida'} (tocar para cambiar)`; };
+$('vivo-vel').onclick = () => {
+  velocidad = VELOCIDADES[(VELOCIDADES.indexOf(velocidad) + 1) % VELOCIDADES.length];
+  try { localStorage.setItem('ide-c:velocidad', String(velocidad)); } catch { /* sin almacenamiento */ }
+  rotularVelocidad();
+  if (reproduccion) { clearInterval(reproduccion); reproduccion = setInterval(avanzarReproduccion, pasoMs()); }
+};
+rotularVelocidad();
+function avanzarReproduccion() {
+  if (!vis || vis.i >= vis.cuadros.length - 1) { detenerReproduccion(); return; }
+  pasoVivo(1);
+  if (vis.i >= vis.cuadros.length - 1) detenerReproduccion();
+}
 function detenerReproduccion() {
   if (!reproduccion) return;
   clearInterval(reproduccion); reproduccion = null;
@@ -997,14 +1018,13 @@ function alternarReproduccion() {
   if (!vis || vivoMensaje || vis.sinEscribir) return;
   // en el último paso: vuelve a empezar
   if (vis.i >= vis.cuadros.length - 1) { vis.i = 0; mostrarPaso(); }
-  const avanzar = () => {
-    if (!vis || vis.i >= vis.cuadros.length - 1) { detenerReproduccion(); return; }
-    pasoVivo(1);
-    if (vis.i >= vis.cuadros.length - 1) detenerReproduccion();
-  };
-  reproduccion = setInterval(avanzar, PASO_MS);
+  // antes de entrar a tu función (el test arma la estructura): se salta directo a la entrada
+  const fnsPaso = E.ej.pasos[vis.paso].funciones;
+  const entrada = vis.cuadros.findIndex(c => c.dentro && fnsPaso.includes(c.fn?.nombre));
+  if (entrada > vis.i) { vis.i = entrada; mostrarPaso(); editor.cm.scrollIntoView({ line: vis.cuadros[entrada].linea - 1, ch: 0 }, 60); }
+  reproduccion = setInterval(avanzarReproduccion, pasoMs());
   rotularPlay();
-  avanzar();
+  if (entrada <= 0 || vis.i !== entrada) avanzarReproduccion();
 }
 $('vivo-play').onclick = alternarReproduccion;
 // la barra de la línea de tiempo: el paso n (de 1 a la cantidad de pasos)
@@ -1155,9 +1175,15 @@ function pintarVariables(estado, i) {
   // cada ficha se puede tocar como una parte del dibujo (#49): «suma» → qué hacer con suma
   caja.querySelectorAll('tr').forEach((tr, k) => { if (k && tr.cells[0]) { tr.dataset.expr = tr.cells[0].textContent.trim(); tr.classList.add('toque-var'); } });
   // solo se compara con el paso inmediatamente anterior o siguiente (al saltar lejos no tiene sentido)
+  // (al avanzar un paso, la ficha que cambió destella, y «↩ retorna» aparece con un salto: #90)
+  const animar = animarProximo && animacionesActivas() && varsAntes?.i === i - 1;
   if (varsAntes && Math.abs(varsAntes.i - i) === 1)
-    caja.querySelectorAll('tr').forEach((tr, k) => { if (k && varsAntes.valores.get(tr.cells[0]?.textContent) !== tr.cells[1]?.textContent) tr.classList.add('cambio'); });
-  varsAntes = estado ? { i, valores } : null;
+    caja.querySelectorAll('tr').forEach((tr, k) => {
+      if (k && varsAntes.valores.get(tr.cells[0]?.textContent) !== tr.cells[1]?.textContent) { tr.classList.add('cambio'); if (animar) tr.classList.add('anim-ficha'); }
+    });
+  const ret = caja.querySelector('.retorno');
+  if (ret && animar && !varsAntes?.retorno) ret.classList.add('anim-retorno');
+  varsAntes = estado ? { i, valores, retorno: !!ret } : null;
 }
 
 function htmlComparacion(cmp) {
@@ -1292,7 +1318,7 @@ function mostrarPaso() {
     mostrarPaso();
   };
   // en el editor del centro se marca la línea de la función que se está ejecutando
-  editor.marcarEjecucion(E.ej.alumno, dentro && ejecucionVisible() ? c.linea : null);
+  editor.marcarEjecucion(E.ej.alumno, dentro && ejecucionVisible() ? c.linea : null, !!c?.error);
   // la ventana de ejecución sobre el editor (celular): el resultado, el paso y el dibujo
   const d = describirTest(vis.test);
   $('vivo-info').innerHTML = `${esc(vis.test.nombre)} · ${quePaso}`;
@@ -1335,7 +1361,7 @@ function mostrarPaso() {
     + `<div><h4>Obtenido</h4><pre>${vis.salidaFinal?.trim() ? lineasMarcadas(vis.salidaFinal, vis.test.esperado) : '<span class="vacio">(nada)</span>'}</pre></div></div></details>` : '';
   // las variables de tu función en este paso (como fichas: suma = 6) y lo que retorna
   // (en el test, después de llamar a tu función, solo lo que retornó: «↩ retorna 9»)
-  pintarVariables(c && !c.error && (dentro || c.estado?.vars?.some(v => v.nombre === 'return')) ? c.estado : null, i);
+  pintarVariables(c && (dentro || (!c.error && c.estado?.vars?.some(v => v.nombre === 'return'))) ? c.estado : null, i);   // (también en el paso 💥: la culpable se marca)
   // la línea de tiempo: paso n de m y qué pasó en él
   $('vivo-barra').hidden = false; $('vivo-play').hidden = false;
   $('vivo-barra').max = cuadros.length; $('vivo-barra').min = 1; $('vivo-barra').value = Math.max(1, i + 1);
@@ -1350,6 +1376,35 @@ function mostrarPaso() {
     ? { vis, i, zoom: animarCambios($('vivo-zoom'), fotos.zoom), panel: animarCambios(cajaPanel, fotos.panel) }
     : { vis, i, zoom: foto($('vivo-zoom')), panel: foto(cajaPanel) };
   animarProximo = false;
+  marcarCaida(c, dentro);
+}
+// Dónde se cae (#90): en el paso 💥, la variable culpable (la que es NULL o tiene basura en la línea
+// que falló) se marca en rojo y tiembla, en sus fichas y en el dibujo; y la ventana tiembla una vez.
+function culpableDe(linea, estado) {
+  const vars = estado?.vars ?? [];
+  const sin = (linea ?? '').replace(/"(?:\\.|[^"\\])*"/g, '""');
+  const nombres = [...sin.matchAll(/\b([A-Za-z_]\w*)\s*->/g), ...sin.matchAll(/(?:^|[^\w)\]])\*\s*([A-Za-z_]\w*)/g)].map(m => m[1]);
+  for (const m of sin.matchAll(/\b(?:strcmp|strncmp|strlen|strcpy)\s*\(([^()]*)\)/g)) nombres.push(...m[1].split(',').map(a => a.trim()));
+  for (const n of nombres) {
+    const v = vars.find(x => x.nombre === n);
+    if (v && Object.entries(v).some(([k, x]) => k !== 'nombre' && (x === null || x === '?'))) return n;
+  }
+  return null;
+}
+function marcarCaida(c, dentro) {
+  const cuerpo = $('vivo-cuerpo');
+  cuerpo.classList.remove('cae');
+  if (!c?.error) return;
+  const linea = dentro ? vis.lineasAlumno[c.linea - 1] : vis.lineasTest[c.linea - 1];
+  const culpable = culpableDe(linea, c.estado);
+  if (culpable) {
+    $('vivo-vars').querySelectorAll('tr').forEach(tr => { if (tr.cells[0]?.textContent.trim() === culpable) tr.classList.add('culpable'); });
+    document.querySelectorAll('#vivo-zoom svg text.var, #vis-cuadros svg text.var').forEach(t => {
+      if (t.textContent.split(',').map(x => x.trim()).includes(culpable)) t.classList.add('culpable');
+    });
+  }
+  void cuerpo.offsetWidth;   // (para que la animación vuelva a correr)
+  if (animacionesActivas()) cuerpo.classList.add('cae');
 }
 document.addEventListener('keydown', e => {
   if ($('vis-panel').hidden || !vis || /^(SELECT|INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
