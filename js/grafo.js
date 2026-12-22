@@ -357,8 +357,6 @@ export function svgGrafo(estado, nombre = 'g', opciones = {}) {
   }
   if (opciones.esperado?.texto && opciones.esperado.texto.length <= 44) { s.push(`<text x="8" y="${y + 14}" class="nota-svg" style="fill:var(--ok)">${esc(opciones.esperado.texto)}</text>`); ancho = Math.max(ancho, opciones.esperado.texto.length * 7 + 16); y += 22; }
   alto = y;
-  s.push(`<text x="6" y="18" class="nombre">${esc(nombre)}</text>`);
-  toque(2, 2, 24, 22, [nombre, '¦', `${nombre}->adjacencyMap`]);
   const defs = `<defs>${['next', 'current', 'mal'].map(marcador).join('')}</defs>`;
   const grafo = `<svg class="memoria grafo" viewBox="0 0 ${ancho.toFixed(0)} ${alto.toFixed(0)}" style="max-width:${Math.round(ancho * (opciones.escala ?? 1.15))}px;max-height:${Math.round(alto * (opciones.escala ?? 1.15))}px" role="img" aria-label="Grafo">${defs}${s.join('')}${zonas.join('')}</svg>`;
   if (opciones.sinListas) return grafo;

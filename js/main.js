@@ -351,6 +351,7 @@ async function abrirEjercicio(id, fn = null) {
   pasoMostrado = null;   // otro lab: el panel derecho se acomoda de nuevo
   $('titulo-ejercicio').textContent = E.ej.titulo;
   $('descripcion').textContent = E.ej.descripcion;
+  $('desc-lab').hidden = !E.ej.descripcion;
   // «Ver en DataArcade»: el minijuego de la misma estructura, si el ejercicio lo declara
   pintarDataArcade();
   // celular: «Ver» (la ventana de ejecución) solo en los labs con dibujo
@@ -1514,6 +1515,9 @@ $('tema').onclick = () => {
   try { localStorage.setItem('ide-c:tema', t); } catch { /* sin almacenamiento */ }
   rotularTema();
 };
+// la descripción del lab: abierta o cerrada según la última vez (al principio, abierta)
+try { $('desc-lab').open = localStorage.getItem('ide-c:desc-lab') !== 'cerrada'; } catch { $('desc-lab').open = true; }
+$('desc-lab').ontoggle = () => { try { localStorage.setItem('ide-c:desc-lab', $('desc-lab').open ? 'abierta' : 'cerrada'); } catch { /* sin almacenamiento */ } };
 oscuroSistema.addEventListener('change', rotularTema);
 rotularTema();
 // Animaciones del dibujo (#90): se pueden apagar (se recuerda); con «menos movimiento» del sistema no hay

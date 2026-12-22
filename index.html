@@ -57,10 +57,11 @@
   <aside class="pasos" id="col-pasos">
     <div id="cabecera-movil" class="cabecera-movil"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" class="logo-fondo"/><path d="M40.5 45.5 A16 16 0 1 1 40.5 18.5" fill="none" stroke-width="5.5" stroke-linecap="round"/><path d="M34 32 H39" stroke-width="3.2" stroke-linecap="round"/><path d="M36.5 28.8 L40 32 L36.5 35.2" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="42" y="27" width="11" height="10" rx="2.5" class="logo-nodo"/></svg></div>
     <h2 id="titulo-ejercicio"></h2>
-    <p id="descripcion" class="descripcion"></p>
+    <!-- la descripción del lab, plegable (se recuerda): así las funciones quedan a la vista -->
+    <details id="desc-lab" class="desc-lab"><summary>Sobre este lab</summary><p id="descripcion" class="descripcion"></p></details>
     <p id="aviso-solucion" class="aviso-solucion" role="status" hidden><span>La solución del curso se actualizó: se cargó la nueva (la copia guardada de este lab era de la anterior).</span> <button type="button" id="cerrar-aviso-solucion" title="Cerrar" aria-label="Cerrar aviso">×</button></p>
     <!-- mapa del lab: todas las funciones con su estado; tocar una la elige (el <select> queda oculto, por compatibilidad) -->
-    <h3 class="rotulo-funcion" id="rotulo-mapa">Funciones</h3>
+    <h3 class="rotulo-funcion rotulo-mapa" id="rotulo-mapa">Funciones a implementar</h3>
     <ol id="mapa" class="mapa" aria-labelledby="rotulo-mapa"></ol>
     <select id="funcion" class="oculto" aria-hidden="true" tabindex="-1" title="Función que implementas (si aún no está en el archivo, se crea)"></select>
     <p class="leyenda-mapa"><span><span class="punto-mapa pasa"></span> pasa</span><span><span class="punto-mapa falla"></span> falla</span><span><span class="punto-mapa escrita"></span> sin probar</span><span><span class="punto-mapa vacia"></span> por escribir</span></p>
