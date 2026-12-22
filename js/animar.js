@@ -61,6 +61,24 @@ function contenido(svg, pieza) {
   });
 }
 
+// La máscara de una flecha punteada: una copia de su trazo, blanca y más gruesa (para que también cubra
+// la punta), que se traza con anim-traza. Se quita al terminar, y la flecha queda como siempre.
+let mascaras = 0;
+function trazarConMascara(svg, el) {
+  const NS = 'http://www.w3.org/2000/svg', id = `anim-mascara-${++mascaras}`;
+  let defs = svg.querySelector('defs');
+  if (!defs) { defs = document.createElementNS(NS, 'defs'); svg.prepend(defs); }
+  const m = document.createElementNS(NS, 'mask');
+  // (en coordenadas del dibujo y grande: el recuadro de una flecha recta no tiene alto)
+  Object.entries({ id, maskUnits: 'userSpaceOnUse', x: -10000, y: -10000, width: 20000, height: 20000 }).forEach(([k, v]) => m.setAttribute(k, v));
+  const c = document.createElementNS(NS, el.tagName.toLowerCase());
+  for (const k of ['d', 'x1', 'y1', 'x2', 'y2', 'transform']) if (el.hasAttribute(k)) c.setAttribute(k, el.getAttribute(k));
+  Object.entries({ fill: 'none', stroke: '#fff', 'stroke-width': 16, 'stroke-linecap': 'round', pathLength: 1, class: 'anim-traza' }).forEach(([k, v]) => c.setAttribute(k, v));
+  m.append(c); defs.append(m);
+  el.setAttribute('mask', `url(#${id})`);
+  setTimeout(() => { el.removeAttribute('mask'); m.remove(); }, 500);
+}
+
 // La foto de un dibujo: por cada svg, sus piezas, flechas, textos y etiquetas de variables.
 export function foto(caja) {
   if (!caja) return null;
@@ -95,10 +113,10 @@ export function animarCambios(caja, antes) {
     }
     for (const el of svg.querySelectorAll('path.flecha, line.flecha')) {
       if (antes.flechas.has(`${s}|${clases(el)}|${lugar(el)}`)) continue;
-      // una flecha punteada no se puede «trazar» (ya usa stroke-dasharray): aparece
-      const punteada = getComputedStyle(el).strokeDasharray !== 'none';
-      if (!punteada) el.setAttribute('pathLength', '1');
-      poner(el, punteada ? 'anim-aparece' : 'anim-traza');
+      // una flecha punteada ya usa stroke-dasharray (sus puntos): se traza con una máscara que la va
+      // descubriendo desde su origen; una flecha continua, con su propio trazo
+      if (getComputedStyle(el).strokeDasharray !== 'none') trazarConMascara(svg, el);
+      else { el.setAttribute('pathLength', '1'); poner(el, 'anim-traza'); }
       // la flecha de una variable (aux, current…) que pasó a apuntar a otra pieza: esa pieza se visita
       if (/\b(var|current)\b/.test(el.getAttribute('class') ?? '')) { const p = punta(el); if (p) visitar.add(piezaEn(svg, p)); }
     }
