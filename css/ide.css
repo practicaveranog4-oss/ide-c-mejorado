@@ -917,3 +917,16 @@ body.sin-animaciones .linea-cae-wrap, body.sin-animaciones .vivo-vars tr, body.s
 .compilacion .n-mensajes { font-weight: 400; color: var(--suave); }
 .compilacion details.mas-mensajes { margin-top: 4px; }
 .compilacion details.mas-mensajes > summary { cursor: pointer; font-family: system-ui, sans-serif; font-size: 12px; color: var(--suave); }
+
+/* Panel izquierdo: la descripción del lab plegable y las funciones a trabajar más destacadas */
+.desc-lab { margin: 0 0 8px; }
+.desc-lab > summary { cursor: pointer; font-size: 13px; color: var(--suave); list-style: none; display: flex; align-items: center; gap: 6px; }
+.desc-lab > summary::-webkit-details-marker { display: none; }
+.desc-lab > summary::before { content: '▸'; font-size: 11px; transition: transform .15s; }
+.desc-lab[open] > summary::before { transform: rotate(90deg); }
+.desc-lab > summary:hover { color: var(--acento); }
+.desc-lab .descripcion { margin: 6px 0 4px; }
+h3.rotulo-funcion.rotulo-mapa { margin: 12px 0 6px; font-size: 14px; font-weight: 700; color: var(--texto); letter-spacing: .03em;
+  padding-bottom: 4px; border-bottom: 2px solid var(--acento); }
+.mapa .fn-mapa { font-size: 15px; padding: 7px 8px; }
+.mapa .fn-mapa.actual { font-weight: 700; box-shadow: inset 3px 0 0 var(--acento); }
