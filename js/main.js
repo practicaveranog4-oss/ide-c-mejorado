@@ -1,15 +1,15 @@
 // IDE C: arranque, ejercicios, pasos, ▶ Play y tests.
-import { Editor } from './editor.js?v=202612221529';
-import { Runner } from './runner.js?v=202612221529';
-import { listaEjercicios, cargarEjercicio, archivosGuardados, guardar, borrarGuardado, solucionCambio, MODO_PROFESOR, cargarSolucion } from './ejercicios.js?v=202612221529';
-import { traducirMensaje } from './mensajes.js?v=202612221529';
-import { modeloDe } from './modelos.js?v=202612221529';
+import { Editor } from './editor.js?v=202612221544';
+import { Runner } from './runner.js?v=202612221544';
+import { listaEjercicios, cargarEjercicio, archivosGuardados, guardar, borrarGuardado, solucionCambio, MODO_PROFESOR, cargarSolucion } from './ejercicios.js?v=202612221544';
+import { traducirMensaje } from './mensajes.js?v=202612221544';
+import { modeloDe } from './modelos.js?v=202612221544';
 const MOD = () => modeloDe(E?.ej);   // cómo se dibuja y compara la estructura del ejercicio
-import { prepararTests, describirTest, armarTests, mismaSalida, solucionCompleta, agregarPlantilla, funcionesDefinidas, funcionesPropias, funcionesDelArchivo, armarVisual, leerVolcados, normalizar, mensajes as mensajesCompilador } from './proyecto.js?v=202612221529';
-import { Asistente, NOMBRES_SUGERIDOS } from './asistente.js?v=202612221529';
-import { activarDivisores } from './divisores.js?v=202612221529';
-import { correrTests, htmlResultados, htmlTest, lineasMarcadas } from './tests.js?v=202612221529';
-import { foto, animarCambios, animacionesActivas } from './animar.js?v=202612221529';
+import { prepararTests, describirTest, armarTests, mismaSalida, solucionCompleta, agregarPlantilla, funcionesDefinidas, funcionesPropias, funcionesDelArchivo, armarVisual, leerVolcados, normalizar, mensajes as mensajesCompilador } from './proyecto.js?v=202612221544';
+import { Asistente, NOMBRES_SUGERIDOS } from './asistente.js?v=202612221544';
+import { activarDivisores } from './divisores.js?v=202612221544';
+import { correrTests, htmlResultados, htmlTest, lineasMarcadas } from './tests.js?v=202612221544';
+import { foto, animarCambios, animacionesActivas } from './animar.js?v=202612221544';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
