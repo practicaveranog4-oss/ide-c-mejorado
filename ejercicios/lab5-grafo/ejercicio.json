@@ -60,62 +60,6 @@
   "constructores": [],
   "llamadas": [
     {
-      "nombre": "map_create",
-      "params": [
-        "funcion"
-      ],
-      "retorno": "Map *"
-    },
-    {
-      "nombre": "map_search",
-      "params": [
-        "Map *",
-        "void *"
-      ],
-      "retorno": "MapPair *"
-    },
-    {
-      "nombre": "map_insert",
-      "params": [
-        "Map *",
-        "void *",
-        "void *"
-      ]
-    },
-    {
-      "nombre": "list_create",
-      "params": [],
-      "retorno": "List *"
-    },
-    {
-      "nombre": "list_pushBack",
-      "params": [
-        "List *",
-        "void *"
-      ]
-    },
-    {
-      "nombre": "list_first",
-      "params": [
-        "List *"
-      ],
-      "retorno": "void *"
-    },
-    {
-      "nombre": "list_next",
-      "params": [
-        "List *"
-      ],
-      "retorno": "void *"
-    },
-    {
-      "nombre": "list_size",
-      "params": [
-        "List *"
-      ],
-      "retorno": "int"
-    },
-    {
       "nombre": "getEdges",
       "params": [
         "Graph *",

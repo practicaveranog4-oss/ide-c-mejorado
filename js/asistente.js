@@ -99,7 +99,8 @@ function plantillas(est, ctors, retorno, nombres = {}, llamadas = [], comandos =
       armar: v => [`${v[0].texto} = ${llamada(v.slice(1))};`],
     });
   }
-  if (conNumeros) {
+  // (solo con arreglos, la tabla hash: el peso de una arista del grafo, int, no necesita índices ni hash)
+  if (conNumeros && arreglos.length) {
     out.push({ cat: 'Variables', etiqueta: 'long _ = _;', clase: 'decl',
       huecos: [{ k: 'nombre', sug: sug('long', ['pos', 'i', 'old_capacity']) }, { k: 'expr', tipo: LONG }],
       armar: v => [`long ${v[0].texto} = ${v[1].texto};`] });

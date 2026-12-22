@@ -490,14 +490,18 @@ export function instrumentarFuncion(texto, nombre, ej, revisar = true, soloRevis
       continue;
     }
     // la variable de un for (for (long i = …; …) {): se ve dentro del ciclo, también en su condición
-    const vFor = /\bfor\s*\(\s*(?:const\s+|unsigned\s+|signed\s+)?(int|long|short|size_t)\s+([A-Za-z_]\w*)\s*=/.exec(linea);
-    if (vFor && /\{\s*$/.test(linea)) vars.push({ nombre: vFor[2], tipo: vFor[1], prof: antes + 1, clase: 'int' });
+    // (también un puntero: for (Edge * e = (Edge *)list_first(L); e != NULL; …), si su tipo se dibuja)
+    const vForP = /\bfor\s*\(\s*(?:struct\s+)?([A-Za-z_]\w*)\s*\*\s*([A-Za-z_]\w*)\s*=/.exec(linea);
+    const claseP = vForP ? clase(vForP[1], 1) : null;
+    const vFor = /\bfor\s*\(\s*(?:const\s+|unsigned\s+|signed\s+)?(int|long|short|size_t)\s+([A-Za-z_]\w*)\s*=/.exec(linea)
+      ?? (claseP ? Object.assign([vForP[0], vForP[1], vForP[2]], { puntero: claseP }) : null);
+    const delFor = v => ({ nombre: v[2], tipo: v[1], prof: antes + 1, clase: v.puntero ?? 'int' });
+    if (vFor && /\{\s*$/.test(linea)) vars.push(delFor(vFor));
     // un for sin llaves (for (long i = 0; …; i++)\n  if (…) n++;): i se ve en su condición y en la línea siguiente
     // (su cuerpo), y deja de verse después (fuera del for, i no existe y el volcado no compilaría)
     else if (vFor && /\)\s*$/.test(linea)) {
       const cuerpo = m.findIndex((x, j) => j > i && x.trim());
-      if (cuerpo > i && cuerpo < l1) vars.push({ nombre: vFor[2], tipo: vFor[1], prof: antes + 1, clase: 'int',
-        ...(m[cuerpo].trim().startsWith('{') ? {} : { hasta: cuerpo }) });   // con la { en la línea siguiente: hasta su }
+      if (cuerpo > i && cuerpo < l1) vars.push({ ...delFor(vFor), ...(m[cuerpo].trim().startsWith('{') ? {} : { hasta: cuerpo }) });   // con la { en la línea siguiente: hasta su }
     }
     let L = lineas[i], M = m[i];
     const c = soloRevision ? null : condicionConVolcado(L, M, `__voyf(${i + 1}), ${volcado(-(i + 1))}`, `__voyf(${i + 1})`);
