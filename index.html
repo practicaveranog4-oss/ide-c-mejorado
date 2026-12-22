@@ -37,6 +37,7 @@
     <summary title="Más opciones" aria-label="Más opciones">⋯</summary>
     <div class="menu-mas-lista">
       <button id="tema" class="secundario" title="Cambia entre modo claro y oscuro (se recuerda en este navegador)">🌙 Modo oscuro</button>
+      <button id="animaciones" class="secundario" title="Animar el dibujo al avanzar un paso (se recuerda en este navegador)">✨ Animaciones: sí</button>
       <a id="ir-profesor" href="?profesor">🎓 Modo profesor</a>
       <button id="restaurar" class="secundario" title="Vuelve los archivos del lab a como venían (tu código se borra)">⟲ Restaurar archivos</button>
     </div>
@@ -102,7 +103,7 @@
       <div id="vivo-cuerpo" class="vivo-cuerpo"><div id="vivo-zoom" class="vivo-zoom"></div></div>
       <div id="vivo-nota" class="vivo-nota"></div>
       <!-- línea de tiempo: en qué paso de la ejecución estás -->
-      <div id="vivo-linea" class="vivo-linea"><span id="vivo-paso" class="vivo-paso"></span><input id="vivo-barra" type="range" min="0" max="0" step="1" value="0" aria-label="Paso de la ejecución"></div>
+      <div id="vivo-linea" class="vivo-linea"><span id="vivo-paso" class="vivo-paso"></span><span class="linea-barra"><button id="vivo-play" title="Reproducir: avanza solo, un paso por segundo (barra espaciadora)" aria-label="Reproducir"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 2v12l10-6z"/></svg></button><input id="vivo-barra" type="range" min="0" max="0" step="1" value="0" aria-label="Paso de la ejecución"></span></div>
       <div class="vivo-controles">
         <span id="vivo-tests" class="vivo-tests"></span>
         <span class="vivo-pasos"><span class="casete"><button id="vivo-inicio" title="Al comienzo del test (tecla Inicio)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M2 2h2.2v12H2zM15 2v12L9.5 8zM9.5 2v12L4 8z"/></svg><span class="rot-btn">Inicio</span></button><button id="vivo-atras" title="Un paso atrás (←)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3 2h2.2v12H3zM14 2v12L6 8z"/></svg><span class="rot-btn">Atrás</span></button><button id="vivo-sig" title="Un paso adelante (→)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M2 2v12l8-6zM10.8 2H13v12h-2.2z"/></svg><span class="rot-btn">Adelante</span></button><button id="vivo-fin" title="Al final del test (tecla Fin)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M1 2v12l5.5-6zM6.5 2v12L12 8zM12 2h2.2v12H12z"/></svg><span class="rot-btn">Final</span></button><button id="vivo-hasta" title="Avanzar hasta la línea donde está tu cursor en el código (si la ejecución pasa por ahí)"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M1 3v10l6.5-5z"/><path d="M10 2h5M10 14h5M12.5 2v12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="rot-btn"><span class="largo">Hasta mi </span>cursor</span></button></span></span><button id="vivo-menu" title="Mostrar u ocultar las barras de arriba">☰</button><button id="vivo-cerrar" title="Cerrar">✕</button>
