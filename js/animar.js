@@ -11,8 +11,10 @@
 //   anim-visita   la forma a la que pasó a apuntar una variable (aux, current, i…): se ilumina y salta
 //   anim-cambia   un texto que cambió en el mismo lugar (un dato, size, un peso)
 //   anim-libera   un nodo que pasó a liberado (free): se desvanece
+//   anim-desliza  (nivel 2) el marcador de una variable que pasó a otra pieza (aux = aux->next) viaja
+//                 desde donde estaba; la pieza a la que llega salta al final (anim-llega)
 
-const CLASES = ['anim-aparece', 'anim-traza', 'anim-visita', 'anim-visita-dentro', 'anim-cambia', 'anim-libera'];
+const CLASES = ['anim-aparece', 'anim-traza', 'anim-visita', 'anim-visita-dentro', 'anim-cambia', 'anim-libera', 'anim-desliza', 'anim-llega'];
 const r = v => Math.round(parseFloat(v) || 0);
 const FORMAS = 'rect, circle, ellipse';
 const esPieza = el => /\b(nodo|celda|casilla)\b/.test(el.getAttribute('class') ?? '') && !el.classList.contains('toque');
@@ -79,13 +81,39 @@ function trazarConMascara(svg, el) {
   setTimeout(() => { el.removeAttribute('mask'); m.remove(); }, 500);
 }
 
+const nombresDe = el => el.textContent.split(',').map(n => n.trim()).filter(Boolean);
+// lo que forma el marcador de una variable: su texto, el recuadro de atrás y la flechita que baja a la pieza
+function marcador(svg, texto) {
+  const t = bbox(texto); if (!t) return [texto];
+  const cx = t.x + t.width / 2, cy = t.y + t.height / 2;
+  const grupo = [texto];
+  for (const r of svg.querySelectorAll('rect.etiqueta')) {
+    const b = bbox(r);
+    if (b && cx >= b.x - 1 && cx <= b.x + b.width + 1 && cy >= b.y - 1 && cy <= b.y + b.height + 1) grupo.push(r);
+  }
+  for (const p of svg.querySelectorAll('path.flecha.var')) {
+    const n = (p.getAttribute('d') ?? '').match(/-?\d+(\.\d+)?/g);
+    if (n && Math.hypot(+n[0] - cx, +n[1] - (t.y)) < 24) grupo.push(p);
+  }
+  return grupo;
+}
+const deslizar = (el, dx, dy) => {
+  el.classList.remove(...CLASES);
+  el.style.setProperty('--dx', `${dx}px`); el.style.setProperty('--dy', `${dy}px`);
+  el.classList.add('anim-desliza');
+};
+
 // La foto de un dibujo: por cada svg, sus piezas, flechas, textos y etiquetas de variables.
 export function foto(caja) {
   if (!caja) return null;
-  const f = { piezas: new Map(), flechas: new Set(), textos: new Map(), etiquetas: new Map() };
+  const f = { piezas: new Map(), flechas: new Set(), textos: new Map(), etiquetas: new Map(), marcadores: new Map(), marcos: [] };
   caja.querySelectorAll('svg').forEach((svg, s) => {
     for (const el of svg.querySelectorAll(FORMAS)) if (esPieza(el) && !el.closest('defs')) f.piezas.set(`${s}|${lugar(el)}`, clases(el));
     for (const el of svg.querySelectorAll('path.flecha, line.flecha')) f.flechas.add(`${s}|${clases(el)}|${lugar(el)}`);
+    // marcadores de variables (aux, current, i…): dónde está cada nombre (nivel 2: se deslizan)
+    for (const el of svg.querySelectorAll('text.var')) for (const n of nombresDe(el)) f.marcadores.set(`${s}|${n}`, [+el.getAttribute('x'), +el.getAttribute('y')]);
+    // el marco de current en un arreglo (Lab 1): un rect.flecha que pasa de una casilla a otra
+    for (const el of svg.querySelectorAll('rect.flecha')) f.marcos.push([s, clases(el), +el.getAttribute('x'), +el.getAttribute('y')]);
     for (const el of svg.querySelectorAll('text')) {
       if (el.classList.contains('etiqueta')) f.etiquetas.set(`${s}|${el.textContent}`, lugar(el));
       else f.textos.set(`${s}|${lugar(el)}`, el.textContent);
@@ -111,8 +139,21 @@ export function animarCambios(caja, antes) {
       else if (/\bliberado\b/.test(c) && !/\bliberado\b/.test(cAntes)) poner(el, 'anim-libera');
       else if (c !== cAntes && /\b(destacado|es-current|current|actual)\b/.test(c)) visitar.add(el);
     }
+    // Nivel 2: el marcador de una variable que pasó a otra pieza viaja desde donde estaba
+    const deslizados = new Set();
+    for (const el of svg.querySelectorAll('text.var')) {
+      const nombres = nombresDe(el), x = +el.getAttribute('x'), y = +el.getAttribute('y');
+      const previo = nombres.map(n => antes.marcadores.get(`${s}|${n}`)).find(Boolean);
+      if (!previo || (previo[0] === x && previo[1] === y)) continue;
+      for (const m of marcador(svg, el)) { deslizar(m, previo[0] - x, previo[1] - y); deslizados.add(m); }
+    }
+    for (const el of svg.querySelectorAll('rect.flecha')) {
+      const c = clases(el), x = +el.getAttribute('x'), y = +el.getAttribute('y');
+      const previos = antes.marcos.filter(([sa, ca]) => sa === s && ca === c);
+      if (previos.length === 1 && (previos[0][2] !== x || previos[0][3] !== y)) { deslizar(el, previos[0][2] - x, previos[0][3] - y); deslizados.add(el); }
+    }
     for (const el of svg.querySelectorAll('path.flecha, line.flecha')) {
-      if (antes.flechas.has(`${s}|${clases(el)}|${lugar(el)}`)) continue;
+      if (deslizados.has(el) || antes.flechas.has(`${s}|${clases(el)}|${lugar(el)}`)) continue;
       // una flecha punteada ya usa stroke-dasharray (sus puntos): se traza con una máscara que la va
       // descubriendo desde su origen; una flecha continua, con su propio trazo
       if (getComputedStyle(el).strokeDasharray !== 'none') trazarConMascara(svg, el);
@@ -121,6 +162,11 @@ export function animarCambios(caja, antes) {
       if (/\b(var|current)\b/.test(el.getAttribute('class') ?? '')) { const p = punta(el); if (p) visitar.add(piezaEn(svg, p)); }
     }
     for (const el of svg.querySelectorAll('text')) {
+      if (deslizados.has(el)) {   // (el marcador llega a su pieza: esa pieza se visita)
+        const x = +el.getAttribute('x'), y = +el.getAttribute('y');
+        visitar.add(piezaEn(svg, [x, y - 20], 40) ?? piezaEn(svg, [x, y + 20], 40));
+        continue;
+      }
       if (el.classList.contains('etiqueta')) {
         // la etiqueta de una variable que se movió (o es nueva): la pieza de al lado es la que se visita
         if (antes.etiquetas.get(`${s}|${el.textContent}`) === lugar(el)) continue;
@@ -133,10 +179,12 @@ export function animarCambios(caja, antes) {
       if (!antes.textos.has(k)) poner(el, 'anim-aparece');
       else if (antes.textos.get(k) !== el.textContent) poner(el, 'anim-cambia');
     }
+    // si un marcador viaja, la pieza salta cuando llega
+    const llegada = deslizados.size ? 'anim-llega' : null;
     for (const el of visitar) {
       if (!el || el.classList.contains('anim-aparece')) continue;
-      poner(el, 'anim-visita');
-      for (const d of contenido(svg, el)) if (!d.classList.contains('anim-cambia')) poner(d, 'anim-visita-dentro');
+      poner(el, 'anim-visita'); if (llegada) el.classList.add(llegada);
+      for (const d of contenido(svg, el)) if (!d.classList.contains('anim-cambia') && !deslizados.has(d)) { poner(d, 'anim-visita-dentro'); if (llegada) d.classList.add(llegada); }
     }
   });
   return ahora;

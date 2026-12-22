@@ -882,3 +882,7 @@ body.sin-animaciones svg.memoria [class*="anim-"] { animation: none !important; 
 #vivo-play:hover { background: var(--acento); color: #fff; }
 #vivo-play.reproduciendo { background: var(--acento); color: #fff; }
 #vivo-play[hidden] { display: none; }
+/* nivel 2: el marcador de una variable viaja de una pieza a otra (--dx, --dy: desde dónde viene) */
+svg.memoria .anim-desliza { animation: anim-desliza 420ms ease-in-out both; }
+@keyframes anim-desliza { from { transform: translate(var(--dx), var(--dy)); } to { transform: none; } }
+svg.memoria .anim-visita.anim-llega, svg.memoria .anim-visita-dentro.anim-llega { animation-delay: 320ms; }
