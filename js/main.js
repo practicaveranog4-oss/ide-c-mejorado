@@ -9,6 +9,7 @@ import { prepararTests, describirTest, armarTests, mismaSalida, solucionCompleta
 import { Asistente, NOMBRES_SUGERIDOS } from './asistente.js?v=202612221407';
 import { activarDivisores } from './divisores.js?v=202612221407';
 import { correrTests, htmlResultados, htmlTest, lineasMarcadas } from './tests.js?v=202612221407';
+import { foto, animarCambios, animacionesActivas } from './animar.js?v=202612221407';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -30,6 +31,10 @@ let tSelector = null, tVisual = null;
 // Avance automático (por defecto): al escribir se vuelve a ejecutar y se avanza hasta donde llega la
 // función. Sin él, se ejecuta con ↻ y se avanza a mano desde el comienzo.
 const avanceAuto = true;   // al escribir se vuelve a ejecutar solo (los botones de la ventana mueven el paso)
+// Animaciones y reproducción (#90): la foto del último dibujo de cada caja (para compararla con el paso
+// siguiente), si el próximo dibujo se anima, la reproducción automática en curso y si el próximo dibujo
+// parte en el paso 1 (recién elegida una función en el mapa).
+let animarProximo = false, fotos = null, reproduccion = null, alInicio = false;
 const editor = new Editor($('editor'), $('pestanas'), {
   alCambiar: (nombre, texto) => {
     archivos[nombre] = texto;
@@ -483,7 +488,8 @@ $('mapa').onclick = e => {
 $('funcion').onchange = () => {
   if (!E) return;   // aún cargando el ejercicio
   const f = $('funcion').value, k = E.ej.pasos.findIndex(p => p.funciones.includes(f));
-  if (k >= 0) { elegirPaso(k, true, f); actualizarURL(f); }
+  // el próximo dibujo de la ejecución parte en el paso 1 (también si es la misma función: «desde el principio»)
+  if (k >= 0) { alInicio = !!E.ej.visual; detenerReproduccion(); elegirPaso(k, true, f); actualizarURL(f); }
 };
 
 function elegirPaso(k, conFoco = true, fn = null) {
@@ -739,6 +745,7 @@ async function dibujarVisual(soloSiCambio = false, posicion = 'auto') {
         + `<details class="v-detalle"><summary>Mensaje completo del compilador</summary>${htmlCompilacion(mensajesDe(r), '')}</details>`);
       $('vivo-paso').textContent = 'El dibujo (atenuado) es de la última vez que compiló.'; $('vivo-barra').hidden = true;
       visDibujado = { test: visElegido, codigo: codigoAlumno };
+      alInicio = false;
     } else {
       $('vis-compilacion').innerHTML = '';
       caja.classList.remove('desactualizado');
@@ -762,6 +769,7 @@ async function dibujarVisual(soloSiCambio = false, posicion = 'auto') {
       }
       for (const c of cuadros) if (c.dentro) c.llamadas = cuenta.get(c.fn.nombre) ?? 1;
       const antes = posicion === 'mantener' && vis ? vis.i : -1;
+      detenerReproduccion();
       vis = { cuadros, i: Math.min(antes, cuadros.length - 1), test, lineasTest, lineasAlumno, aviso, fns, paso: k,
         error: textoFalla ?? (seCayo ? traducir(d.error ?? d.stderr ?? 'No se pudo ejecutar') : null) };
       vis.salidaFinal = salida;
@@ -773,6 +781,8 @@ async function dibujarVisual(soloSiCambio = false, posicion = 'auto') {
       vis.lugares = MOD().lugares(cuadros.map(c => c.estado));   // cada nodo en un lugar fijo durante toda la ejecución
       if (posicion === 'auto') vis.i = pasoAuto();
       if (posicion === 'cursor') vis.i = pasoCursor() ?? pasoAuto();
+      // recién elegida una función en el mapa: el reproductor parte al inicio del test (#90)
+      if (alInicio) { alInicio = false; vis.i = 0; }
       if (irAEntrada) {   // deslizar en el celular: la línea de definición de la función (su entrada)
         irAEntrada = false;
         const fnsPaso = E.ej.pasos[k].funciones;
@@ -950,23 +960,56 @@ function mostrarVivo() {
 $('vivo-menu').onclick = () => document.body.classList.toggle('barras');
 let vivoMensaje = false;   // la ventana tiene algo que decir aunque no haya ejecución (no compila)
 // al cerrar la ventana, el editor deja de marcar la línea de la ejecución (queda el marcado de bloques)
-$('vivo-cerrar').onclick = () => { vivoCerrado = true; mostrarVivo(); editor.marcarEjecucion(null, null); };
+$('vivo-cerrar').onclick = () => { detenerReproduccion(); vivoCerrado = true; mostrarVivo(); editor.marcarEjecucion(null, null); };
 // ◀ ▶ en la ventana: un paso de la ejecución (también dentro de los ciclos), y el editor va a esa línea
 const pasoVivo = d => {
   if (!vis || vivoMensaje) return;
   const j = Math.max(0, Math.min(vis.cuadros.length - 1, vis.i + d));
   if (j === vis.i) return;
+  animarProximo = d === 1;   // solo se anima al avanzar un paso (#90)
   vis.i = j; mostrarPaso();
   const c = vis.cuadros[j];
   if (c?.dentro) editor.cm.scrollIntoView({ line: c.linea - 1, ch: 0 }, 60);
 };
-$('vivo-atras').onclick = () => pasoVivo(-1);
-$('vivo-sig').onclick = () => pasoVivo(1);
-$('vivo-inicio').onclick = () => vis && pasoVivo(-vis.i);
+$('vivo-atras').onclick = () => { detenerReproduccion(); pasoVivo(-1); };
+$('vivo-sig').onclick = () => { detenerReproduccion(); pasoVivo(1); };
+$('vivo-inicio').onclick = () => { detenerReproduccion(); if (vis) pasoVivo(-vis.i); };
 // Final: al último paso del test (donde se compara con lo esperado)
-$('vivo-fin').onclick = () => { if (vis) pasoVivo(vis.cuadros.length - 1 - vis.i); };
+$('vivo-fin').onclick = () => { detenerReproduccion(); if (vis) pasoVivo(vis.cuadros.length - 1 - vis.i); };
+// Reproducir (#90): avanza solo, un paso por segundo (con la animación de cada paso), hasta el final.
+// Se detiene con cualquier otro control, al cambiar de test o al volver a ejecutar.
+const PASO_MS = 1000;
+function detenerReproduccion() {
+  if (!reproduccion) return;
+  clearInterval(reproduccion); reproduccion = null;
+  rotularPlay();
+}
+function rotularPlay() {
+  const b = $('vivo-play'), en = !!reproduccion;
+  b.classList.toggle('reproduciendo', en);
+  b.title = en ? 'Pausar (barra espaciadora)' : 'Reproducir: avanza solo, un paso por segundo (barra espaciadora)';
+  b.setAttribute('aria-label', en ? 'Pausar' : 'Reproducir');
+  b.innerHTML = en ? '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M3.5 2h3v12h-3zM9.5 2h3v12h-3z"/></svg>'
+    : '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 2v12l10-6z"/></svg>';
+}
+function alternarReproduccion() {
+  if (reproduccion) { detenerReproduccion(); return; }
+  if (!vis || vivoMensaje || vis.sinEscribir) return;
+  // en el último paso: vuelve a empezar
+  if (vis.i >= vis.cuadros.length - 1) { vis.i = 0; mostrarPaso(); }
+  const avanzar = () => {
+    if (!vis || vis.i >= vis.cuadros.length - 1) { detenerReproduccion(); return; }
+    pasoVivo(1);
+    if (vis.i >= vis.cuadros.length - 1) detenerReproduccion();
+  };
+  reproduccion = setInterval(avanzar, PASO_MS);
+  rotularPlay();
+  avanzar();
+}
+$('vivo-play').onclick = alternarReproduccion;
 // la barra de la línea de tiempo: el paso n (de 1 a la cantidad de pasos)
 $('vivo-barra').oninput = e => {
+  detenerReproduccion();
   if (!vis || vivoMensaje) return;
   vis.i = Math.max(0, Math.min(vis.cuadros.length - 1, +e.target.value - 1)); mostrarPaso();
   const c = vis.cuadros[vis.i];
@@ -974,6 +1017,7 @@ $('vivo-barra').oninput = e => {
 };
 // hasta la línea donde está el cursor: el próximo momento en que la ejecución pasa por ella
 $('vivo-hasta').onclick = () => {
+  detenerReproduccion();
   if (!vis || vivoMensaje) return;
   if (editor.actual !== E.ej.alumno) { estado(`Pon el cursor en una línea de ${E.ej.alumno}`); return; }
   const linea = editor.cm.getCursor().line + 1;
@@ -1171,10 +1215,13 @@ const acciones = {
 };
 function mover(accion) {
   if (!vis) return;
+  detenerReproduccion();
   const j = acciones[accion](vis.i);
   if (j === null || j === undefined || j === vis.i) return;
+  animarProximo = accion === 'siguiente' && j === vis.i + 1;
   vis.i = j; mostrarPaso();
 }
+
 function mostrarPaso() {
   const { cuadros, i } = vis, c = cuadros[i], dentro = c && c.dentro;
   const numerar = (lineas, desde, actual, archivo) => lineas.map((l, k) =>
@@ -1264,10 +1311,11 @@ function mostrarPaso() {
     $('vivo-zoom').innerHTML = !ent ? sinEntradaHtml() : `<div class="vivo-fila">${MOD().anotado(ent, sal, E.ej.visual.variable, { sinDirecciones: true })}</div>`;
     $('vivo').classList.remove('pasa', 'falla');
     $('vivo-nota').innerHTML = '';
-    $('vivo-barra').hidden = true; $('vivo-paso').textContent = '';
+    $('vivo-barra').hidden = true; $('vivo-play').hidden = true; $('vivo-paso').textContent = '';
     pintarVariables(null, -1);
     pintarTestsVivo();
     mostrarVivo();
+    fotos = null; animarProximo = false;
     return;
   }
   // al final de un test que falla: tu resultado (lo distinto en rojo) y, al lado, lo que se esperaba
@@ -1289,15 +1337,24 @@ function mostrarPaso() {
   // (en el test, después de llamar a tu función, solo lo que retornó: «↩ retorna 9»)
   pintarVariables(c && !c.error && (dentro || c.estado?.vars?.some(v => v.nombre === 'return')) ? c.estado : null, i);
   // la línea de tiempo: paso n de m y qué pasó en él
-  $('vivo-barra').hidden = false;
+  $('vivo-barra').hidden = false; $('vivo-play').hidden = false;
   $('vivo-barra').max = cuadros.length; $('vivo-barra').min = 1; $('vivo-barra').value = Math.max(1, i + 1);
   $('vivo-paso').innerHTML = i < 0 ? 'Antes de empezar.' : `<b>Paso ${i + 1} de ${cuadros.length}</b> · ${quePaso}`;
   pintarTestsVivo();
   mostrarVivo();
+  // Animaciones (#90): al avanzar un paso, lo que cambió respecto del dibujo anterior. No en la entrada
+  // anotada ni en la comparación «Tu resultado / Se esperaba».
+  const cajaPanel = $('vis-cuadros').querySelector('.paso-dibujo');
+  const animable = animarProximo && animacionesActivas() && fotos?.vis === vis && fotos.i === i - 1 && !comparacion && !(esEntrada && sal);
+  fotos = animable
+    ? { vis, i, zoom: animarCambios($('vivo-zoom'), fotos.zoom), panel: animarCambios(cajaPanel, fotos.panel) }
+    : { vis, i, zoom: foto($('vivo-zoom')), panel: foto(cajaPanel) };
+  animarProximo = false;
 }
 document.addEventListener('keydown', e => {
   if ($('vis-panel').hidden || !vis || /^(SELECT|INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
-  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); pasoVivo(e.key === 'ArrowRight' ? 1 : -1); return; }   // como ◀ ▶
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); detenerReproduccion(); pasoVivo(e.key === 'ArrowRight' ? 1 : -1); return; }   // como ◀ ▶
+  if (e.key === ' ' && !/^(BUTTON|A|SUMMARY)$/.test(document.activeElement?.tagName)) { e.preventDefault(); alternarReproduccion(); return; }
   const a = { Home: 'inicio', End: 'fin' }[e.key];
   if (a) { e.preventDefault(); mover(a); }
 });
@@ -1404,6 +1461,18 @@ $('tema').onclick = () => {
 };
 oscuroSistema.addEventListener('change', rotularTema);
 rotularTema();
+// Animaciones del dibujo (#90): se pueden apagar (se recuerda); con «menos movimiento» del sistema no hay
+const rotularAnimaciones = () => {
+  const no = document.body.classList.contains('sin-animaciones'), sistema = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('animaciones').textContent = sistema ? '✨ Animaciones: no (el sistema pide menos movimiento)' : no ? '✨ Animaciones: no' : '✨ Animaciones: sí';
+};
+try { if (localStorage.getItem('ide-c:animaciones') === 'no') document.body.classList.add('sin-animaciones'); } catch { /* sin almacenamiento */ }
+$('animaciones').onclick = () => {
+  const no = document.body.classList.toggle('sin-animaciones');
+  try { localStorage.setItem('ide-c:animaciones', no ? 'no' : 'si'); } catch { /* sin almacenamiento */ }
+  rotularAnimaciones();
+};
+rotularAnimaciones();
 // los menús ⋯ y «Más» se cierran al elegir algo o al tocar fuera
 document.addEventListener('click', e => document.querySelectorAll('details.menu-mas[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('.menu-mas-lista button')) d.open = false; }));
 if (MODO_PROFESOR) document.title += ' · Profesor';
