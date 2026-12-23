@@ -149,9 +149,22 @@ const CK = `#include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include <unistd.h>
+#undef free
+#undef malloc
+#undef calloc
+// La memoria liberada (free) hasta que malloc la vuelva a entregar: «p->campo» sobre ella se detiene
+// (con gcc se cae o lee basura; el intérprete seguía como si nada).
+#define __MAXLT 4096
+static void * __libT[__MAXLT];
+static int __nlT = 0;
+static void __olvidarT(void * p) { for (int i = 0; i < __nlT; i++) if (__libT[i] == p) { __libT[i] = __libT[--__nlT]; return; } }
+static int __libreT(void * p) { for (int i = 0; i < __nlT; i++) if (__libT[i] == p) return 1; return 0; }
+void __liberarT(void * p) { if (p != NULL && __nlT < __MAXLT) { __olvidarT(p); __libT[__nlT++] = p; } free(p); }
+void * __reservarT(unsigned long n) { void * p = malloc(n); __olvidarT(p); return p; }
+void * __reservarcT(unsigned long a, unsigned long b) { void * p = calloc(a, b); __olvidarT(p); return p; }
 void * __ck(void * p, int linea) {
     uintptr_t a = (uintptr_t)p;
-    const char * tipo = p == NULL ? "NULL" : (a % sizeof(void *) || a < 4096 || a >= (uintptr_t)sbrk(0)) ? "BASURA" : 0;
+    const char * tipo = p == NULL ? "NULL" : (a % sizeof(void *) || a < 4096 || a >= (uintptr_t)sbrk(0)) ? "BASURA" : __libreT(p) ? "LIBERADO" : 0;
     if (tipo) {
         fflush(stdout);
         printf("@@FALLA %d %s\\n", linea, tipo);
@@ -171,6 +184,10 @@ void * __ckn(void * p, int linea) {
     }
     return p;
 }
+// (lo que viene después, las ayudas y los tests, también pasa por aquí)
+#define free(p) __liberarT(p)
+#define malloc(n) __reservarT(n)
+#define calloc(a, b) __reservarcT(a, b)
 `;
 
 // Agrega la revisión de punteros a las funciones que escribió el estudiante.
@@ -207,6 +224,11 @@ const TEXTOS_CK = '#include <string.h>\n'
   + '#define strlen(a) strlen((const char *)__ckn((void *)(a), __LINE__))\n'
   + '#define strcpy(a, b) strcpy((char *)__ckn((void *)(a), __LINE__), (const char *)__ckn((void *)(b), __LINE__))\n';
 
+// malloc / calloc / free pasan por __ck.c, que anota lo liberado (ver CK). stdlib.h va antes, para que
+// su prototipo no pase por el #define.
+const LIBERADOS_CK = '#include <stdlib.h>\nvoid __liberarT(void *);\nvoid * __reservarT(unsigned long);\nvoid * __reservarcT(unsigned long, unsigned long);\n'
+  + '#define free(p) __liberarT(p)\n#define malloc(n) __reservarT(n)\n#define calloc(a, b) __reservarcT(a, b)\n';
+
 // Programa para los tests: cada test es una función __test_N; se llaman una por una.
 // revision: con la revisión de punteros en las funciones del estudiante (si se puede compilar así).
 export function armarTests(ej, archivos, ocultos, tests, revision = false) {
@@ -218,7 +240,7 @@ export function armarTests(ej, archivos, ocultos, tests, revision = false) {
   const d = defines(ej, archivos);
   if (files[ej.alumno] != null) files[ej.alumno] = sinPlantillas(ej, files[ej.alumno]);
   files[TESTS] = tests.map((t, i) => `void __test_${i}(void) {\n${t.codigo}\n}\n`).join('\n');
-  files[PROGRAMA] = (files['__ck.c'] ? 'void * __ck(void *, int);\nvoid * __ckn(void *, int);\n' + TEXTOS_CK : '') + `${d.texto}#include "${ej.alumno}"\n` + (ej.compilar ?? []).map(c => `#include "${c}"\n`).join('') + `#include "${REF}"\n` + (files['__ck.c'] ? '#include "__ck.c"\n' : '') +
+  files[PROGRAMA] = (files['__ck.c'] ? 'void * __ck(void *, int);\nvoid * __ckn(void *, int);\n' + TEXTOS_CK + LIBERADOS_CK : '') + `${d.texto}#include "${ej.alumno}"\n` + (ej.compilar ?? []).map(c => `#include "${c}"\n`).join('') + `#include "${REF}"\n` + (files['__ck.c'] ? '#include "__ck.c"\n' : '') +
     (ej.ayudas ? `#include "${AYUDAS}"\n` : '') + `#include "${TESTS}"\n`;
   return { files, propias: d.propias, prelude: `#include "${PROGRAMA}"`,
     calls: tests.map((t, i) => ({ id: i, code: `__test_${i}();` })) };

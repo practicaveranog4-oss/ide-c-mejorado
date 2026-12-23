@@ -930,3 +930,4 @@ h3.rotulo-funcion.rotulo-mapa { margin: 12px 0 6px; font-size: 14px; font-weight
   padding-bottom: 4px; border-bottom: 2px solid var(--acento); }
 .mapa .fn-mapa { font-size: 15px; padding: 7px 8px; }
 .mapa .fn-mapa.actual { font-weight: 700; box-shadow: inset 3px 0 0 var(--acento); }
+.vivo-sin-dibujo { margin: 24px auto; max-width: 420px; text-align: center; }
