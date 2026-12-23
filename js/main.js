@@ -1353,7 +1353,9 @@ function mostrarPaso() {
   } else if (comparacion && !vis.pasa) {
     const esp = MOD().svg(MOD().estadoSalida(vis.test), E.ej.visual.variable, { sinDirecciones: true });
     $('vivo-zoom').innerHTML = `<div class="comparar-res">${lado('Tu resultado', dibujoFinal, ' tuyo')}${lado('Se esperaba', esp, ' esperado')}</div>`;
-  } else $('vivo-zoom').innerHTML = `<div class="vivo-fila">${dibujoFinal}</div>`;
+  } else $('vivo-zoom').innerHTML = /<svg/.test(dibujoFinal) ? `<div class="vivo-fila">${dibujoFinal}</div>`
+    // (sin nada que dibujar: la estructura todavía no se crea en el test, o ya se liberó; antes quedaba en blanco)
+    : `<p class="nota vivo-sin-dibujo">No hay nada que dibujar en este paso: la estructura todavía no existe, está vacía o ya se liberó. Avanza con <b>Adelante</b>.</p>`;
   $('vivo').classList.toggle('pasa', !!vis.pasa);
   $('vivo').classList.toggle('falla', !vis.pasa);
   // al final: la salida en texto (Esperado y Obtenido, con las líneas distintas marcadas), plegada
