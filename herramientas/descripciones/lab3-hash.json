@@ -41,5 +41,6 @@
  "una sola palabra": "Entra: el texto «yo». Se espera: «yo» en la casilla 4 con valor 1.",
  "un texto vacío no cambia la tabla": "Entra: el texto vacío. Se espera: que la tabla siga vacía (sin insertar una palabra vacía).",
  "suma a lo que ya estaba: gato tenía 2": "Entra: «gato» ya está con valor 2. Se espera: que pase a 3, sin insertar otro par.",
- "muchas palabras distintas: la tabla crece (enlarge)": "Entra: 8 palabras distintas en una tabla de 10. Se espera: que al pasar de 7 pares se agrande a 20 casillas (insertMap llama a enlarge) y queden las 8 con valor 1."
+ "muchas palabras distintas: la tabla crece (enlarge)": "Entra: 8 palabras distintas en una tabla de 10. Se espera: que al pasar de 7 pares se agrande a 20 casillas (insertMap llama a enlarge) y queden las 8 con valor 1.",
+ "clave repetida más allá de un par inválido: «mano» no se inserta": "Entra: «mano» (hash 7) está en la casilla 9, después de un par inválido en la 8. Se espera: la tabla igual y size igual. Si aparece «mano» también en la 8, te detuviste en el par inválido sin revisar si la clave seguía más adelante."
 }
