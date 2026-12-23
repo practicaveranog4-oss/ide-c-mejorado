@@ -176,7 +176,10 @@ static void __volcarCon(const char * marca, int linea, Graph * G, int nv, const 
         Edge * e = __aristas[i];
         printf(i ? ",{" : "{");
         printf("\"dir\":%lu,\"libre\":%d,", (unsigned long)(uintptr_t)e, __libre(e));
-        __texto("t", e->target);
+        // (una arista liberada ya no se lee; si solo se liberó su target, se dice así: removeEdge)
+        if (__libre(e)) { printf("\"t\":null,\"w\":0}"); continue; }
+        if (__libre(e->target)) printf("\"t\":\"(liberado)\"");
+        else __texto("t", e->target);
         printf(",\"w\":%d}", e->weight);
     }
     printf("]}\n");

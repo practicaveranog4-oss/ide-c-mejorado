@@ -1,7 +1,7 @@
 {
   "id": "lab5-grafo",
   "titulo": "Lab 5. Grafo",
-  "descripcion": "Implementa un grafo dirigido con listas de adyacencia, una función a la vez en graph.c. El grafo es un mapa: la clave es el nombre de cada nodo y el valor, su lista de aristas (Edge *, con destino y peso). Usa el mapa y la lista del curso solo con sus operaciones (map.h y list.h). Las funciones que no escribas usan la implementación del curso, así puedes probar cada una por separado.",
+  "descripcion": "Implementa un grafo dirigido con listas de adyacencia, una función a la vez en graph.c, y después 3 ejercicios extra opcionales. El grafo es un mapa: la clave es el nombre de cada nodo y el valor, su lista de aristas (Edge *, con destino y peso). Usa el mapa y la lista del curso solo con sus operaciones (map.h y list.h). Las funciones que no escribas usan la implementación del curso, así puedes probar cada una por separado.",
   "archivos": [
     {
       "nombre": "graph.c",
@@ -74,7 +74,10 @@
     "addEdge",
     "getEdges",
     "getWeight",
-    "getAdjacentLabels"
+    "getAdjacentLabels",
+    "gradoSalida",
+    "removeEdge",
+    "costoRuta"
   ],
   "visual": {
     "archivo": "oculto/vis.c",
@@ -178,6 +181,27 @@
     {
       "cat": "Retorno",
       "texto": "return (List *)⟨MapPair *⟩->value;"
+    },
+    {
+      "cat": "Variables",
+      "texto": "int ⟨=total|cuenta|suma⟩ = 0;"
+    },
+    {
+      "cat": "Lista",
+      "texto": "list_popCurrent(⟨List *⟩);"
+    },
+    {
+      "cat": "Lista",
+      "texto": "char * ⟨=anterior|nombre⟩ = (char *)list_first(⟨List *⟩);"
+    },
+    {
+      "cat": "Lista",
+      "texto": "for (char * actual = (char *)list_next(⟨List *⟩); actual != NULL; actual = (char *)list_next(⟨List *⟩)) {",
+      "bloque": true
+    },
+    {
+      "cat": "Memoria",
+      "texto": "free(⟨*⟩);"
     }
   ],
   "solucion": "oculto/solucion.enc",
@@ -2904,6 +2928,2836 @@
             ]
           },
           "descripcion": "Entra: el grafo de las rutas; se llama getAdjacentLabels(g, NULL) y getAdjacentLabels(NULL, \"Santiago\"). Se espera: NULL las dos veces, sin caerse. Si se cae, falta revisar g y label (la primera línea)."
+        }
+      ]
+    },
+    {
+      "titulo": "Extra 1. gradoSalida",
+      "funciones": [
+        "gradoSalida"
+      ],
+      "extra": true,
+      "enunciado": "Implementa `int gradoSalida(Graph* g, const char* label)`: retorna el **grado de salida** del nodo `label`, es decir, cuántas aristas salen de él.\n\n- Obtén su lista de aristas (puedes usar tu `getEdges`). Si el nodo no existe, retorna `-1`.\n- Recórrela contando las aristas (o usa `list_size`).\n\nUn nodo sin aristas tiene grado 0 (no -1: existe). El grafo no cambia. Si `g` o `label` es `NULL`, retorna `-1` (la primera línea, que ya viene escrita).",
+      "plantillas": {
+        "gradoSalida": "int gradoSalida(Graph* g, const char* label) {\n    if (!g || !label) return -1;\n\n    return -1;\n}\n"
+      },
+      "tests": [
+        {
+          "nombre": "de Santiago salen 2 rutas",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "gradoSalida",
+              "Santiago"
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              2
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas (Santiago → Lima 230, Bogota 350; Lima → Bogota 180, Miami 340; Bogota → Miami 210; Miami → Nueva York 180). Se espera: retornar 2 (Lima y Bogota). El grafo no cambia."
+        },
+        {
+          "nombre": "de Miami sale 1",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "gradoSalida",
+              "Miami"
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              1
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas. Se espera: retornar 1 (Nueva York)."
+        },
+        {
+          "nombre": "Nueva York existe pero no tiene aristas: 0",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "gradoSalida",
+              "Nueva York"
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              0
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas; Nueva York no tiene aristas. Se espera: retornar 0. Si sale -1, estás confundiendo «sin aristas» con «no existe»: getEdges retorna una lista vacía, no NULL."
+        },
+        {
+          "nombre": "un nodo que no existe: -1",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "gradoSalida",
+              "Quito"
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              -1
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas y Quito, que no es un nodo. Se espera: retornar -1 (getEdges retorna NULL)."
+        },
+        {
+          "nombre": "solo cuenta las que salen: Bogota tiene 2 que llegan y 1 que sale",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "gradoSalida",
+              "Bogota"
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              1
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas; a Bogota llegan 2 rutas y sale 1. Se espera: retornar 1. Si sale 3, estás contando también las que llegan."
+        },
+        {
+          "nombre": "con NULL retorna -1 (sin caerse)",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "gradoSalida",
+              null
+            ],
+            [
+              "gradoSalida",
+              "Lima",
+              {
+                "grafo": null
+              }
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              -1,
+              -1
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas; se llama gradoSalida(g, NULL) y gradoSalida(NULL, \"Lima\"). Se espera: -1 las dos veces, sin caerse. Si se cae, falta revisar g y label (la primera línea)."
+        }
+      ]
+    },
+    {
+      "titulo": "Extra 2. removeEdge",
+      "funciones": [
+        "removeEdge"
+      ],
+      "extra": true,
+      "enunciado": "Implementa `void removeEdge(Graph* g, const char* src, const char* dest)`: elimina la arista que va de `src` a `dest`.\n\n- Obtén la lista de aristas de `src`. Si el nodo no existe, no hace nada.\n- Recórrela (`list_first`, `list_next`) hasta la arista cuyo `target` es `dest` (`strcmp`).\n- Sácala de la lista con `list_popCurrent` (saca el elemento donde quedó el recorrido) y **libera su memoria**: primero `e->target` (la copia del nombre) y después la arista (`free(e)`).\n- Si hay más de una arista a `dest`, elimina solo la primera. Si no hay ninguna, no hace nada.\n\nEl grafo es dirigido: borrar A → B no toca B → A. Si `g`, `src` o `dest` es `NULL`, no hace nada (la primera línea, que ya viene escrita).",
+      "plantillas": {
+        "removeEdge": "void removeEdge(Graph* g, const char* src, const char* dest) {\n    if (!g || !src || !dest) return;\n\n}\n"
+      },
+      "tests": [
+        {
+          "nombre": "borra la segunda ruta de Santiago: queda solo Lima",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "removeEdge",
+              "Santiago",
+              "Bogota"
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas; se borra Santiago → Bogota. Se espera: Santiago → Lima (230) y nada más. Las otras listas no cambian."
+        },
+        {
+          "nombre": "borra la primera ruta de Lima: queda Miami",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "removeEdge",
+              "Lima",
+              "Bogota"
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas; se borra Lima → Bogota, la primera de Lima. Se espera: Lima → Miami (340). Si se borra otra, revisa que list_popCurrent se llame justo cuando el recorrido está en la arista."
+        },
+        {
+          "nombre": "borra la única ruta de Miami: queda sin aristas",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "removeEdge",
+              "Miami",
+              "Nueva York"
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                []
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas; se borra Miami → Nueva York. Se espera: Miami sin aristas (su lista sigue existiendo, vacía)."
+        },
+        {
+          "nombre": "la ruta no existe: no cambia nada",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "removeEdge",
+              "Santiago",
+              "Miami"
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas; se pide borrar Santiago → Miami, que no existe. Se espera: el grafo igual."
+        },
+        {
+          "nombre": "el origen no existe: no cambia nada",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "removeEdge",
+              "Quito",
+              "Lima"
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas; se pide borrar Quito → Lima, y Quito no es un nodo. Se espera: el grafo igual y que no se caiga (getEdges retorna NULL)."
+        },
+        {
+          "nombre": "es dirigido: borrar Lima → Santiago no toca Santiago → Lima",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "removeEdge",
+              "Lima",
+              "Santiago"
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas; se pide borrar Lima → Santiago, que no existe. Se espera: el grafo igual. Si desaparece Santiago → Lima, estás buscando en la lista equivocada."
+        },
+        {
+          "nombre": "dos rutas al mismo destino: solo se borra la primera",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ],
+                  [
+                    "Lima",
+                    100
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                []
+              ],
+              [
+                "Bogota",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "removeEdge",
+              "Santiago",
+              "Lima"
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Bogota",
+                    350
+                  ],
+                  [
+                    "Lima",
+                    100
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                []
+              ],
+              [
+                "Bogota",
+                []
+              ]
+            ]
+          },
+          "descripcion": "Entra: Santiago → Lima (230), Bogota (350), Lima (100); se borra Santiago → Lima. Se espera: Santiago → Bogota 350, Lima 100 (solo la primera a Lima). Si se borran las dos, falta terminar al encontrarla."
+        },
+        {
+          "nombre": "borrar y volver a agregar: la nueva queda al final",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "removeEdge",
+              "Santiago",
+              "Lima"
+            ],
+            [
+              "addEdge",
+              "Santiago",
+              "Lima",
+              200
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Bogota",
+                    350
+                  ],
+                  [
+                    "Lima",
+                    200
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas; se borra Santiago → Lima y después se agrega Santiago → Lima (200). Se espera: Santiago → Bogota 350, Lima 200. Comprueba que la lista quedó bien enlazada después de borrar."
+        },
+        {
+          "nombre": "con NULL no hace nada (ni se cae)",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "removeEdge",
+              null,
+              "Lima"
+            ],
+            [
+              "removeEdge",
+              "Santiago",
+              null
+            ],
+            [
+              "removeEdge",
+              "Santiago",
+              "Lima",
+              {
+                "grafo": null
+              }
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas; se llama removeEdge con src NULL, con dest NULL y con el grafo NULL. Se espera: el grafo igual, sin caerse. Si se cae, falta revisar g, src y dest (la primera línea)."
+        }
+      ]
+    },
+    {
+      "titulo": "Extra 3. costoRuta",
+      "funciones": [
+        "costoRuta"
+      ],
+      "extra": true,
+      "enunciado": "Implementa `int costoRuta(Graph* g, List* ruta)`: `ruta` es una lista de nombres de nodos (`char *`), por ejemplo Santiago, Lima, Miami. Retorna el **costo** de recorrerla: la suma de los pesos de cada tramo (Santiago → Lima, Lima → Miami).\n\n- Recorre `ruta` (`list_first`, `list_next`) guardando el nombre anterior.\n- Para cada tramo (anterior → actual), busca su peso (puedes usar tu `getWeight`). Si algún tramo no existe, retorna `-1`.\n- Si todos existen, retorna la suma.\n\nUna ruta vacía o de un solo nombre no tiene tramos: cuesta 0. La ruta y el grafo no cambian. Si `g` o `ruta` es `NULL`, retorna `-1` (la primera línea, que ya viene escrita).",
+      "plantillas": {
+        "costoRuta": "int costoRuta(Graph* g, List* ruta) {\n    if (!g || !ruta) return -1;\n\n    return -1;\n}\n"
+      },
+      "tests": [
+        {
+          "nombre": "Santiago → Lima → Miami cuesta 230 + 340 = 570",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "costoRuta",
+              [
+                "Santiago",
+                "Lima",
+                "Miami"
+              ]
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              570
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas (Santiago → Lima 230, Bogota 350; Lima → Bogota 180, Miami 340; Bogota → Miami 210; Miami → Nueva York 180) y la ruta [Santiago, Lima, Miami]. Se espera: retornar 570. La ruta y el grafo no cambian."
+        },
+        {
+          "nombre": "un solo tramo: Bogota → Miami cuesta 210",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "costoRuta",
+              [
+                "Bogota",
+                "Miami"
+              ]
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              210
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas y la ruta [Bogota, Miami]. Se espera: retornar 210."
+        },
+        {
+          "nombre": "cuatro ciudades: Santiago → Bogota → Miami → Nueva York cuesta 740",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "costoRuta",
+              [
+                "Santiago",
+                "Bogota",
+                "Miami",
+                "Nueva York"
+              ]
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              740
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas y la ruta [Santiago, Bogota, Miami, Nueva York]. Se espera: 350 + 210 + 180 = 740. Si sale menos, se está saltando un tramo: el anterior debe avanzar en cada vuelta."
+        },
+        {
+          "nombre": "falta un tramo (Santiago → Miami no existe): -1",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "costoRuta",
+              [
+                "Santiago",
+                "Miami",
+                "Nueva York"
+              ]
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              -1
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas y la ruta [Santiago, Miami, Nueva York]; no hay ruta directa Santiago → Miami. Se espera: retornar -1, aunque Miami → Nueva York sí exista."
+        },
+        {
+          "nombre": "el último tramo no existe: -1 (aunque los anteriores sí)",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "costoRuta",
+              [
+                "Santiago",
+                "Lima",
+                "Miami",
+                "Santiago"
+              ]
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              -1
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas y la ruta [Santiago, Lima, Miami, Santiago]; Miami → Santiago no existe. Se espera: retornar -1. Si sale un número, se está sumando el -1 en vez de cortar."
+        },
+        {
+          "nombre": "es dirigido: Miami → Lima no existe (-1)",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "costoRuta",
+              [
+                "Miami",
+                "Lima"
+              ]
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              -1
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas y la ruta [Miami, Lima]; existe Lima → Miami, pero no Miami → Lima. Se espera: retornar -1."
+        },
+        {
+          "nombre": "un solo nombre: no hay tramos, cuesta 0",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "costoRuta",
+              [
+                "Lima"
+              ]
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              0
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas y la ruta [Lima]. Se espera: retornar 0 (no hay tramos)."
+        },
+        {
+          "nombre": "una ruta vacía cuesta 0",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "costoRuta",
+              []
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              0
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas y una ruta vacía (list_first retorna NULL). Se espera: retornar 0, sin caerse."
+        },
+        {
+          "nombre": "con NULL retorna -1 (sin caerse)",
+          "entrada": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ]
+          },
+          "llamadas": [
+            [
+              "costoRuta",
+              null
+            ],
+            [
+              "costoRuta",
+              [
+                "Santiago",
+                "Lima"
+              ],
+              {
+                "grafo": null
+              }
+            ]
+          ],
+          "salida": {
+            "grafo": [
+              [
+                "Santiago",
+                [
+                  [
+                    "Lima",
+                    230
+                  ],
+                  [
+                    "Bogota",
+                    350
+                  ]
+                ]
+              ],
+              [
+                "Lima",
+                [
+                  [
+                    "Bogota",
+                    180
+                  ],
+                  [
+                    "Miami",
+                    340
+                  ]
+                ]
+              ],
+              [
+                "Bogota",
+                [
+                  [
+                    "Miami",
+                    210
+                  ]
+                ]
+              ],
+              [
+                "Miami",
+                [
+                  [
+                    "Nueva York",
+                    180
+                  ]
+                ]
+              ],
+              [
+                "Nueva York",
+                []
+              ]
+            ],
+            "retornos": [
+              -1,
+              -1
+            ]
+          },
+          "descripcion": "Entra: el grafo de las rutas; se llama costoRuta(g, NULL) y costoRuta(NULL, [Santiago, Lima]). Se espera: -1 las dos veces, sin caerse. Si se cae, falta revisar g y ruta (la primera línea)."
         }
       ]
     }

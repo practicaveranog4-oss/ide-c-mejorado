@@ -26,6 +26,23 @@ const F = {
   getEdges: (g, l) => ({ r: g && l != null ? buscar(g, l)?.[1].map(a => [...a]) ?? null : null }),
   getWeight: (g, a, b) => ({ r: g && a != null && b != null ? buscar(g, a)?.[1].find(([d]) => d === b)?.[1] ?? -1 : -1 }),
   getAdjacentLabels: (g, l) => ({ r: g && l != null ? buscar(g, l)?.[1].map(([d]) => d) ?? null : null }),
+  // extras
+  gradoSalida: (g, l) => ({ r: g && l != null ? buscar(g, l)?.[1].length ?? -1 : -1 }),
+  removeEdge: (g, s, d) => {
+    if (!g || s == null || d == null) return;
+    const as = buscar(g, s)?.[1], i = as ? as.findIndex(([t]) => t === d) : -1;
+    if (i >= 0) as.splice(i, 1);   // solo la primera que llega a dest
+  },
+  costoRuta: (g, ruta) => {
+    if (!g || ruta == null) return { r: -1 };
+    let total = 0;
+    for (let i = 1; i < ruta.length; i++) {
+      const w = F.getWeight(g, ruta[i - 1], ruta[i]).r;
+      if (w === -1) return { r: -1 };
+      total += w;
+    }
+    return { r: total };   // (0 o 1 nombre: no hay tramos, cuesta 0)
+  },
 };
 // una llamada con el grafo NULL: [f, ...args, SIN_GRAFO]
 const SIN_GRAFO = { grafo: null };
@@ -35,7 +52,8 @@ function T(nombre, grafo, ...llamadas) {
   let g = copia(grafo);
   const retornos = [];
   for (const [f, ...todos] of llamadas) {
-    const sinGrafo = todos.some(a => a && typeof a === 'object'), args = todos.filter(a => !(a && typeof a === 'object'));
+    const sinG = a => a && typeof a === 'object' && !Array.isArray(a);
+    const sinGrafo = todos.some(sinG), args = todos.filter(a => !sinG(a));
     const r = F[f](sinGrafo ? null : g, ...args);
     if (r?.grafo) g = r.grafo;
     if (r && 'r' in r) retornos.push(r.r);
@@ -112,12 +130,52 @@ const pasos = [
       T('un nodo que no existe: NULL', RUTAS, ['getAdjacentLabels', 'Quito']),
       T('con NULL retorna NULL (sin caerse)', RUTAS, ['getAdjacentLabels', null], ['getAdjacentLabels', 'Santiago', SIN_GRAFO]),
     ] },
+  // ---------- ejercicios extra (#75): opcionales, no cuentan en el avance del lab (elegidos por Mati, 22/12) ----------
+  { titulo: 'Extra 1. gradoSalida', funciones: ['gradoSalida'], extra: true,
+    enunciado: 'Implementa `int gradoSalida(Graph* g, const char* label)`: retorna el **grado de salida** del nodo `label`, es decir, cuántas aristas salen de él.\n\n- Obtén su lista de aristas (puedes usar tu `getEdges`). Si el nodo no existe, retorna `-1`.\n- Recórrela contando las aristas (o usa `list_size`).\n\nUn nodo sin aristas tiene grado 0 (no -1: existe). El grafo no cambia. Si `g` o `label` es `NULL`, retorna `-1` (la primera línea, que ya viene escrita).',
+    plantillas: { gradoSalida: 'int gradoSalida(Graph* g, const char* label) {\n    if (!g || !label) return -1;\n\n    return -1;\n}\n' },
+    tests: [
+      T('de Santiago salen 2 rutas', RUTAS, ['gradoSalida', 'Santiago']),
+      T('de Miami sale 1', RUTAS, ['gradoSalida', 'Miami']),
+      T('Nueva York existe pero no tiene aristas: 0', RUTAS, ['gradoSalida', 'Nueva York']),
+      T('un nodo que no existe: -1', RUTAS, ['gradoSalida', 'Quito']),
+      T('solo cuenta las que salen: Bogota tiene 2 que llegan y 1 que sale', RUTAS, ['gradoSalida', 'Bogota']),
+      T('con NULL retorna -1 (sin caerse)', RUTAS, ['gradoSalida', null], ['gradoSalida', 'Lima', SIN_GRAFO]),
+    ] },
+  { titulo: 'Extra 2. removeEdge', funciones: ['removeEdge'], extra: true,
+    enunciado: 'Implementa `void removeEdge(Graph* g, const char* src, const char* dest)`: elimina la arista que va de `src` a `dest`.\n\n- Obtén la lista de aristas de `src`. Si el nodo no existe, no hace nada.\n- Recórrela (`list_first`, `list_next`) hasta la arista cuyo `target` es `dest` (`strcmp`).\n- Sácala de la lista con `list_popCurrent` (saca el elemento donde quedó el recorrido) y **libera su memoria**: primero `e->target` (la copia del nombre) y después la arista (`free(e)`).\n- Si hay más de una arista a `dest`, elimina solo la primera. Si no hay ninguna, no hace nada.\n\nEl grafo es dirigido: borrar A → B no toca B → A. Si `g`, `src` o `dest` es `NULL`, no hace nada (la primera línea, que ya viene escrita).',
+    plantillas: { removeEdge: 'void removeEdge(Graph* g, const char* src, const char* dest) {\n    if (!g || !src || !dest) return;\n\n}\n' },
+    tests: [
+      T('borra la segunda ruta de Santiago: queda solo Lima', RUTAS, ['removeEdge', 'Santiago', 'Bogota']),
+      T('borra la primera ruta de Lima: queda Miami', RUTAS, ['removeEdge', 'Lima', 'Bogota']),
+      T('borra la única ruta de Miami: queda sin aristas', RUTAS, ['removeEdge', 'Miami', 'Nueva York']),
+      T('la ruta no existe: no cambia nada', RUTAS, ['removeEdge', 'Santiago', 'Miami']),
+      T('el origen no existe: no cambia nada', RUTAS, ['removeEdge', 'Quito', 'Lima']),
+      T('es dirigido: borrar Lima → Santiago no toca Santiago → Lima', RUTAS, ['removeEdge', 'Lima', 'Santiago']),
+      T('dos rutas al mismo destino: solo se borra la primera', [['Santiago', [['Lima', 230], ['Bogota', 350], ['Lima', 100]]], ['Lima', []], ['Bogota', []]], ['removeEdge', 'Santiago', 'Lima']),
+      T('borrar y volver a agregar: la nueva queda al final', RUTAS, ['removeEdge', 'Santiago', 'Lima'], ['addEdge', 'Santiago', 'Lima', 200]),
+      T('con NULL no hace nada (ni se cae)', RUTAS, ['removeEdge', null, 'Lima'], ['removeEdge', 'Santiago', null], ['removeEdge', 'Santiago', 'Lima', SIN_GRAFO]),
+    ] },
+  { titulo: 'Extra 3. costoRuta', funciones: ['costoRuta'], extra: true,
+    enunciado: 'Implementa `int costoRuta(Graph* g, List* ruta)`: `ruta` es una lista de nombres de nodos (`char *`), por ejemplo Santiago, Lima, Miami. Retorna el **costo** de recorrerla: la suma de los pesos de cada tramo (Santiago → Lima, Lima → Miami).\n\n- Recorre `ruta` (`list_first`, `list_next`) guardando el nombre anterior.\n- Para cada tramo (anterior → actual), busca su peso (puedes usar tu `getWeight`). Si algún tramo no existe, retorna `-1`.\n- Si todos existen, retorna la suma.\n\nUna ruta vacía o de un solo nombre no tiene tramos: cuesta 0. La ruta y el grafo no cambian. Si `g` o `ruta` es `NULL`, retorna `-1` (la primera línea, que ya viene escrita).',
+    plantillas: { costoRuta: 'int costoRuta(Graph* g, List* ruta) {\n    if (!g || !ruta) return -1;\n\n    return -1;\n}\n' },
+    tests: [
+      T('Santiago → Lima → Miami cuesta 230 + 340 = 570', RUTAS, ['costoRuta', ['Santiago', 'Lima', 'Miami']]),
+      T('un solo tramo: Bogota → Miami cuesta 210', RUTAS, ['costoRuta', ['Bogota', 'Miami']]),
+      T('cuatro ciudades: Santiago → Bogota → Miami → Nueva York cuesta 740', RUTAS, ['costoRuta', ['Santiago', 'Bogota', 'Miami', 'Nueva York']]),
+      T('falta un tramo (Santiago → Miami no existe): -1', RUTAS, ['costoRuta', ['Santiago', 'Miami', 'Nueva York']]),
+      T('el último tramo no existe: -1 (aunque los anteriores sí)', RUTAS, ['costoRuta', ['Santiago', 'Lima', 'Miami', 'Santiago']]),
+      T('es dirigido: Miami → Lima no existe (-1)', RUTAS, ['costoRuta', ['Miami', 'Lima']]),
+      T('un solo nombre: no hay tramos, cuesta 0', RUTAS, ['costoRuta', ['Lima']]),
+      T('una ruta vacía cuesta 0', RUTAS, ['costoRuta', []]),
+      T('con NULL retorna -1 (sin caerse)', RUTAS, ['costoRuta', null], ['costoRuta', ['Santiago', 'Lima'], SIN_GRAFO]),
+    ] },
 ];
 
 const ej = {
   id: 'lab5-grafo',
   titulo: 'Lab 5. Grafo',
-  descripcion: 'Implementa un grafo dirigido con listas de adyacencia, una función a la vez en graph.c. El grafo es un mapa: la clave es el nombre de cada nodo y el valor, su lista de aristas (Edge *, con destino y peso). Usa el mapa y la lista del curso solo con sus operaciones (map.h y list.h). Las funciones que no escribas usan la implementación del curso, así puedes probar cada una por separado.',
+  descripcion: 'Implementa un grafo dirigido con listas de adyacencia, una función a la vez en graph.c, y después 3 ejercicios extra opcionales. El grafo es un mapa: la clave es el nombre de cada nodo y el valor, su lista de aristas (Edge *, con destino y peso). Usa el mapa y la lista del curso solo con sus operaciones (map.h y list.h). Las funciones que no escribas usan la implementación del curso, así puedes probar cada una por separado.',
   archivos: [{ nombre: 'graph.c', editable: true }, { nombre: 'graph.h', editable: false }, { nombre: 'map.h', editable: false }, { nombre: 'list.h', editable: false },
     { nombre: 'map.c', editable: false }, { nombre: 'list.c', editable: false }, { nombre: 'ayudas.c', editable: false }],
   ocultos: ['oculto/graph_ref.c.enc', 'oculto/vis.c'],
@@ -132,7 +190,7 @@ const ej = {
   llamadas: [
     { nombre: 'getEdges', params: ['Graph *', 'char *'], retorno: 'List *' },
   ],
-  funciones: ['createGraph', 'addNode', 'addEdge', 'getEdges', 'getWeight', 'getAdjacentLabels'],
+  funciones: ['createGraph', 'addNode', 'addEdge', 'getEdges', 'getWeight', 'getAdjacentLabels', 'gradoSalida', 'removeEdge', 'costoRuta'],
   // 👁 Ver: el grafo clásico (cada nodo en su lugar fijo, como un mapa) y sus listas de adyacencia en un desplegable.
   // clases: Edge * se vuelca como nodo (0); MapPair * (5) y List * (6) con su propio código.
   visual: { archivo: 'oculto/vis.c', variable: 'g', tipo: 'Graph', textos: true, clases: { MapPair: 5, List: 6 },
@@ -154,6 +212,12 @@ const ej = {
     { cat: 'Control', texto: 'if (strcmp(⟨char *⟩, ⟨char *⟩) == 0) {', bloque: true },
     { cat: 'Control', texto: 'if (⟨*⟩ == NULL) return;' },
     { cat: 'Retorno', texto: 'return (List *)⟨MapPair *⟩->value;' },
+    // (para los extras)
+    { cat: 'Variables', texto: 'int ⟨=total|cuenta|suma⟩ = 0;' },
+    { cat: 'Lista', texto: 'list_popCurrent(⟨List *⟩);' },
+    { cat: 'Lista', texto: 'char * ⟨=anterior|nombre⟩ = (char *)list_first(⟨List *⟩);' },
+    { cat: 'Lista', texto: 'for (char * actual = (char *)list_next(⟨List *⟩); actual != NULL; actual = (char *)list_next(⟨List *⟩)) {', bloque: true },
+    { cat: 'Memoria', texto: 'free(⟨*⟩);' },
   ],
   solucion: 'oculto/solucion.enc',
   pasos,

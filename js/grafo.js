@@ -17,6 +17,8 @@ export function textoGrafo(grafo) {
   if (grafo == null) return ['grafo: NULL'];
   return [`nodos: ${grafo.length ? grafo.map(([n]) => n).join(', ') : 'ninguno'}`, ...grafo.map(([n, as]) => `${n} -> ${textoAristas(as)}`)];
 }
+// las funciones que retornan algo (y la ayuda que lo imprime)
+const RETORNAN = { getWeight: 'retornoEntero', gradoSalida: 'retornoEntero', costoRuta: 'retornoEntero', getEdges: 'retornoAristas', getAdjacentLabels: 'retornoEtiquetas' };
 function textoRetorno(f, r) {
   if (r === null || r === undefined) return 'NULL';
   if (f === 'getEdges') return `[${r.map(([t, w]) => `${t} ${w}`).join(', ')}]`;
@@ -25,7 +27,8 @@ function textoRetorno(f, r) {
 }
 
 // Una llamada [f, ...args] puede terminar con {grafo: null}: se llama con el grafo NULL (addNode(NULL, "Lima")).
-const partes = todos => ({ sinGrafo: todos.some(a => a && typeof a === 'object'), args: todos.filter(a => !(a && typeof a === 'object')) });
+const esSinGrafo = a => a && typeof a === 'object' && !Array.isArray(a);
+const partes = todos => ({ sinGrafo: todos.some(esSinGrafo), args: todos.filter(a => !esSinGrafo(a)) });
 
 // {codigo, esperado} de un test declarativo del grafo.
 export function generarTestGrafo(t, retornos, variable = 'g') {
@@ -38,7 +41,7 @@ export function generarTestGrafo(t, retornos, variable = 'g') {
     lineas.push(`Graph * ${variable} = grafoCon(${e.grafo.length}, ${e.grafo.length ? 'nodos' : 'NULL'});`);
     for (const [n, as] of e.grafo) for (const [d, w] of as) lineas.push(`aristaCon(${variable}, ${cadena(n)}, ${cadena(d)}, ${w});`);
   }
-  let k = 0, nt = 0;
+  let k = 0, nt = 0, nr = 0;
   for (const [f, ...todos] of t.llamadas ?? []) {
     if (f === 'createGraph') { lineas.push(`Graph * ${variable} = createGraph();`); continue; }
     const { sinGrafo, args } = partes(todos);
@@ -46,6 +49,13 @@ export function generarTestGrafo(t, retornos, variable = 'g') {
     const temporales = [];
     const as = args.map(a => {
       if (a === null) return 'NULL';
+      // una lista de nombres (costoRuta): se arma antes, con los textos literales
+      if (Array.isArray(a)) {
+        const nombre = `ruta${++nr}`;
+        lineas.push(`List * ${nombre} = list_create();`);
+        for (const x of a) lineas.push(`list_pushBack(${nombre}, ${cadena(x)});`);
+        return nombre;
+      }
       if (typeof a !== 'string') return String(a);
       if (!COPIAN.has(f)) return cadena(a);
       const nombre = `texto${++nt}`;
@@ -55,7 +65,7 @@ export function generarTestGrafo(t, retornos, variable = 'g') {
     });
     const llamada = `${f}(${[sinGrafo ? 'NULL' : variable, ...as].join(', ')})`;
     const r = s.retornos?.[k];
-    if (f === 'getWeight') { lineas.push(`retornoEntero(${llamada});`); esperado.push(`retorna: ${textoRetorno(f, r)}`); k++; }
+    if (RETORNAN[f] === 'retornoEntero') { lineas.push(`retornoEntero(${llamada});`); esperado.push(`retorna: ${textoRetorno(f, r)}`); k++; }
     else if (f === 'getEdges') { lineas.push(`retornoAristas(${llamada}, ${variable}, ${as[0]});`); esperado.push(`retorna: ${textoRetorno(f, r)}`); k++; }
     else if (f === 'getAdjacentLabels') { lineas.push(`retornoEtiquetas(${llamada}, ${variable}, ${as[0]});`); esperado.push(`retorna: ${textoRetorno(f, r)}`); k++; }
     else lineas.push(`${llamada};`);
@@ -73,10 +83,10 @@ export function describirTestGrafo(t) {
   const llamadas = (t.llamadas ?? []).map(([f, ...todos]) => {
     if (f === 'createGraph') return 'g = createGraph()';
     const { sinGrafo, args } = partes(todos);
-    return `${f}(${[sinGrafo ? 'NULL' : 'g', ...args.map(x => x === null ? 'NULL' : typeof x === 'string' ? `"${x}"` : x)].join(', ')})`;
+    return `${f}(${[sinGrafo ? 'NULL' : 'g', ...args.map(x => x === null ? 'NULL' : Array.isArray(x) ? `[${x.join(', ')}]` : typeof x === 'string' ? `"${x}"` : x)].join(', ')})`;
   }).join('; ');
   let k = 0;
-  const rets = (t.llamadas ?? []).filter(([f]) => ['getWeight', 'getEdges', 'getAdjacentLabels'].includes(f)).map(([f]) => textoRetorno(f, s.retornos?.[k++]));
+  const rets = (t.llamadas ?? []).filter(([f]) => RETORNAN[f]).map(([f]) => textoRetorno(f, s.retornos?.[k++]));
   return { entrada: g(e.grafo), llamadas, salida: (rets.length ? `retorna ${rets.join(', ')}; ` : '') + `queda ${g(s.grafo)}` };
 }
 
@@ -220,7 +230,7 @@ export function htmlVariablesGrafo(estado) {
     const l = (e.listas ?? []).find(x => x.id === L);
     return l ? `[${l.elems.map(x => typeof x === 'object' && x ? `Edge * ${e.aristasPorId[x.arista]?.t ?? '?'}` : x ?? 'NULL').join(', ')}]` : 'una lista';
   };
-  const aristaTexto = a => a === null ? 'NULL' : a === '?' ? '? (basura)' : `→ ${e.aristasPorId[a]?.t ?? '?'} ${e.aristasPorId[a]?.w ?? ''}`;
+  const aristaTexto = a => a === null ? 'NULL' : a === '?' ? '? (basura)' : e.aristasPorId[a]?.libre ? 'liberada (free)' : `→ ${e.aristasPorId[a]?.t ?? '?'} ${e.aristasPorId[a]?.w ?? ''}`;
   const valor = v => 'valor' in v ? String(v.valor)
     : 'texto' in v ? (v.texto === null ? 'NULL' : v.texto === '?' ? '? (basura)' : `"${v.texto.t}"`)
     : 'dato' in v ? (v.dato === null ? 'NULL' : v.dato === '?' ? '? (basura)' : `→ ${v.dato}`)
@@ -343,14 +353,16 @@ export function svgGrafo(estado, nombre = 'g', opciones = {}) {
     let x = 8 + Math.max(70, rot.length * 9 + 14);
     if (!items.length) s.push(`<text x="${x}" y="${y + 22}" class="nota-svg grafo-rot">(vacía)</text>`);
     for (const it of items) {
-      const w = Math.max(60, String(it).length * 9.5 + 20);
-      s.push(`<rect x="${x}" y="${y}" width="${w}" height="32" class="nodo"/><text x="${x + w / 2}" y="${y + 21}" class="dato grafo-caja">${esc(it)}</text>`);
+      // (un item puede ser {texto, liberado}: una arista ya liberada, removeEdge)
+      const texto = typeof it === 'object' && it ? it.texto : it, lib = typeof it === 'object' && it?.liberado;
+      const w = Math.max(60, String(texto).length * 9.5 + 20);
+      s.push(`<rect x="${x}" y="${y}" width="${w}" height="32" class="nodo${lib ? ' liberado' : ''}"/><text x="${x + w / 2}" y="${y + 21}" class="dato grafo-caja${lib ? ' liberado' : ''}">${esc(texto)}</text>`);
       x += w + 8;
     }
     ancho = Math.max(ancho, x + 10);
     y += 42;
   };
-  for (const a of e.sueltas ?? []) fila(`${(varsDeArista.get(a.id) ?? ['Edge']).join(', ')}:`, [`${a.t === '' ? '""' : a.t ?? 'NULL'} | ${a.w}`]);
+  for (const a of e.sueltas ?? []) fila(`${(varsDeArista.get(a.id) ?? ['Edge']).join(', ')}:`, [a.libre ? { texto: 'liberada (free)', liberado: true } : `${a.t === '' ? '""' : a.t ?? 'NULL'} | ${a.w}`]);
   for (const l of e.listas ?? []) {
     const nom = vars.filter(v => v.lista === l.id).map(v => v.nombre === 'return' ? '↩ retorna' : v.nombre).join(', ') || 'lista';
     fila(`${nom}:`, l.elems.map(x => typeof x === 'object' && x ? `Edge * ${e.aristasPorId[x.arista]?.t ?? '?'}` : x ?? 'NULL'));

@@ -158,16 +158,18 @@ Es el `Lab5_graph` del curso: grafo dirigido con listas de adyacencia sobre el m
 
 👁 Ver (`oculto/vis.c`, dibujo en `js/grafo.js`) muestra el **grafo clásico**: cada nodo es un círculo en un lugar fijo (`visual.posiciones` en `ejercicio.json`, como un mapa; un nodo sin lugar va a una grilla abajo), cada arista una flecha con su peso (curva si también existe la contraria) y un destino que no es nodo, un círculo punteado. Las variables de la función se marcan sobre él (`par` y `label` en su nodo, `e` en su arista) y, al comparar, lo distinto va en rojo. Las **listas de adyacencia** (cada nodo con su fila `[destino | peso]`, como en memoria) van en un desplegable bajo el grafo, que recuerda si se dejó abierto. `vis.c` vuelca los `Edge *`, `MapPair *` y `List *` de las variables (códigos 0, 5 y 6). Si el programa se cae, `diagnosticarGrafo` explica el puntero NULL (`par` de `map_search`, `e` al final de la lista, `g`) o el texto NULL que llegó a `strcmp`.
 
+**Extras (22/12):** `gradoSalida` (cuántas aristas salen; −1 si el nodo no existe), `removeEdge` (saca la primera arista a `dest` con `list_popCurrent` y libera su `target` y la arista; 👁 Ver la muestra como «liberada (free)») y `costoRuta` (suma de los tramos de una lista de nombres; −1 si falta uno). En los tests, una lista de nombres se escribe como un arreglo (`["costoRuta", ["Santiago", "Lima", "Miami"]]`) y el test la arma con `list_create` y `list_pushBack`. Que `removeEdge` no libere memoria no lo puede detectar ningún test: se ve en 👁 Ver.
+
 ## Ejercicios extra (#74)
 
-Además de los ejercicios del curso, cada lab trae **ejercicios extra opcionales** (los eligió Mati con el profesor, 17/12): Lab 1, 5; Labs 2, 3 y 4, 3 cada uno.
+Además de los ejercicios del curso, cada lab trae **ejercicios extra opcionales** (los eligió Mati con el profesor, 17/12; los del Lab 5, Mati el 22/12): Lab 1, 5; Labs 2 a 5, 3 cada uno.
 
 - En `ejercicio.json` son pasos como los demás, con `"extra": true` y título `Extra N. <función>`, **al final** de la lista de pasos (así los estados guardados de los pasos del curso no se corren).
 - En el mapa van bajo el título «Ejercicios extra», numerados E1, E2…; en el selector, en su propio grupo. El avance de arriba cuenta solo los del curso; los extra van aparte: `28/28 tests · 7 de 7 funciones · extras 1 de 3`.
 - La función va también en `funciones` y, si hay un nivel parecido en DataArcade, en `dataarcadeFunciones`.
 
 **Agregar un ejercicio a un lab (paso a paso):**
-1. **Tests:** en el generador del lab (`herramientas/generar-lab1/3/4.mjs`; en el Lab 2, a mano en `ejercicio.json`), un paso nuevo con `extra: true`, su enunciado, su plantilla y sus tests. En los generadores, la salida esperada se calcula simulando la referencia: hay que agregar la simulación de la función nueva (`F` en Lab 3, el `if (f === …)` de `T()` en Labs 1 y 4).
+1. **Tests:** en el generador del lab (`herramientas/generar-lab1/3/4/5.mjs`; en el Lab 2, a mano en `ejercicio.json`), un paso nuevo con `extra: true`, su enunciado, su plantilla y sus tests. En los generadores, la salida esperada se calcula simulando la referencia: hay que agregar la simulación de la función nueva (`F` en Labs 3 y 5, el `if (f === …)` de `T()` en Labs 1 y 4). En el Lab 5, si la función retorna algo, va también en `RETORNAN` de `js/grafo.js`.
 2. **Descripciones:** una por test en `herramientas/descripciones/<lab>.json` (clave `función|nombre` si el nombre se puede repetir). Con `SOLO=1 node herramientas/generar-lab3.mjs` (y en el Lab 4) se imprime solo la salida esperada de los extra, para escribirlas. Después, correr el generador.
 3. **Referencia:** agregar la solución al final de `ejercicios/<lab>/fuente/<ref>.c`, entre `#ifndef ALUMNO_<función>` … `#endif`, y crear la referencia cifrada **sin contraseña** con `node herramientas/cifrar.mjs referencia ejercicios/<lab>`. `solucion.enc` (modo profesor) no cambia todavía.
 4. **Probar:** `node herramientas/probar-nativo.mjs ejercicios/<lab>` (con la referencia pasan todos) y con un archivo de estudiante con errores típicos (deben fallar); en la app, ▶ Probar y 👁 Ver; `python herramientas/humo.py …`.
@@ -270,7 +272,7 @@ Para cambiar la contraseña: descifrar con la antigua y cifrar con la nueva.
 
 ## Pendiente
 
-- Labs: Labs 1 a 4 con sus ejercicios extra, y el Lab 5 (grafo) con sus ejercicios originales y 👁 Ver; faltan los extra del Lab 5 (#75).
+- Labs: los 5 labs del curso con sus ejercicios extra.
 - Registro, entregas e historial: después de tener todos los labs; idea del profesor, sin servidor y en planillas (#76).
 - Celular: pulir el soporte (pantallas chicas, teclado).
 - Visualización: marcar nodos liberados en la tabla hash y el árbol (en la lista ya se marcan).
