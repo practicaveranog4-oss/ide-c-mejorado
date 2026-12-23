@@ -10,8 +10,15 @@ const valorDe = k => VALOR[String(k).replace(/^~/, '')] ?? 0;
 // simulación de la referencia sobre {t: claves ('~' inválido, null), v: valores, size, current}
 const valido = k => k != null && k !== '~' && !k.startsWith('~');
 function insert(m, k, v) {
-  let p = h(k, m.t.length);
-  while (valido(m.t[p])) { if (m.t[p] === k) return; p = (p + 1) % m.t.length; }   // repetida: no cambia ni el valor
+  // la primera casilla disponible (NULL o un par inválido), pero la clave puede estar más adelante:
+  // se sigue revisando hasta una casilla NULL (o una vuelta) antes de insertar (consulta de DataArcade, 23/12)
+  let p = h(k, m.t.length), libre = -1;
+  for (let n = 0; n < m.t.length && m.t[p] != null; n++, p = (p + 1) % m.t.length) {
+    if (m.t[p] === k) return;   // repetida: no cambia ni el valor
+    if (!valido(m.t[p]) && libre < 0) libre = p;
+  }
+  if (libre < 0) libre = p;
+  p = libre;
   m.t[p] = k; m.v[p] = v; m.size++; m.current = p;
   if (m.size > 0.7 * m.t.length) enlarge(m);
 }
@@ -62,13 +69,15 @@ const pasos = [
     ],
     plantillas: { createMap: 'HashMap * createMap(long capacity) {\n\n}\n' } },
   { titulo: '2. insertMap', funciones: ['insertMap'],
-    enunciado: 'Implementa `void insertMap(HashMap * map, char * key, void * value)`: inserta el par (key, value) y deja `current` en su posición.\n\n1. Calcula la posición con `hash(key, map->capacity)`.\n2. Si la casilla está ocupada por un par válido, avanza a la siguiente (el arreglo es **circular**: después de la última viene la 0). Una casilla está disponible si es `NULL` o si tiene un par inválido (`key == NULL`).\n3. Pon ahí el par nuevo (`createPair`) y aumenta `size`.\n\nNo insertes claves repetidas (usa `is_equal`). Si después de insertar `size > 0.7 * capacity`, llama a `enlarge(map)`.',
+    enunciado: 'Implementa `void insertMap(HashMap * map, char * key, void * value)`: inserta el par (key, value) y deja `current` en su posición.\n\n1. Calcula la posición con `hash(key, map->capacity)`.\n2. Si la casilla está ocupada por un par válido, avanza a la siguiente (el arreglo es **circular**: después de la última viene la 0). Una casilla está disponible si es `NULL` o si tiene un par inválido (`key == NULL`).\n3. Pon ahí el par nuevo (`createPair`) y aumenta `size`.\n\nNo insertes claves repetidas (usa `is_equal`). Ojo: un par inválido sirve para insertar, pero la clave podría estar **más adelante**; antes de insertar, sigue revisando hasta una casilla `NULL` (o una vuelta completa). Si después de insertar `size > 0.7 * capacity`, llama a `enlarge(map)`.',
     tests: [
       T('sin colisión: «gato» (hash 3) va a la casilla 3', B(), ['insertMap', 'gato', 7]),
       T('colisión: «mano» (hash 7) avanza hasta la 9', B(), ['insertMap', 'mano', 7]),
       T('colisión larga: «pato» (hash 6) avanza tres casillas hasta la 9', B(), ['insertMap', 'pato', 7]),
       T('clave repetida: «case» no se inserta', B(), ['insertMap', 'case', 9], { revisarCurrent: false }),
       T('usa la casilla de un par inválido: «uva» (hash 4)', con({ 4: '~cesa' }), ['insertMap', 'uva', 7]),
+      // (consulta de DataArcade, 23/12: detenerse en el primer par inválido insertaba la clave repetida)
+      T('clave repetida más allá de un par inválido: «mano» no se inserta', con({ 8: '~casa', 9: 'mano' }), ['insertMap', 'mano', 9], { revisarCurrent: false }),
       T('circular: «sol» (hash 6) pasa por la 9 y sigue en la 0', ['olla', null, null, null, null, null, 'saco', 'carro', 'casa', 'lago'], ['insertMap', 'sol', 7]),
       T('con más de 0.7 de carga llama a enlarge', con({ 3: 'gato' }), ['insertMap', 'mano', 8], { revisarCurrent: false }),
     ],

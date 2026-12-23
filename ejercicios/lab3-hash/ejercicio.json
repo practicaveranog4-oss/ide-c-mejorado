@@ -160,7 +160,7 @@
       "funciones": [
         "insertMap"
       ],
-      "enunciado": "Implementa `void insertMap(HashMap * map, char * key, void * value)`: inserta el par (key, value) y deja `current` en su posición.\n\n1. Calcula la posición con `hash(key, map->capacity)`.\n2. Si la casilla está ocupada por un par válido, avanza a la siguiente (el arreglo es **circular**: después de la última viene la 0). Una casilla está disponible si es `NULL` o si tiene un par inválido (`key == NULL`).\n3. Pon ahí el par nuevo (`createPair`) y aumenta `size`.\n\nNo insertes claves repetidas (usa `is_equal`). Si después de insertar `size > 0.7 * capacity`, llama a `enlarge(map)`.",
+      "enunciado": "Implementa `void insertMap(HashMap * map, char * key, void * value)`: inserta el par (key, value) y deja `current` en su posición.\n\n1. Calcula la posición con `hash(key, map->capacity)`.\n2. Si la casilla está ocupada por un par válido, avanza a la siguiente (el arreglo es **circular**: después de la última viene la 0). Una casilla está disponible si es `NULL` o si tiene un par inválido (`key == NULL`).\n3. Pon ahí el par nuevo (`createPair`) y aumenta `size`.\n\nNo insertes claves repetidas (usa `is_equal`). Ojo: un par inválido sirve para insertar, pero la clave podría estar **más adelante**; antes de insertar, sigue revisando hasta una casilla `NULL` (o una vuelta completa). Si después de insertar `size > 0.7 * capacity`, llama a `enlarge(map)`.",
       "tests": [
         {
           "nombre": "sin colisión: «gato» (hash 3) va a la casilla 3",
@@ -485,6 +485,70 @@
             "current": 4
           },
           "descripcion": "Entra: la tabla de la figura, con un par inválido en la 4, y «uva» (hash 4). Se espera: reutilizar la casilla 4, con current en 4."
+        },
+        {
+          "nombre": "clave repetida más allá de un par inválido: «mano» no se inserta",
+          "entrada": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "~casa",
+              "mano"
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              1,
+              8
+            ]
+          },
+          "llamadas": [
+            [
+              "insertMap",
+              "mano",
+              9
+            ]
+          ],
+          "salida": {
+            "tabla": [
+              "olla",
+              null,
+              "case",
+              null,
+              "cesa",
+              null,
+              "saco",
+              "carro",
+              "~",
+              "mano"
+            ],
+            "valores": [
+              4,
+              null,
+              6,
+              null,
+              5,
+              null,
+              3,
+              2,
+              null,
+              8
+            ],
+            "size": 6
+          },
+          "descripcion": "Entra: «mano» (hash 7) está en la casilla 9, después de un par inválido en la 8. Se espera: la tabla igual y size igual. Si aparece «mano» también en la 8, te detuviste en el par inválido sin revisar si la clave seguía más adelante."
         },
         {
           "nombre": "circular: «sol» (hash 6) pasa por la 9 y sigue en la 0",
