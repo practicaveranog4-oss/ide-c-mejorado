@@ -8,11 +8,11 @@ Matías Charrier (G4 · App ED/ADA). App: https://practicaveranog4-oss.github.io
 |---|---|---|
 | Labs | 3 (lista, hash, árbol) | 5 (+ listas y pilas, + grafo) |
 | Funciones | 23 | 51 (34 del curso + 17 extra) |
-| Tests | 90, revisan solo claves | 256, revisan valores y errores de punteros |
+| Tests | 90 (en hash y árbol revisan solo claves) | 256, revisan valores y errores de punteros |
 | Al fallar un test | Esperado/Obtenido en texto | Frase con el error, «se esperaba / quedó», línea y variable culpable |
 | Dibujo | Pasos sueltos con ◀ ▶ | Línea de tiempo, animaciones y ▶ Reproducir |
 | Interfaz | Selector de función | Mapa de funciones con su estado, pestañas, modo oscuro, celular |
-| Validación | Manual | 128 mutantes contra gcc y prueba de humo en cada PR |
+| Validación automática | — | 128 mutantes contra gcc y prueba de humo en cada PR |
 | Extras | — | Modo profesor (5 labs) y enlaces a DataArcade |
 
 ## Qué se ha hecho y qué resultó
