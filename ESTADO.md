@@ -2,6 +2,19 @@
 
 Matías Charrier (G4 · App ED/ADA). App: https://practicaveranog4-oss.github.io/ide-c-mejorado/ (versión 202612232323). Tablero: https://github.com/users/practicaveranog4-oss/projects/2/views/2. Detalle técnico en el [README](README.md).
 
+## El cambio desde el prototipo (7-12) hasta hoy
+
+| | Prototipo (7-12) | Hoy (24-12) |
+|---|---|---|
+| Labs | 3 (lista, hash, árbol) | 5 (+ listas y pilas, + grafo) |
+| Funciones | 23 | 51 (34 del curso + 17 extra) |
+| Tests | 90, revisan solo claves | 256, revisan valores y errores de punteros |
+| Al fallar un test | Esperado/Obtenido en texto | Frase con el error, «se esperaba / quedó», línea y variable culpable |
+| Dibujo | Pasos sueltos con ◀ ▶ | Línea de tiempo, animaciones y ▶ Reproducir |
+| Interfaz | Selector de función | Mapa de funciones con su estado, pestañas, modo oscuro, celular |
+| Validación | Manual | 128 mutantes contra gcc y prueba de humo en cada PR |
+| Extras | — | Modo profesor (5 labs) y enlaces a DataArcade |
+
 ## Qué se ha hecho y qué resultó
 
 IDE C es un editor de C en el navegador para resolver los laboratorios de Estructuras de Datos función por función. La app compila en el navegador (xcc-wasm), prueba el código y dibuja paso a paso qué hace.
@@ -48,6 +61,7 @@ IDE C es un editor de C en el navegador para resolver los laboratorios de Estruc
 
 ## Dónde está y cómo correrlo
 
+- **Usar la app:** no hay que instalar nada. Se abre directo en el navegador desde GitHub Pages: https://practicaveranog4-oss.github.io/ide-c-mejorado/. Se publica sola desde `main`.
 - **Código:** este repo.
   - `js/` app;
   - `ejercicios/<lab>/` enunciado, tests (`ejercicio.json`) y plantillas;
@@ -68,7 +82,7 @@ IDE C es un editor de C en el navegador para resolver los laboratorios de Estruc
 
 ## Plan para lo que queda (propuesta: lo decide Matías)
 
-1. **Entregas e historial (#76), primero al volver:** prueba con Supabase en su plan gratuito, con una app de ensayo distinta de IDE C. Cada entrega se guarda en Supabase y, en paralelo, en una planilla (Sheets/Forms), como pidió el profesor. Solo datos ficticios.
+1. **Entregas e historial (#76), primero al volver:** ya empecé a familiarizarme con Supabase (24-12). Prueba con su plan gratuito, con una app de ensayo distinta de IDE C. Cada entrega se guarda en Supabase y, en paralelo, en una planilla (Sheets/Forms), como pidió el profesor. Solo datos ficticios.
 2. **Decidir el caso `current`** (9 mutantes) y, si corresponde, ajustar tests y enunciados.
 3. **Entregas en IDE C:** identificación (nombre, apellido, correo institucional), entrega por lab y vista del profesor.
 4. **Prueba con estudiantes** usando la pauta, y ajustes según lo que se observe.
